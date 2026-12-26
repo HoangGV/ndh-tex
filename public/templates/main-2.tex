@@ -1,0 +1,204 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,tikz,tkz-tab,multicol}
+\usepackage[top=1.4cm,bottom=1.7cm,left=1.7cm,right=1.5cm]{geometry}
+\usepackage[dethi]{ex_test}   % đổi [dethi] ↔ [loigiai] để ẩn/hiện lời giải
+\usepackage[ngoc]{sangtex}
+\newtheorem{vd}{Ví dụ}
+\newtheorem{bt}{Bài}
+\hidedapso
+\sangkhungcau{trai}   % kiểu khác: vien trai nen bong gach
+\sangkieuphan{the}   % kiểu khác: vien dai the
+\sangkieuloigiai{nhan}   % kiểu khác: giua trai nhan vach
+\begin{document}
+% ---------- Khai báo thông tin đề ----------
+\sangkhaibao{SỞ GIÁO DỤC VÀ ĐÀO TẠO}{TRƯỜNG THPT ABC}{ĐỀ THI THỬ TỐT NGHIỆP THPT -- NĂM HỌC 2026 -- 2027}{CÔNG NGHỆ NÔNG NGHIỆP}{50 phút}{0902}
+\sangviettat{NHC}
+\sangchantrang{0902}
+\sangdauthi{logo}   % kiểu khác: chuan khung dai logo bang gon hoavan diem song kimcuong the ruybang hoanggia dem vong
+
+
+\sangphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}
+\setcounter{ex}{0}\setcounter{bt}{0}
+\Opensolutionfile{ans}[ans-de-mc]
+\begin{ex}%[12CN5N1-1]
+Theo mục đích sử dụng chủ yếu ở Việt Nam, rừng được phân chia thành ba loại cơ bản nào sau đây?
+\choice
+{\True Rừng đặc dụng, rừng phòng hộ và rừng sản xuất}
+{Rừng tự nhiên, rừng trồng và rừng ven đô}
+{Rừng lá rộng, rừng lá kim và rừng ngập mặn}
+{Rừng gỗ lớn, rừng tre nứa và rừng cây ăn quả}
+\loigiai{Luật Lâm nghiệp phân loại rừng theo mục đích sử dụng thành 3 loại: rừng đặc dụng, rừng phòng hộ và rừng sản xuất.}
+\end{ex}
+\begin{ex}%[12CN5N2-1]
+Loại rừng nào được xây dựng chủ yếu nhằm bảo vệ nguồn nước, chống xói mòn đất, chắn gió, chắn cát bay và hạn chế thiên tai?
+\choice
+{Rừng sản xuất}
+{\True Rừng phòng hộ}
+{Rừng đặc dụng}
+{Rừng công viên}
+\loigiai{Rừng phòng hộ đầu nguồn và ven biển giữ vai trò điều tiết nước, chống sạt lở, chắn sóng và bảo vệ đê điều.}
+\end{ex}
+\begin{ex}%[12CN5H3-1]
+Mục đích chính của biện pháp tỉa thưa trong chăm sóc rừng trồng kinh doanh gỗ lớn là
+\choice
+{làm giảm tốc độ sinh trưởng của cây rừng}
+{\True tạo không gian dinh dưỡng và ánh sáng thuận lợi cho các cây gỗ tốt phát triển đường kính}
+{loại bỏ hoàn toàn thảm thực vật dưới tán rừng}
+{tăng mật độ cây rừng lên mức tối đa}
+\loigiai{Tỉa thưa loại bỏ cây sâu bệnh, cong queo để tập trung ánh sáng và dinh dưỡng cho cây mục đích đạt gỗ lớn chất lượng cao.}
+\end{ex}
+\begin{ex}%[12CN5N4-1]
+Giải pháp nào sau đây góp phần quan trọng trong phòng cháy, chữa cháy rừng vào mùa khô?
+\choice
+{Đốt thực bì bừa bãi khi gió lớn}
+{\True Xây dựng đường băng cản lửa, phát dọn thực bì đúng kĩ thuật và trực cảnh báo cháy rừng}
+{Khai thác trắng toàn bộ diện tích rừng phòng hộ}
+{Ngăn cấm mọi hoạt động tuần tra bảo vệ rừng}
+\loigiai{Đường băng cản lửa và giám sát cấp dự báo cháy rừng giúp ngăn chặn lửa lan rộng khi xảy ra sự cố.}
+\end{ex}
+\begin{ex}%[12CN6N1-1]
+Phân loại theo nguồn gốc, nhóm thuỷ sản nào sau đây thuộc loài bản địa có giá trị xuất khẩu lớn của Việt Nam?
+\choice
+{\True Cá tra, tôm sú}
+{Cá hồi vân}
+{Tôm hùm đất châu Mỹ}
+{Cá tầm Nga}
+\loigiai{Cá tra và tôm sú là các đối tượng thuỷ sản bản địa chủ lực, chiếm tỉ trọng lớn trong kim ngạch xuất khẩu thuỷ sản nước ta.}
+\end{ex}
+\begin{ex}%[12CN6N2-1]
+Thông số môi trường nước nào sau đây biểu thị hàm lượng khí oxy hoà tan cần thiết cho hoạt động hô hấp của cá, tôm trong ao nuôi?
+\choice
+{Độ mặn ($S$)}
+{Độ kiềm}
+{\True Oxy hoà tan (DO)}
+{Độ trong}
+\loigiai{DO (Dissolved Oxygen, đơn vị $\mathrm{mg/L}$) là chỉ tiêu sống còn đối với động vật thuỷ sản nuôi thâm canh.}
+\end{ex}
+\begin{ex}%[12CN6H3-1]
+Khoảng giá trị pH của nước ao nuôi thích hợp nhất đối với đa số các loài cá nước ngọt và tôm nuôi phổ biến ở Việt Nam là
+\choice
+{$3{,}5 \text{ -- } 5{,}0$}
+{\True $6{,}5 \text{ -- } 8{,}5$}
+{$9{,}5 \text{ -- } 11{,}0$}
+{$1{,}0 \text{ -- } 3{,}0$}
+\loigiai{Khoảng $\mathrm{pH}$ từ $6{,}5$ đến $8{,}5$ giúp thuỷ sản sinh trưởng ổn định và hạn chế độc tính của $\mathrm{NH_3}$, $\mathrm{H_2S}$.}
+\end{ex}
+\begin{ex}%[12CN6N4-1]
+Việc sử dụng chế phẩm sinh học (vi sinh vật có lợi) trong quản lí môi trường ao nuôi thuỷ sản mang lại tác dụng chủ yếu nào?
+\choice
+{\True Phân huỷ chất hữu cơ dư thừa, giảm khí độc $\mathrm{NH_3}$, $\mathrm{NO_2^-}$ và ổn định hệ sinh thái ao}
+{Tiêu diệt toàn bộ sinh vật sống trong ao nuôi kể cả tôm cá}
+{Thay thế hoàn toàn nhu cầu cung cấp oxy cho ao nuôi}
+{Làm tăng nhanh nồng độ kim loại nặng trong nước}
+\loigiai{Chế phẩm vi sinh phân giải mùn bã hữu cơ, ức chế vi khuẩn gây bệnh và cải thiện chất lượng nước thân thiện môi trường.}
+\end{ex}
+\begin{ex}%[12CN6H5-1]
+Ưu điểm nổi bật của hệ thống nuôi thuỷ sản tuần hoàn (RAS -- Recirculating Aquaculture System) là
+\choice
+{tiêu tốn rất nhiều nước sạch và xả thải trực tiếp ra sông}
+{\True tái sử dụng phần lớn lượng nước qua hệ thống lọc cơ học -- sinh học và kiểm soát chặt môi trường nuôi}
+{chỉ nuôi được với mật độ rất thưa}
+{phụ thuộc hoàn toàn vào thời tiết tự nhiên ngoài trời}
+\loigiai{Công nghệ RAS lọc và tuần hoàn lại nước, tiết kiệm nước, giảm ô nhiễm và cho phép nuôi mật độ cao an toàn sinh học.}
+\end{ex}
+\begin{ex}%[12CN6N6-1]
+Trong công nghệ Biofloc nuôi tôm thâm canh, vai trò chính của các hạt bông sinh học (biofloc) là
+\choice
+{làm tăng độ đục để che giấu tôm khỏi ánh sáng}
+{\True chuyển hoá chất thải chứa đạm thành sinh khối vi sinh vật làm nguồn thức ăn bổ sung cho tôm}
+{tăng hàm lượng khí độc trong đáy ao}
+{ngăn cản quá trình sục khí trong nước}
+\loigiai{Biofloc chuyển hoá $\mathrm{NH_3}$ độc hại thành protein vi sinh vật, vừa làm sạch nước vừa giảm hệ số tiêu tốn thức ăn (FCR).}
+\end{ex}
+\begin{ex}%[12CN6N7-1]
+Nguyên tắc quan trọng hàng đầu trong phòng, trị bệnh thuỷ sản bền vững là
+\choice
+{lạm dụng kháng sinh trộn vào thức ăn hằng ngày ngay cả khi vật nuôi khoẻ}
+{\True phòng bệnh là chính, chọn giống sạch bệnh, quản lí tốt môi trường và dùng thuốc đúng quy định}
+{xả bỏ nước ao đang có dịch bệnh thẳng ra kênh rạch chung}
+{tăng gấp đôi lượng thức ăn khi cá, tôm có dấu hiệu bỏ ăn}
+\loigiai{Phòng bệnh tổng hợp (con giống khoẻ, an toàn sinh học, quản lí nước) giảm chi phí và tránh tồn dư kháng sinh trong sản phẩm.}
+\end{ex}
+\begin{ex}%[12CN6H8-1]
+Hành vi nào sau đây góp phần bảo vệ và tái tạo nguồn lợi thuỷ sản tự nhiên?
+\choice
+{Sử dụng xung điện và lưới mắt nhỏ đánh bắt cá con}
+{Khai thác tận diệt vào mùa sinh sản của thuỷ sản}
+{\True Thả bổ sung giống thuỷ sản bản địa và tuân thủ kích cỡ mắt lưới, mùa vụ cấm khai thác}
+{Phá huỷ rạn san hô và thảm cỏ biển ven bờ}
+\loigiai{Tuân thủ quy định khai thác hợp lí, bảo vệ bãi đẻ và thả giống tái tạo giúp duy trì nguồn lợi thuỷ sản lâu dài.}
+\end{ex}
+\Closesolutionfile{ans}
+
+\sangphan{II}{Câu trắc nghiệm đúng sai.}{Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}
+\setcounter{ex}{0}\setcounter{bt}{0}
+\Opensolutionfile{ans}[ans-de-tf]
+\begin{ex}%[12CN5V1-1]
+Một hợp tác xã lâm nghiệp triển khai mô hình trồng rừng gỗ lớn (keo lai kết hợp cây bản địa) theo tiêu chuẩn quản lí rừng bền vững (FSC) với chu kì $10\text{--}12$ năm thay vì khai thác gỗ nhỏ (dăm gỗ) ở chu kì $4\text{--}5$ năm.
+\choiceTF[t]
+{\True Kéo dài chu kì kinh doanh gỗ lớn giúp tăng giá trị kinh tế trên một đơn vị diện tích rừng so với bán gỗ dăm}
+{\True Chứng chỉ quản lí rừng bền vững (FSC) tạo lợi thế lớn cho sản phẩm gỗ Việt Nam xuất khẩu sang thị trường quốc tế}
+{Chuyển sang trồng rừng gỗ lớn làm giảm khả năng giữ đất và hấp thụ khí $\mathrm{CO_2}$ của rừng}
+{\True Trong quá trình nuôi dưỡng rừng gỗ lớn cần thực hiện các đợt tỉa thưa và phòng trừ sâu bệnh hợp lí}
+\loigiai{
+\begin{itemchoice}
+\itemch Gỗ lớn phục vụ chế biến đồ mộc xuất khẩu có giá bán cao gấp nhiều lần gỗ nguyên liệu giấy.
+\itemch Chứng chỉ FSC xác nhận nguồn gốc gỗ hợp pháp, đáp ứng yêu cầu nghiêm ngặt của EU, Mỹ, Nhật Bản.
+\itemch Rừng gỗ lớn chu kì dài tăng sinh khối, tăng trữ lượng carbon hấp thụ và bảo vệ đất tốt hơn.
+\itemch Tỉa thưa và quản lí dịch hại là biện pháp kĩ thuật cốt lõi của kinh doanh rừng gỗ lớn.
+\end{itemchoice}}
+\end{ex}
+\begin{ex}%[12CN6V1-1]
+Một trang trại nuôi tôm thẻ chân trắng thâm canh đo các thông số môi trường nước ao lúc 5 giờ sáng thu được kết quả: nhiệt độ $28^\circ\text{C}$, $\mathrm{pH} = 7{,}8$, oxy hoà tan $\mathrm{DO} = 2{,}4\text{ mg/L}$, nồng độ $\mathrm{NH_3}$ cao hơn ngưỡng cho phép và tôm có biểu hiện nổi đầu.
+\choiceTF[t]
+{\True Giá trị nhiệt độ $28^\circ\text{C}$ và $\mathrm{pH} = 7{,}8$ nằm trong khoảng thích hợp cho tôm thẻ chân trắng sinh trưởng}
+{\True Hàm lượng oxy hoà tan $\mathrm{DO} = 2{,}4\text{ mg/L}$ đang ở mức thấp, là nguyên nhân trực tiếp làm tôm nổi đầu}
+{Khi tôm nổi đầu do thiếu oxy, cần lập tức tăng gấp đôi khẩu phần thức ăn để tôm có thêm sức}
+{\True Trang trại cần tăng cường chạy quạt nước, sục khí đáy, giảm lượng thức ăn và bổ sung chế phẩm vi sinh xử lí khí độc}
+\loigiai{
+\begin{itemchoice}
+\itemch Nhiệt độ tối ưu của tôm thẻ khoảng $26\text{--}30^\circ\text{C}$ và $\mathrm{pH}$ thích hợp $7{,}5\text{--}8{,}5$.
+\itemch Tôm nuôi thâm canh cần $\mathrm{DO} \ge 4\text{ mg/L}$; mức $2{,}4\text{ mg/L}$ gây thiếu oxy nghiêm trọng.
+\itemch Cho ăn thêm làm dư thừa thức ăn, tăng phân huỷ yếm khí, tiêu hao oxy nhiều hơn và tăng khí độc $\mathrm{NH_3}$.
+\itemch Chạy quạt nước cung cấp oxy khẩn cấp, kết hợp giảm ăn và dùng vi sinh xử lí đáy ao.
+\end{itemchoice}}
+\end{ex}
+\begin{ex}%[12CN6V2-1]
+Xét ứng dụng công nghệ cao trong nuôi trồng thuỷ sản theo mô hình ao nổi lót bạt tròn áp dụng công nghệ Biofloc kết hợp hệ thống cho ăn tự động và cảm biến giám sát môi trường qua điện thoại.
+\choiceTF[t]
+{\True Hệ thống cảm biến giúp người nuôi theo dõi liên tục nhiệt độ, $\mathrm{pH}$ và $\mathrm{DO}$ để cảnh báo kịp thời}
+{\True Ao lót bạt có hố xi-phông giữa đáy giúp thu gom chất thải hiệu quả, giảm ô nhiễm đáy ao}
+{Công nghệ Biofloc đòi hỏi phải tắt toàn bộ hệ thống sục khí để các hạt bông lắng xuống đáy}
+{\True Cho ăn tự động theo nhịp sinh học giúp giảm thức ăn dư thừa và hạ hệ số tiêu tốn thức ăn (FCR)}
+\loigiai{
+\begin{itemchoice}
+\itemch Cảm biến IoT cập nhật thông số $24/7$, giảm rủi ro sốc môi trường.
+\itemch Thiết kế đáy tròn lót bạt gom phân và vỏ tôm vào hố xi-phông dễ loại bỏ hằng ngày.
+\itemch Biofloc bắt buộc phải sục khí liên tục để giữ hạt bông lơ lửng và cung cấp oxy cho cả tôm lẫn vi sinh vật hiếu khí.
+\itemch Cho ăn đúng lượng, nhiều bữa nhỏ giúp tôm tiêu hoá tốt hơn và giảm FCR.
+\end{itemchoice}}
+\end{ex}
+\begin{ex}%[12CN6V3-1]
+Để phòng bệnh tổng hợp cho ao nuôi cá tra xuất khẩu, hộ nuôi tiến hành cải tạo ao kĩ trước khi thả giống, chọn cá giống khoẻ mạnh đã qua kiểm dịch, định kì bổ sung vitamin C trộn thức ăn và ghi chép nhật kí sử dụng thuốc, hoá chất đầy đủ.
+\choiceTF[t]
+{\True Cải tạo ao (phơi đáy, bón vôi) giúp tiêu diệt mầm bệnh tồn lưu từ vụ nuôi trước}
+{\True Bổ sung vitamin C vào khẩu phần giúp tăng sức đề kháng tự nhiên cho cá khi thời tiết giao mùa}
+{Sử dụng kháng sinh bị cấm để trị bệnh sẽ không ảnh hưởng đến việc xuất khẩu sản phẩm cá tra}
+{\True Ghi chép nhật kí nuôi giúp bảo đảm truy xuất nguồn gốc và tuân thủ thời gian ngừng thuốc trước khi thu hoạch}
+\loigiai{
+\begin{itemchoice}
+\itemch Sên vét bùn, bón vôi và phơi đáy cắt đứt chu kì phát triển của vi khuẩn, kí sinh trùng.
+\itemch Vitamin C hỗ trợ hệ miễn dịch và giảm stress cho cá khi môi trường biến động.
+\itemch Dư lượng kháng sinh cấm khiến lô hàng bị trả về và gây ảnh hưởng nghiêm trọng uy tín ngành thuỷ sản.
+\itemch Nhật kí nuôi là tiêu chuẩn bắt buộc của VietGAP, GlobalGAP và truy xuất nguồn gốc.
+\end{itemchoice}}
+\end{ex}
+\Closesolutionfile{ans}
+
+
+\sanghet
+% Bảng đáp án cho giáo viên: đổi [dethi] thành [loigiai] rồi bỏ dấu % ở các dòng dưới.
+% \newpage
+% \noindent\textbf{Phần I.}\par \inputansbox[1]{6}{ans-de-mc}\par\medskip
+% \noindent\textbf{Phần II.}\par \inputansbox[2]{2}{ans-de-tf}\par\medskip
+\end{document}
