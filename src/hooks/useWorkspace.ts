@@ -822,6 +822,72 @@ export function useWorkspace() {
     [openFileTab]
   );
 
+  // Lưu một tệp nhị phân (ví dụ ảnh tải lên hoặc dán từ clipboard) vào thư mục đích và trả về đường dẫn tương đối
+  const addBinaryFile = useCallback(
+    async (targetDir: string, filename: string, bytes: Uint8Array): Promise<string | null> => {
+      const currentProject = projectRef.current;
+      if (!currentProject) return null;
+
+      const existingSet = new Set(filesRef.current.map((f) => f.path));
+      const cleanDir = normalizePath(targetDir);
+      const addedRecords: ProjectFileRecord[] = [];
+      const now = Date.now();
+
+      if (cleanDir && !existingSet.has(cleanDir)) {
+        const folderRec: ProjectFileRecord = {
+          path: cleanDir,
+          kind: 'folder',
+          updatedAt: now,
+        };
+        if (dirHandleRef.current) {
+          try {
+            await createFolderOnDisk(dirHandleRef.current, cleanDir);
+          } catch {
+            // Bỏ qua nếu thư mục đã tồn tại trên đĩa
+          }
+        }
+        await putProjectFile(currentProject.id, folderRec);
+        addedRecords.push(folderRec);
+        existingSet.add(cleanDir);
+      }
+
+      let destPath = joinPath(cleanDir, filename);
+      if (existingSet.has(destPath)) {
+        destPath = buildDuplicatePath(destPath, 'file', existingSet);
+      }
+
+      const record: ProjectFileRecord = {
+        path: destPath,
+        kind: 'file',
+        isBinary: true,
+        binary: new Uint8Array(bytes),
+        updatedAt: now,
+      };
+
+      if (dirHandleRef.current) {
+        record.diskLastModified = await writeBinaryFileToDisk(
+          dirHandleRef.current,
+          fileHandlesRef.current,
+          destPath,
+          record.binary!
+        );
+      }
+
+      await putProjectFile(currentProject.id, record);
+      addedRecords.push(record);
+      setFiles((prev) => [...prev, ...addedRecords]);
+      if (cleanDir) {
+        updateSession((prev) => ({
+          ...prev,
+          expandedFolders: Array.from(new Set([...prev.expandedFolders, cleanDir])),
+        }));
+      }
+      setSaveStatus(dirHandleRef.current ? 'disk-synced' : 'saved');
+      return destPath;
+    },
+    [updateSession]
+  );
+
   const openDiskDirectory = useCallback(async () => {
     const result = await openDirectoryProject();
     if (!result) return;
@@ -1276,6 +1342,7 @@ export function useWorkspace() {
     deleteEntry,
     setMainFile,
     importFiles,
+    addBinaryFile,
     openDiskDirectory,
     openSingleDiskFile,
     reconnectDiskHandle,

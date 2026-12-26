@@ -60,14 +60,18 @@ import {AppearancePanel} from './components/AppearancePanel';
 import {BinaryFilePreview} from './components/BinaryFilePreview';
 import {CodeMirrorEditor, type CodeMirrorEditorHandle} from './components/CodeMirrorEditor';
 import {DevStyleTestModal} from './components/DevStyleTestModal';
+import {EditorToolbar} from './components/EditorToolbar';
 import {ErrorPanel} from './components/ErrorPanel';
+import {ExTestInsertModal} from './components/ExTestInsertModal';
 import {ExternalConflictModal} from './components/ExternalConflictModal';
 import {FileTreePanel} from './components/FileTreePanel';
+import {ImageInsertModal} from './components/ImageInsertModal';
 import {OutlinePanel} from './components/OutlinePanel';
 import {PdfPreview, type PdfPreviewHandle} from './components/PdfPreview';
 import {SearchPanel} from './components/SearchPanel';
 import {StartScreen} from './components/StartScreen';
 import {SymbolsPanel} from './components/SymbolsPanel';
+import {TableBuilderModal} from './components/TableBuilderModal';
 import type {EditorLineDiagnostic} from './editor/diagnosticsExtension';
 import {useWorkspace} from './hooks/useWorkspace';
 import {getBaseName, normalizePath} from './storage/fileTreeUtils';
@@ -149,6 +153,7 @@ export default function App() {
     deleteEntry,
     setMainFile,
     importFiles,
+    addBinaryFile,
     openDiskDirectory,
     openSingleDiskFile,
     reconnectDiskHandle,
@@ -186,6 +191,9 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState<boolean>(false);
   const [startScreenOpen, setStartScreenOpen] = useState<boolean>(false);
   const [devTestOpen, setDevTestOpen] = useState<boolean>(false);
+  const [tableModalOpen, setTableModalOpen] = useState<boolean>(false);
+  const [imageModalOpen, setImageModalOpen] = useState<boolean>(false);
+  const [exTestModalOpen, setExTestModalOpen] = useState<boolean>(false);
   const [cdnCheck, setCdnCheck] = useState<CdnCheckResult | null>(null);
   const [checkingCdn, setCheckingCdn] = useState<boolean>(false);
 
@@ -534,7 +542,10 @@ export default function App() {
         setMobileTab('files');
         setSearchFocusSignal((n) => n + 1);
       } else if (e.key === 'Escape') {
-        if (devTestOpen) setDevTestOpen(false);
+        if (tableModalOpen) setTableModalOpen(false);
+        else if (imageModalOpen) setImageModalOpen(false);
+        else if (exTestModalOpen) setExTestModalOpen(false);
+        else if (devTestOpen) setDevTestOpen(false);
         else if (startScreenOpen) setStartScreenOpen(false);
         else if (aboutOpen) setAboutOpen(false);
       }
@@ -549,6 +560,9 @@ export default function App() {
     aboutOpen,
     startScreenOpen,
     devTestOpen,
+    tableModalOpen,
+    imageModalOpen,
+    exTestModalOpen,
   ]);
 
   const handleReplaceInFiles = useCallback(
@@ -574,6 +588,24 @@ export default function App() {
       editorRef.current?.insertText(insertText, cursorBack ?? 0);
     },
     [activeFile, project, files, openFileTab]
+  );
+
+  const handleToolbarInsertSnippet = useCallback(
+    (template: string) => {
+      if (!activeFile || activeFile.isBinary) return;
+      setMobileTab('code');
+      editorRef.current?.insertSnippet(template);
+    },
+    [activeFile]
+  );
+
+  const handleToolbarWrapSelection = useCallback(
+    (before: string, after: string, placeholder?: string) => {
+      if (!activeFile || activeFile.isBinary) return;
+      setMobileTab('code');
+      editorRef.current?.wrapSelection(before, after, placeholder);
+    },
+    [activeFile]
   );
 
   // Đồng bộ cuộn Mã -> PDF (khi bật Đồng bộ cuộn)
@@ -1474,6 +1506,19 @@ export default function App() {
               )}
             </div>
 
+            {/* Thanh công cụ soạn thảo nhanh (Định dạng, Công thức, Bảng, Ảnh, Câu hỏi ex_test) */}
+            <EditorToolbar
+              disabled={!activeFile || Boolean(activeFile.isBinary)}
+              onUndo={() => editorRef.current?.undo()}
+              onRedo={() => editorRef.current?.redo()}
+              onWrapSelection={handleToolbarWrapSelection}
+              onInsertSnippet={handleToolbarInsertSnippet}
+              onToggleComment={() => editorRef.current?.toggleComment()}
+              onOpenTableBuilder={() => setTableModalOpen(true)}
+              onOpenImageInsert={() => setImageModalOpen(true)}
+              onOpenExTestBuilder={() => setExTestModalOpen(true)}
+            />
+
             {/* Vùng soạn thảo CodeMirror 6 hoặc xem tệp nhị phân */}
             <div className="min-h-0 flex-1 overflow-hidden">
               {activeFile ? (
@@ -1677,6 +1722,28 @@ export default function App() {
           texmfPackages={texmfPackages}
         />
       )}
+
+      <TableBuilderModal
+        open={tableModalOpen}
+        onClose={() => setTableModalOpen(false)}
+        onInsertLatex={(latex) => handleInsertSymbol(latex)}
+      />
+
+      <ImageInsertModal
+        open={imageModalOpen}
+        files={files}
+        onClose={() => setImageModalOpen(false)}
+        onAddImageFile={addBinaryFile}
+        onInsertLatex={(latex) => handleInsertSymbol(latex)}
+      />
+
+      <ExTestInsertModal
+        open={exTestModalOpen}
+        files={files}
+        onClose={() => setExTestModalOpen(false)}
+        onInsertLatex={(latex) => handleInsertSymbol(latex)}
+        onInsertSnippet={handleToolbarInsertSnippet}
+      />
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>

@@ -274,7 +274,7 @@ export function DocumentStylePanel({
             className={`h-7 rounded border text-[11px] font-medium transition-colors ${
               config.exTestMode === 'dethi'
                 ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
-                : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
             }`}
           >
             Bản đề thi
@@ -285,7 +285,7 @@ export function DocumentStylePanel({
             className={`h-7 rounded border text-[11px] font-medium transition-colors ${
               config.exTestMode === 'loigiai'
                 ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
-                : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
             }`}
           >
             Hiện lời giải
@@ -362,7 +362,7 @@ export function DocumentStylePanel({
             className={`h-7 rounded border px-2 text-[10px] font-medium whitespace-nowrap ${
               config.colorPreset === 'custom'
                 ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:text-blue-300'
-                : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300'
+                : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
             }`}
           >
             Màu riêng
@@ -565,7 +565,7 @@ export function DocumentStylePanel({
                   className={`h-7 rounded border text-[11px] font-medium tabular-nums transition-colors ${
                     config.dongCham === n
                       ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
-                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                   }`}
                 >
                   {n === 0 ? 'Không' : n}

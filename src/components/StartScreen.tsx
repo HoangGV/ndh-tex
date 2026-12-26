@@ -208,7 +208,7 @@ export function StartScreen({
                       className={`rounded-lg border p-3 text-left transition-colors ${
                         active
                           ? 'border-[#4168e1] bg-[#4168e1]/8 dark:border-blue-500 dark:bg-[#4168e1]/15'
-                          : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700'
+                          : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">

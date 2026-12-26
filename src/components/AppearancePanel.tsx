@@ -151,7 +151,7 @@ export function AppearancePanel({
                   className={`flex h-8 items-center justify-center gap-1.5 rounded-md border text-xs font-medium transition-colors ${
                     !darkMode
                       ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1]'
-                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                   }`}
                 >
                   <Sun className="h-3.5 w-3.5" />
@@ -163,7 +163,7 @@ export function AppearancePanel({
                   className={`flex h-8 items-center justify-center gap-1.5 rounded-md border text-xs font-medium transition-colors ${
                     darkMode
                       ? 'border-[#4168e1] bg-[#4168e1]/20 text-blue-300'
-                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                   }`}
                 >
                   <Moon className="h-3.5 w-3.5" />
@@ -190,7 +190,7 @@ export function AppearancePanel({
                     className={`h-8 rounded-md border text-[11px] font-medium transition-colors ${
                       surfaceTint === opt.id
                         ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                     }`}
                   >
                     {opt.label}
@@ -212,7 +212,7 @@ export function AppearancePanel({
                   type="button"
                   onClick={() => onFontSizeChange(Math.max(10, editorFontSize - 1))}
                   title="Giảm cỡ chữ mã nguồn (Ctrl + lăn chuột xuống)"
-                  className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
@@ -229,7 +229,7 @@ export function AppearancePanel({
                   type="button"
                   onClick={() => onFontSizeChange(Math.min(24, editorFontSize + 1))}
                   title="Tăng cỡ chữ mã nguồn (Ctrl + lăn chuột lên)"
-                  className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -246,7 +246,7 @@ export function AppearancePanel({
                   className={`h-8 rounded-md border text-xs font-medium transition-colors ${
                     engine === 'xelatex'
                       ? 'border-[#4168e1] bg-[#4168e1] text-white'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                   }`}
                 >
                   XeLaTeX
@@ -257,7 +257,7 @@ export function AppearancePanel({
                   className={`h-8 rounded-md border text-xs font-medium transition-colors ${
                     engine === 'pdflatex'
                       ? 'border-[#4168e1] bg-[#4168e1] text-white'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                   }`}
                 >
                   pdfLaTeX
@@ -305,7 +305,7 @@ export function AppearancePanel({
                         className={`h-7 rounded border text-[11px] font-medium tabular-nums transition-colors ${
                           autoCompileDelayMs === opt.ms
                             ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
-                            : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                            : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
                         }`}
                       >
                         {opt.label}

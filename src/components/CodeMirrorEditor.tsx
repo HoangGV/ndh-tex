@@ -6,12 +6,15 @@ import {
   completionKeymap,
   nextSnippetField,
   prevSnippetField,
+  snippet,
 } from '@codemirror/autocomplete';
 import {
   defaultKeymap,
   history,
   historyKeymap,
   indentWithTab,
+  redo,
+  undo,
 } from '@codemirror/commands';
 import {
   bracketMatching,
@@ -20,7 +23,7 @@ import {
   indentOnInput,
 } from '@codemirror/language';
 import {highlightSelectionMatches, search, searchKeymap} from '@codemirror/search';
-import {Compartment, EditorState, Prec} from '@codemirror/state';
+import {Compartment, EditorSelection, EditorState, Prec} from '@codemirror/state';
 import {
   EditorView,
   drawSelection,
@@ -45,6 +48,7 @@ import {
 } from '../editor/latexLanguage';
 import {
   createLatexEditingKeymap,
+  toggleLatexComment,
   vietnameseEditorPhrases,
 } from '../editor/latexShortcuts';
 import type {
@@ -57,6 +61,11 @@ export interface CodeMirrorEditorHandle {
   jumpToLine: (line: number) => void;
   scrollToLine: (line: number) => void;
   insertText: (text: string, cursorBack?: number) => void;
+  insertSnippet: (template: string) => void;
+  wrapSelection: (before: string, after: string, placeholder?: string) => void;
+  toggleComment: () => void;
+  undo: () => void;
+  redo: () => void;
   focus: () => void;
 }
 
@@ -388,6 +397,54 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
           scrollIntoView: true,
           userEvent: 'input',
         });
+        view.focus();
+      },
+      insertSnippet(template: string) {
+        const view = viewRef.current;
+        if (!view) return;
+        const sel = view.state.selection.main;
+        const applyFn = snippet(template);
+        applyFn(view, null, sel.from, sel.to);
+        view.focus();
+      },
+      wrapSelection(before: string, after: string, placeholder = '') {
+        const view = viewRef.current;
+        if (!view) return;
+        const changes = view.state.changeByRange((range) => {
+          const selected = view.state.sliceDoc(range.from, range.to);
+          const inner = selected || placeholder;
+          const insert = `${before}${inner}${after}`;
+          const anchor = range.from + before.length;
+          const head = anchor + inner.length;
+          return {
+            changes: {from: range.from, to: range.to, insert},
+            range: EditorSelection.range(anchor, head),
+          };
+        });
+        view.dispatch(
+          view.state.update(changes, {
+            scrollIntoView: true,
+            userEvent: 'input',
+          })
+        );
+        view.focus();
+      },
+      toggleComment() {
+        const view = viewRef.current;
+        if (!view) return;
+        toggleLatexComment(view);
+        view.focus();
+      },
+      undo() {
+        const view = viewRef.current;
+        if (!view) return;
+        undo(view);
+        view.focus();
+      },
+      redo() {
+        const view = viewRef.current;
+        if (!view) return;
+        redo(view);
         view.focus();
       },
       focus() {
