@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   Sun,
   Unlink2,
+  WifiOff,
   X,
   Zap,
 } from 'lucide-react';
@@ -70,12 +71,15 @@ import {FileTreePanel} from './components/FileTreePanel';
 import {ImageInsertModal} from './components/ImageInsertModal';
 import {OutlinePanel} from './components/OutlinePanel';
 import {PdfPreview, type PdfPreviewHandle} from './components/PdfPreview';
+import {PWAInstallButton} from './components/PWAInstallButton';
 import {SearchPanel} from './components/SearchPanel';
 import {StartScreen} from './components/StartScreen';
 import {SymbolsPanel} from './components/SymbolsPanel';
 import {TableBuilderModal} from './components/TableBuilderModal';
 import {TikzStudioModal} from './components/TikzStudioModal';
 import type {EditorLineDiagnostic} from './editor/diagnosticsExtension';
+import {useAppUpdate} from './hooks/useAppUpdate';
+import {useOnlineStatus} from './hooks/usePWAInstall';
 import {useWorkspace} from './hooks/useWorkspace';
 import {getBaseName, normalizePath} from './storage/fileTreeUtils';
 import type {EditorCursorState, EditorSurfaceTint, ProjectFileRecord} from './storage/types';
@@ -172,6 +176,9 @@ export default function App() {
     duplicateProject,
     removeProject,
   } = workspace;
+
+  const appUpdate = useAppUpdate();
+  const isOnline = useOnlineStatus();
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -1218,8 +1225,10 @@ export default function App() {
             </button>
           </div>
 
-          {/* Nhóm giao diện & thông tin */}
+          {/* Nhóm giao diện, cài đặt PWA & thông tin */}
           <div className="flex items-center gap-0.5">
+            <PWAInstallButton variant="icon" />
+
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
@@ -1233,15 +1242,57 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAboutOpen(true)}
-              title="Giới thiệu NDH τex và giấy phép mã nguồn mở (AGPL-3.0)"
+              title={`Giới thiệu NDH τex (v${appUpdate.currentVersion}), kiểm tra cập nhật và giấy phép mã nguồn mở`}
               aria-label="Giới thiệu NDH τex"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="relative flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <Info className="h-4 w-4" />
+              {appUpdate.hasUpdate && (
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#4168e1]" />
+              )}
             </button>
           </div>
         </div>
       </header>
+
+      {/* Thông báo khi có phiên bản mới (từ changelog.json hoặc Service Worker PWA) */}
+      {appUpdate.hasUpdate && !appUpdate.bannerDismissed && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#4168e1]/25 bg-[#4168e1]/8 px-4 py-1.5 text-xs text-[#4168e1] dark:border-blue-500/30 dark:bg-[#4168e1]/15 dark:text-blue-300">
+          <span>
+            Đã có phiên bản mới của NDH τex
+            {appUpdate.remoteVersion ? ` (v${appUpdate.remoteVersion})` : ''}. Tải lại trang để sử
+            dụng bản mới nhất.
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => void appUpdate.applyUpdate()}
+              className="rounded bg-[#4168e1] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#3557c4]"
+            >
+              Cập nhật ngay
+            </button>
+            <button
+              type="button"
+              onClick={appUpdate.dismissUpdateBanner}
+              title="Để sau"
+              className="rounded p-0.5 hover:bg-[#4168e1]/15"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Chỉ báo khi trình duyệt mất kết nối mạng (PWA ngoại tuyến) */}
+      {!isOnline && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200">
+          <WifiOff className="h-3.5 w-3.5 shrink-0" />
+          <span>
+            Đang ở chế độ ngoại tuyến — ứng dụng vẫn hoạt động với các dự án và gói TeX đã lưu đệm
+            trong trình duyệt.
+          </span>
+        </div>
+      )}
 
       {/* Thanh tiến trình tải gói BusyTeX từ CDN kèm dung lượng */}
       {downloadProgress && (
@@ -1830,7 +1881,12 @@ export default function App() {
         </div>
       )}
 
-      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <AboutModal
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        appUpdate={appUpdate}
+        isOnline={isOnline}
+      />
     </div>
   );
 }

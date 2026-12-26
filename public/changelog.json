@@ -1,0 +1,38 @@
+{
+  "app": "NDH τex",
+  "currentVersion": "1.0.0",
+  "releaseDate": "2026-12-26",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-26",
+      "title": "Phiên bản chính thức đầu tiên — Đóng gói PWA & trọn bộ công cụ soạn thảo",
+      "highlights": [
+        "Hỗ trợ cài đặt ứng dụng PWA trên máy tính & điện thoại, làm việc ngoại tuyến bằng Service Worker.",
+        "Công cụ vẽ hình kỹ thuật, mạch điện & sơ đồ TikZ trực quan (21 linh kiện + 12 mẫu Vật lí / Công nghệ + xuất SVG).",
+        "Xuất tài liệu & xuất ảnh chất lượng cao sang PDF, PNG, JPG và SVG (150–600 DPI, tự cắt lề trắng, lưu vào images/).",
+        "Đổi tên và di chuyển tệp/thư mục tự động cập nhật đồng bộ tham chiếu LaTeX toàn dự án."
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-12-20",
+      "title": "Thanh công cụ soạn thảo trực quan & gói giao diện ndhtex.sty",
+      "highlights": [
+        "5 bộ khung tài liệu (Đề thi, Phiếu cá nhân, Đề cương, Phiếu học tập, Sách) theo 3 môn học dùng chung ndhtex.sty.",
+        "Trình tạo bảng trực quan (dán từ Excel/CSV), trình chèn ảnh kéo-thả/Ctrl+V và trình tạo câu hỏi chuẩn ex_test.",
+        "Gợi ý lệnh LaTeX thông minh tự bung đầy đủ cú pháp và di chuyển nhanh giữa các trường bằng phím Tab."
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "date": "2026-12-12",
+      "title": "Nền tảng biên dịch BusyTeX WebAssembly, SyncTeX & lưu thư mục thật",
+      "highlights": [
+        "Biên dịch LaTeX (pdfLaTeX & XeLaTeX) trực tiếp trên trình duyệt không cần máy chủ, hỗ trợ ex_test.sty.",
+        "Đồng bộ hai chiều SyncTeX giữa mã nguồn và bản xem trước PDF, phân tích lỗi biên dịch tiếng Việt.",
+        "Lưu tự động trong IndexedDB và đồng bộ trực tiếp xuống thư mục thật trên máy qua File System Access API."
+      ]
+    }
+  ]
+}
