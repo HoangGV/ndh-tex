@@ -77,6 +77,21 @@ jobs:
             </body>
           </html>
           EOF
+          cat <<'EOF' > ./site/busytex/index.html
+          <!doctype html>
+          <html lang="vi">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>NDH τex — Thư mục BusyTeX CDN sẵn sàng</title>
+            </head>
+            <body style="font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #18181b;">
+              <h1>Thư mục BusyTeX CDN đã sẵn sàng</h1>
+              <p>Hãy khai báo đường dẫn thư mục này (không có dấu <code>/</code> ở cuối) cho biến môi trường <code>VITE_TEX_ASSETS_URL</code> của NDH τex.</p>
+              <p><a href="../version.json">Xem danh sách tệp (version.json)</a></p>
+            </body>
+          </html>
+          EOF
 
       - name: Cấu hình GitHub Pages
         uses: actions/configure-pages@v5

@@ -21,6 +21,8 @@ import {
   DEFAULT_FALLBACK_CDN_URL,
   resolveCdnBaseUrl,
   resolveRemoteEndpoint,
+  testCdnConnection,
+  type CdnCheckResult,
 } from './compiler/busytexCompiler';
 import {
   forwardSearch,
@@ -69,7 +71,7 @@ export default function App() {
 
   const [sampleId, setSampleId] = useState<string>(STAGE1_SAMPLES[0].id);
   const [sourceCode, setSourceCode] = useState<string>(STAGE1_SAMPLES[0].code);
-  const [engine, setEngine] = useState<CompilerEngineId>('pdflatex');
+  const [engine, setEngine] = useState<CompilerEngineId>('xelatex');
 
   const [cdnUrlInput, setCdnUrlInput] = useState<string>(() => {
     try {
@@ -83,6 +85,8 @@ export default function App() {
   const [remoteUrlInput, setRemoteUrlInput] = useState<string>(() => resolveRemoteEndpoint());
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [aboutOpen, setAboutOpen] = useState<boolean>(false);
+  const [cdnCheck, setCdnCheck] = useState<CdnCheckResult | null>(null);
+  const [checkingCdn, setCheckingCdn] = useState<boolean>(false);
 
   const [texmfPackages, setTexmfPackages] = useState<LoadedTexmfPackage[]>([]);
   const [cacheState, setCacheState] = useState<TexPackageCacheState | null>(null);
@@ -365,12 +369,23 @@ export default function App() {
 
   const handleSaveCdnOverride = (value: string) => {
     setCdnUrlInput(value);
+    setCdnCheck(null);
     try {
       if (value.trim()) localStorage.setItem(CDN_OVERRIDE_KEY, value.trim());
       else localStorage.removeItem(CDN_OVERRIDE_KEY);
     } catch {
       // Bỏ qua
     }
+  };
+
+  const handleCheckCdn = async () => {
+    setCheckingCdn(true);
+    const result = await testCdnConnection(cdnUrlInput);
+    if (result.ok && result.resolvedUrl && result.resolvedUrl !== cdnUrlInput) {
+      handleSaveCdnOverride(result.resolvedUrl);
+    }
+    setCdnCheck(result);
+    setCheckingCdn(false);
   };
 
   const handleClearTexCache = async () => {
@@ -462,20 +477,8 @@ export default function App() {
           >
             <button
               type="button"
-              onClick={() => setEngine('pdflatex')}
-              title="Biên dịch bằng pdfLaTeX (tương thích tốt nhất với gói vietnam và ex_test)"
-              className={`rounded-xs px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-                engine === 'pdflatex'
-                  ? 'bg-[#4168e1] text-white'
-                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-              }`}
-            >
-              pdfLaTeX
-            </button>
-            <button
-              type="button"
               onClick={() => setEngine('xelatex')}
-              title="Biên dịch bằng XeLaTeX (hỗ trợ Unicode/fontspec)"
+              title="Biên dịch bằng XeLaTeX (khuyên dùng cho tiếng Việt + ex_test.sty với bộ font tex-gyre có sẵn)"
               className={`rounded-xs px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                 engine === 'xelatex'
                   ? 'bg-[#4168e1] text-white'
@@ -483,6 +486,18 @@ export default function App() {
               }`}
             >
               XeLaTeX
+            </button>
+            <button
+              type="button"
+              onClick={() => setEngine('pdflatex')}
+              title="Biên dịch bằng pdfLaTeX (cần vntex qua VITE_TEX_REMOTE_URL hoặc public/texmf nếu dùng gói vietnam)"
+              className={`rounded-xs px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                engine === 'pdflatex'
+                  ? 'bg-[#4168e1] text-white'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+              }`}
+            >
+              pdfLaTeX
             </button>
           </div>
         </div>
@@ -585,20 +600,41 @@ export default function App() {
         <div className="border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/80">
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="block font-medium text-zinc-700 dark:text-zinc-300" htmlFor="cdn-url">
-                Địa chỉ CDN BusyTeX (VITE_TEX_ASSETS_URL)
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block font-medium text-zinc-700 dark:text-zinc-300" htmlFor="cdn-url">
+                  Địa chỉ CDN BusyTeX (VITE_TEX_ASSETS_URL)
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCheckCdn}
+                  disabled={checkingCdn}
+                  className="text-[11px] font-medium text-[#4168e1] hover:underline disabled:opacity-50 dark:text-blue-400"
+                >
+                  {checkingCdn ? 'Đang kiểm tra…' : 'Kiểm tra CDN'}
+                </button>
+              </div>
               <input
                 id="cdn-url"
                 type="url"
                 value={cdnUrlInput}
                 onChange={(e) => handleSaveCdnOverride(e.target.value)}
-                placeholder="https://ten-tai-khoan.github.io/tex-assets/busytex"
+                placeholder="https://hoanggv.github.io/ndh-tex-assets/busytex"
                 className="w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900 focus:border-[#4168e1] focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
-              {usingFallbackCdn && (
+              {cdnCheck && (
+                <p
+                  className={`text-[11px] ${
+                    cdnCheck.ok
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-red-600 dark:text-red-400'
+                  }`}
+                >
+                  {cdnCheck.message}
+                </p>
+              )}
+              {usingFallbackCdn && !cdnCheck && (
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Đang dùng CDN dự phòng của TeXlyre để kiểm thử vì biến môi trường chưa khai báo.
+                  Đang dùng CDN dự phòng của TeXlyre. Bạn có thể dán URL CDN GitHub Pages của mình vào đây (không có dấu / ở cuối).
                 </p>
               )}
             </div>

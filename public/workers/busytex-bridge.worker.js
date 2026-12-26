@@ -249,10 +249,27 @@ self.onmessage = async (event) => {
 
   if (data.type === 'init') {
     try {
-      cdnBaseUrl = String(data.cdnBaseUrl || '').replace(/\/+$/, '');
-      if (!cdnBaseUrl) {
+      let base = String(data.cdnBaseUrl || '').replace(/\/+$/, '');
+      if (!base) {
         throw new Error('Thiếu địa chỉ CDN BusyTeX (VITE_TEX_ASSETS_URL).');
       }
+
+      // Tự động phát hiện thư mục con /busytex nếu người dùng nhập URL gốc GitHub Pages
+      if (!base.endsWith('/busytex')) {
+        try {
+          const directProbe = await originalFetch(`${base}/busytex_pipeline.js`, { method: 'HEAD' });
+          if (!directProbe.ok) {
+            const subProbe = await originalFetch(`${base}/busytex/busytex_pipeline.js`, { method: 'HEAD' });
+            if (subProbe.ok) {
+              base = `${base}/busytex`;
+            }
+          }
+        } catch {
+          // Nếu đang ngoại tuyến (offline), tiếp tục dùng URL đã lưu trong bộ đệm
+        }
+      }
+
+      cdnBaseUrl = base;
 
       await cachedScriptLoader(`${cdnBaseUrl}/busytex_biber.js`);
       await cachedScriptLoader(`${cdnBaseUrl}/busytex_pipeline.js`);
@@ -271,18 +288,37 @@ self.onmessage = async (event) => {
       const biberWasm = `${cdnBaseUrl}/biber.wasm`;
       const biberData = `${cdnBaseUrl}/biber.data`;
 
-      const preloadPackages = Array.isArray(data.preloadPackages)
-        ? data.preloadPackages
-        : [`${cdnBaseUrl}/texlive-basic.js`];
-      const catalogPackages = Array.isArray(data.catalogPackages)
-        ? data.catalogPackages
-        : [
-            `${cdnBaseUrl}/texlive-basic.js`,
-            `${cdnBaseUrl}/texlive-recommended.js`,
-            `${cdnBaseUrl}/texlive-extra.js`,
-          ];
+      const tierUrls = [
+        `${cdnBaseUrl}/texlive-basic.js`,
+        `${cdnBaseUrl}/texlive-recommended.js`,
+        `${cdnBaseUrl}/texlive-extra.js`,
+      ];
+      const preloadPackages = [tierUrls[0]];
+      const catalogPackages = [...tierUrls];
 
       let appletVersions = {};
+      let currentMountedTierIndex = 0;
+
+      // Xây dựng chỉ mục gói chính xác từ cả đường dẫn "/<pkg>.sty" và "\ProvidesPackage{<pkg>}"
+      // cho 3 tầng tích luỹ: basic ⊂ recommended ⊂ extra.
+      const tierPackageIndexPromises = tierUrls.map((url) =>
+        self
+          .fetch(url)
+          .then((r) => r.text())
+          .then((text) => {
+            const pkgSet = new Set();
+            const styRegex = /\/([a-zA-Z0-9._-]+)\.sty"/g;
+            for (const m of text.matchAll(styRegex)) {
+              pkgSet.add(m[1].toLowerCase());
+            }
+            const provRegex = /\\ProvidesPackage\{([^}]+)\}/g;
+            for (const m of text.matchAll(provRegex)) {
+              pkgSet.add(m[1].trim().toLowerCase());
+            }
+            return pkgSet;
+          })
+          .catch(() => new Set())
+      );
 
       pipeline = new self.BusytexPipeline(
         busytexJs,
@@ -300,6 +336,116 @@ self.onmessage = async (event) => {
         biberWasm,
         biberData
       );
+
+      // Ghi đè resolver để:
+      // 1) Quét cả \usepackage và \RequirePackage trong mọi tệp .tex/.sty/.cls (kể cả ex_test.sty).
+      // 2) Chọn DUY NHẤT 1 tầng tích luỹ nhỏ nhất đủ dùng (basic / recommended / extra),
+      //    tránh việc BusytexPipeline sắp xếp chữ cái tải "recommended" đè lên "extra" làm hỏng ls-R.
+      if (pipeline && pipeline.data_package_resolver) {
+        const resolver = pipeline.data_package_resolver;
+        resolver.resolve = async function singleTierResolve(files, mainTexPath) {
+          const pkgRegex = /\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g;
+          const providesRegex = /\\ProvidesPackage\{([^}]+)\}/;
+
+          const localPackages = new Set();
+          for (const f of files) {
+            if (typeof f.contents !== 'string') continue;
+            if (f.path.endsWith('.sty')) {
+              const base = f.path.split('/').pop().replace(/\.sty$/i, '').toLowerCase();
+              localPackages.add(base);
+              const pm = providesRegex.exec(f.contents);
+              if (pm && pm[1]) {
+                localPackages.add(pm[1].trim().toLowerCase());
+              }
+            }
+          }
+
+          const usedPackages = new Set();
+          for (const f of files) {
+            if (typeof f.contents !== 'string') continue;
+            const isTeXSource =
+              f.path === mainTexPath ||
+              f.path.endsWith('.tex') ||
+              f.path.endsWith('.sty') ||
+              f.path.endsWith('.cls');
+            if (!isTeXSource) continue;
+
+            const lines = f.contents.split(/\r?\n/);
+            for (const rawLine of lines) {
+              const line = rawLine.replace(/(^|[^\\])%.*$/, '$1');
+              if (!line.includes('\\usepackage') && !line.includes('\\RequirePackage')) continue;
+              for (const m of line.matchAll(pkgRegex)) {
+                const names = m[1].split(',');
+                for (const rawName of names) {
+                  const name = rawName.trim().toLowerCase();
+                  if (name && !localPackages.has(name)) {
+                    usedPackages.add(name);
+                  }
+                }
+              }
+            }
+          }
+
+          const tierSets = await Promise.all(tierPackageIndexPromises);
+          let neededTierIndex = 0;
+
+          for (const pkg of usedPackages) {
+            if (tierSets[0].has(pkg)) {
+              continue;
+            }
+            if (tierSets[1].has(pkg)) {
+              neededTierIndex = Math.max(neededTierIndex, 1);
+              continue;
+            }
+            if (tierSets[2].has(pkg)) {
+              neededTierIndex = Math.max(neededTierIndex, 2);
+              continue;
+            }
+            // Gói không có trong bất kì tầng tĩnh nào (ví dụ vietnam.sty trong nhánh \ifPDFTeX)
+            // thì không ép tải thêm tầng không cần thiết.
+          }
+
+          // Không hạ tầng khi đã nạp tầng cao hơn trong cùng phiên làm việc
+          const targetTierIndex = Math.max(currentMountedTierIndex, neededTierIndex);
+          const targetTierUrl = tierUrls[targetTierIndex];
+
+          if (targetTierIndex !== currentMountedTierIndex) {
+            const tierLabel =
+              targetTierIndex === 2
+                ? 'Đang tải gói TeX bổ sung (texlive-extra)'
+                : 'Đang tải gói TeX mở rộng (texlive-recommended)';
+            postProgress(
+              {
+                file: basenameFromUrl(targetTierUrl),
+                label: tierLabel,
+                loaded: 0,
+                total: 0,
+                percent: 5,
+                fromCache: false,
+                stage: 'data',
+              },
+              true
+            );
+
+            // Gỡ sạch tầng cũ trước khi nạp tầng tích luỹ mới để ls-R luôn khớp hoàn toàn
+            self.BusytexPipeline.preRun = [];
+            self.BusytexPipeline.data_packages = [];
+            pipeline.data_package_promises = {};
+            pipeline.Module = null;
+            currentMountedTierIndex = targetTierIndex;
+          }
+
+          resolver.data_packages_js = [targetTierUrl];
+
+          const resolved = {
+            __ndh_tier__: { used: true, source: targetTierUrl },
+          };
+          for (const lp of localPackages) {
+            resolved[lp] = { used: true, source: 'local' };
+          }
+          return resolved;
+        };
+      }
 
       // Chờ cả Module lẫn on_initialized_promise để bắt ngay lỗi tải WASM/data thay vì chờ timeout
       await Promise.all([pipeline.Module, pipeline.on_initialized_promise]);
@@ -343,8 +489,8 @@ self.onmessage = async (event) => {
         data.makeindex ?? null,
         data.rerun ?? null,
         data.verbose || 'silent',
-        data.driver || 'pdftex_bibtex8',
-        data.dataPackagesJs ?? [],
+        data.driver || 'xetex_bibtex8_dvipdfmx',
+        data.dataPackagesJs ?? null,
         data.remoteEndpoint || '',
         false
       );

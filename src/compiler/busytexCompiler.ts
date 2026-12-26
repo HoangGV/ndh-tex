@@ -252,7 +252,7 @@ export class BusyTexCompiler implements LatexCompiler {
         rerun: request.rerun ?? true,
         verbose: request.verbose ?? 'silent',
         driver,
-        dataPackagesJs: [],
+        dataPackagesJs: null,
         remoteEndpoint,
       });
     });
@@ -311,3 +311,49 @@ export class BusyTexCompiler implements LatexCompiler {
 export function createLatexCompiler(options: BusyTexCompilerOptions): LatexCompiler {
   return new BusyTexCompiler(options);
 }
+
+export interface CdnCheckResult {
+  ok: boolean;
+  message: string;
+  wasmSizeBytes?: number;
+  resolvedUrl?: string;
+}
+
+export async function testCdnConnection(cdnBaseUrl: string): Promise<CdnCheckResult> {
+  let base = resolveCdnBaseUrl(cdnBaseUrl);
+  try {
+    let pipelineRes = await fetch(`${base}/busytex_pipeline.js`, {method: 'HEAD'});
+    if (!pipelineRes.ok && !base.endsWith('/busytex')) {
+      const subBase = `${base}/busytex`;
+      const subRes = await fetch(`${subBase}/busytex_pipeline.js`, {method: 'HEAD'});
+      if (subRes.ok) {
+        base = subBase;
+        pipelineRes = subRes;
+      }
+    }
+
+    const wasmRes = await fetch(`${base}/busytex.wasm`, {method: 'HEAD'});
+
+    if (!pipelineRes.ok || !wasmRes.ok) {
+      return {
+        ok: false,
+        message: `CDN chưa truy cập được tệp lõi tại ${base} (busytex_pipeline.js: HTTP ${pipelineRes.status}, busytex.wasm: HTTP ${wasmRes.status}).`,
+      };
+    }
+
+    const wasmSizeBytes = Number(wasmRes.headers.get('content-length') || 0);
+    const mb = wasmSizeBytes > 0 ? ` (${(wasmSizeBytes / 1024 / 1024).toFixed(1)} MB)` : '';
+    return {
+      ok: true,
+      wasmSizeBytes,
+      resolvedUrl: base,
+      message: `CDN hoạt động tốt tại ${base} — busytex_pipeline.js và busytex.wasm${mb} đều trả về HTTP 200.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message: `Không kết nối được tới CDN (${err instanceof Error ? err.message : String(err)}).`,
+    };
+  }
+}
+

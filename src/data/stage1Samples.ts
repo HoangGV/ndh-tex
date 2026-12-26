@@ -11,7 +11,7 @@ export const STAGE1_SAMPLES: Stage1Sample[] = [
     id: 'ex-test-full',
     name: 'Đề ex_test tiếng Việt + TikZ + pgfplots + circuitikz',
     description:
-      'Đề kiểm tra Vật lí sử dụng gói ex_test.sty (trắc nghiệm, đúng-sai, trả lời ngắn, lời giải) kèm hình vẽ TikZ, đồ thị pgfplots và mạch điện circuitikz.',
+      'Đề kiểm tra Vật lí dùng gói ex_test.sty v3.3.4 (trắc nghiệm, đúng-sai, trả lời ngắn, lời giải, bảng đáp án) kèm hình vẽ TikZ, đồ thị pgfplots và mạch điện circuitikz.',
     requiresExTest: true,
     code: String.raw`\documentclass[12pt,a4paper]{article}
 \usepackage{iftex}
@@ -19,10 +19,17 @@ export const STAGE1_SAMPLES: Stage1Sample[] = [
   \usepackage[utf8]{vietnam}
 \else
   \usepackage{fontspec}
-  \setmainfont{DejaVu Serif}
+  \setmainfont{texgyretermes}[
+    Extension = .otf,
+    UprightFont = *-regular,
+    BoldFont = *-bold,
+    ItalicFont = *-italic,
+    BoldItalicFont = *-bolditalic
+  ]
 \fi
 \usepackage[top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
 \usepackage{amsmath,amssymb}
+\usepackage{fontawesome5}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
@@ -30,6 +37,8 @@ export const STAGE1_SAMPLES: Stage1Sample[] = [
 \usepackage[loigiai]{ex_test}
 
 \begin{document}
+
+\Opensolutionfile{ans}[ans_de_thu]
 
 \begin{center}
   {\large\bfseries ĐỀ KIỂM TRA THỬ NGHIỆM — MÔN VẬT LÍ}\\[4pt]
@@ -125,6 +134,10 @@ Cho mạch điện xoay chiều $RLC$ mắc nối tiếp như hình vẽ với $
 }
 \end{ex}
 
+\Closesolutionfile{ans}
+\subsection*{Bảng đáp án tự động}
+\inputansbox{3}{ans_de_thu}
+
 \end{document}
 `,
   },
@@ -132,7 +145,7 @@ Cho mạch điện xoay chiều $RLC$ mắc nối tiếp như hình vẽ với $
     id: 'physics-standalone',
     name: 'Vật lí tiếng Việt + TikZ + pgfplots + circuitikz (không cần ex_test)',
     description:
-      'Mẫu kiểm thử biên dịch ngay lập tức khi chưa chép tệp ex_test.sty vào thư mục public/texmf/.',
+      'Mẫu kiểm thử nhanh tiếng Việt Unicode, TikZ, pgfplots và circuitikz không dùng ex_test.sty.',
     requiresExTest: false,
     code: String.raw`\documentclass[12pt,a4paper]{article}
 \usepackage{iftex}
@@ -140,7 +153,13 @@ Cho mạch điện xoay chiều $RLC$ mắc nối tiếp như hình vẽ với $
   \usepackage[utf8]{vietnam}
 \else
   \usepackage{fontspec}
-  \setmainfont{DejaVu Serif}
+  \setmainfont{texgyretermes}[
+    Extension = .otf,
+    UprightFont = *-regular,
+    BoldFont = *-bold,
+    ItalicFont = *-italic,
+    BoldItalicFont = *-bolditalic
+  ]
 \fi
 \usepackage[top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
 \usepackage{amsmath,amssymb}

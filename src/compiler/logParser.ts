@@ -13,6 +13,20 @@ function explainErrorInVietnamese(rawMessage: string): {title: string; explanati
           'Không tìm thấy tệp ex_test.sty trong public/texmf/. Hãy chép tệp ex_test.sty vào thư mục public/texmf/ hoặc nạp trực tiếp trên giao diện.',
       };
     }
+    if (filename === 'vietnam.sty' || filename === 'vntex.sty') {
+      return {
+        title: `Gói ${filename} chưa có trong gói mặc định BusyTeX`,
+        explanation:
+          'Bộ gói tĩnh TeX Live của BusyTeX không đóng gói sẵn vntex cho pdfLaTeX. Hãy chuyển sang trình biên dịch XeLaTeX (dùng fontspec + texgyretermes có sẵn tiếng Việt đầy đủ) hoặc cấu hình VITE_TEX_REMOTE_URL.',
+      };
+    }
+    if (filename === 'fontawesome.sty') {
+      return {
+        title: 'Thiếu gói fontawesome cũ',
+        explanation:
+          'TeX Live 2026 trên BusyTeX dùng fontawesome5. Hãy thêm \\usepackage{fontawesome5} trước \\usepackage{ex_test}.',
+      };
+    }
     return {
       title: `Không tìm thấy tệp ${filename}`,
       explanation: `Hệ thống không tìm thấy tệp "${filename}". Kiểm tra lại tên gói, tên tệp hình ảnh hoặc đường dẫn trong dự án.`,
