@@ -1,22 +1,26 @@
 import {
   AlertCircle,
   AlertTriangle,
-  ChevronDown,
-  ChevronUp,
   Crosshair,
   Download,
   FileCode2,
   FolderTree,
   Info,
+  Link2,
+  ListTree,
   Loader2,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
   RefreshCw,
+  Search,
+  Sigma,
   SlidersHorizontal,
   Sun,
+  Unlink2,
   X,
+  Zap,
 } from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
@@ -28,7 +32,9 @@ import {
 } from './compiler/busytexCompiler';
 import {
   forwardSearch,
+  forwardSearchNearest,
   inverseSearch,
+  inverseSearchByPageY,
   parseSyncTex,
   type SyncTexDocument,
 } from './compiler/synctexParser';
@@ -51,9 +57,14 @@ import {AboutModal} from './components/AboutModal';
 import {AppearancePanel} from './components/AppearancePanel';
 import {BinaryFilePreview} from './components/BinaryFilePreview';
 import {CodeMirrorEditor, type CodeMirrorEditorHandle} from './components/CodeMirrorEditor';
+import {ErrorPanel} from './components/ErrorPanel';
 import {ExternalConflictModal} from './components/ExternalConflictModal';
 import {FileTreePanel} from './components/FileTreePanel';
-import {PdfPreview} from './components/PdfPreview';
+import {OutlinePanel} from './components/OutlinePanel';
+import {PdfPreview, type PdfPreviewHandle} from './components/PdfPreview';
+import {SearchPanel} from './components/SearchPanel';
+import {SymbolsPanel} from './components/SymbolsPanel';
+import type {EditorLineDiagnostic} from './editor/diagnosticsExtension';
 import {useWorkspace} from './hooks/useWorkspace';
 import {getBaseName, normalizePath} from './storage/fileTreeUtils';
 import type {EditorCursorState, EditorSurfaceTint, ProjectFileRecord} from './storage/types';
@@ -171,7 +182,8 @@ export default function App() {
   const [lastDurationMs, setLastDurationMs] = useState<number | null>(null);
   const [lastSuccess, setLastSuccess] = useState<boolean | null>(null);
   const [logPanelOpen, setLogPanelOpen] = useState<boolean>(false);
-  const [showFullRawLog, setShowFullRawLog] = useState<boolean>(false);
+  const [autoCompileScheduled, setAutoCompileScheduled] = useState<boolean>(false);
+  const [sourceRevision, setSourceRevision] = useState<number>(0);
 
   const [cursorPosition, setCursorPosition] = useState<{line: number; col: number}>({
     line: 1,
@@ -179,11 +191,33 @@ export default function App() {
   });
   const [mobileTab, setMobileTab] = useState<'files' | 'code' | 'preview'>('code');
   const [draggingSplitRatio, setDraggingSplitRatio] = useState<number | null>(null);
+  const [searchFocusSignal, setSearchFocusSignal] = useState<number>(0);
 
   const compilerRef = useRef<BusyTexCompiler | null>(null);
   const editorRef = useRef<CodeMirrorEditorHandle | null>(null);
+  const pdfPreviewRef = useRef<PdfPreviewHandle | null>(null);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const pendingJumpRef = useRef<{path: string; line: number} | null>(null);
+  const isCompilingRef = useRef<boolean>(false);
+  const queuedRecompileRef = useRef<boolean>(false);
+  const autoCompileTimerRef = useRef<number | null>(null);
+  const scrollSyncLockRef = useRef<{source: 'editor' | 'pdf'; until: number} | null>(null);
+
+  // Giữ tham chiếu mới nhất cho hàng đợi tự biên dịch mà không đóng gói dữ liệu cũ
+  const latestWorkspaceRef = useRef({
+    project,
+    files,
+    session,
+    texmfPackages,
+    remoteUrlInput,
+  });
+  latestWorkspaceRef.current = {
+    project,
+    files,
+    session,
+    texmfPackages,
+    remoteUrlInput,
+  };
 
   // Đồng bộ giao diện sáng / tối với documentElement & localStorage
   useEffect(() => {
@@ -269,9 +303,23 @@ export default function App() {
     [session?.activeTab, openFileTab]
   );
 
-  // Biên dịch toàn bộ dự án đa tệp bằng BusyTeX (giữ nguyên lõi Giai đoạn 1)
+  // Biên dịch toàn bộ dự án đa tệp bằng BusyTeX (giữ nguyên lõi Giai đoạn 1 + hỗ trợ hàng đợi tự biên dịch)
   const handleCompile = useCallback(async () => {
-    if (isCompiling || !project || !session) return;
+    const latest = latestWorkspaceRef.current;
+    if (!latest.project || !latest.session) return;
+
+    if (autoCompileTimerRef.current !== null) {
+      window.clearTimeout(autoCompileTimerRef.current);
+      autoCompileTimerRef.current = null;
+      setAutoCompileScheduled(false);
+    }
+
+    if (isCompilingRef.current) {
+      queuedRecompileRef.current = true;
+      return;
+    }
+
+    isCompilingRef.current = true;
     setIsCompiling(true);
     setCdnError(null);
     setSyncNotice(null);
@@ -280,10 +328,13 @@ export default function App() {
     const compiler = getCompiler();
 
     try {
+      const snap = latestWorkspaceRef.current;
+      if (!snap.project || !snap.session) return;
+
       const projectCompilerFiles: CompilerFile[] = [];
       const existingPaths = new Set<string>();
 
-      for (const file of files) {
+      for (const file of snap.files) {
         if (file.kind !== 'file') continue;
         existingPaths.add(file.path);
         if (file.isBinary && file.binary) {
@@ -293,23 +344,24 @@ export default function App() {
         }
       }
 
-      const texmfFiles = texmfPackagesToCompilerFiles(texmfPackages).filter(
+      const texmfFiles = texmfPackagesToCompilerFiles(snap.texmfPackages).filter(
         (pkgFile) => !existingPaths.has(pkgFile.path)
       );
 
-      const mainFilePath = existingPaths.has(project.mainFile)
-        ? project.mainFile
-        : files.find((f) => f.kind === 'file' && !f.isBinary && f.path.toLowerCase().endsWith('.tex'))
-            ?.path ?? project.mainFile;
+      const mainFilePath = existingPaths.has(snap.project.mainFile)
+        ? snap.project.mainFile
+        : snap.files.find(
+            (f) => f.kind === 'file' && !f.isBinary && f.path.toLowerCase().endsWith('.tex')
+          )?.path ?? snap.project.mainFile;
 
       const response = await compiler.compile(
         {
           mainFile: mainFilePath,
           files: [...projectCompilerFiles, ...texmfFiles],
-          engine: session.engine,
+          engine: snap.session.engine,
           rerun: true,
           verbose: 'silent',
-          remoteEndpoint: remoteUrlInput.trim() || undefined,
+          remoteEndpoint: snap.remoteUrlInput.trim() || undefined,
         },
         (progress) => {
           setDownloadProgress(progress);
@@ -358,40 +410,58 @@ export default function App() {
       setCdnError(msg);
       setLastSuccess(false);
     } finally {
+      isCompilingRef.current = false;
       setIsCompiling(false);
       setDownloadProgress(null);
-    }
-  }, [
-    isCompiling,
-    project,
-    session,
-    files,
-    getCompiler,
-    texmfPackages,
-    remoteUrlInput,
-    refreshCacheState,
-  ]);
 
-  // Phím tắt toàn cục: Ctrl+Enter biên dịch, Ctrl+S lưu ngay, Ctrl+\ ẩn/hiện cột trái, Esc đóng modal
+      // Nếu người dùng gõ thêm trong lúc đang biên dịch, tự chạy tiếp 1 lượt với bản mới nhất
+      if (queuedRecompileRef.current) {
+        queuedRecompileRef.current = false;
+        window.setTimeout(() => {
+          handleCompile();
+        }, 60);
+      }
+    }
+  }, [getCompiler, refreshCacheState]);
+
+  // Tự biên dịch khi ngừng gõ (chỉ kích hoạt khi nội dung nguồn thay đổi và autoCompile đang bật)
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key === 'Enter') {
-        e.preventDefault();
-        handleCompile();
-      } else if (mod && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        saveActiveFileNow();
-      } else if (mod && e.key === '\\') {
-        e.preventDefault();
-        updateSession((prev) => ({...prev, sidebarOpen: !prev.sidebarOpen}));
-      } else if (e.key === 'Escape' && aboutOpen) {
-        setAboutOpen(false);
+    if (sourceRevision === 0 || !session?.autoCompile) {
+      if (autoCompileTimerRef.current !== null) {
+        window.clearTimeout(autoCompileTimerRef.current);
+        autoCompileTimerRef.current = null;
+      }
+      setAutoCompileScheduled(false);
+      return;
+    }
+
+    if (autoCompileTimerRef.current !== null) {
+      window.clearTimeout(autoCompileTimerRef.current);
+    }
+
+    setAutoCompileScheduled(true);
+    const delay = Math.max(400, session.autoCompileDelayMs || 1500);
+    autoCompileTimerRef.current = window.setTimeout(() => {
+      autoCompileTimerRef.current = null;
+      setAutoCompileScheduled(false);
+      handleCompile();
+    }, delay);
+
+    return () => {
+      if (autoCompileTimerRef.current !== null) {
+        window.clearTimeout(autoCompileTimerRef.current);
+        autoCompileTimerRef.current = null;
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleCompile, saveActiveFileNow, updateSession, aboutOpen]);
+  }, [sourceRevision, session?.autoCompile, session?.autoCompileDelayMs, handleCompile]);
+
+  const handleEditorContentChange = useCallback(
+    (filePath: string, nextVal: string) => {
+      updateFileContent(filePath, nextVal);
+      setSourceRevision((r) => r + 1);
+    },
+    [updateFileContent]
+  );
 
   const handleForwardSync = useCallback(() => {
     if (!syncTexDoc || !project) {
@@ -411,6 +481,110 @@ export default function App() {
     setSyncNotice(`SyncTeX → Trang ${rect.page} (khớp dòng ${rect.matchedLine})`);
     setMobileTab('preview');
   }, [syncTexDoc, project, session?.activeTab, cursorPosition.line]);
+
+  // Phím tắt toàn cục: Ctrl+Enter biên dịch, Ctrl+S lưu ngay, Ctrl+\ ẩn/hiện cột trái, Ctrl+Shift+J ngắm đích, Ctrl+Shift+F tìm toàn dự án, Esc đóng modal
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key === 'Enter') {
+        e.preventDefault();
+        handleCompile();
+      } else if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveActiveFileNow();
+      } else if (mod && e.key === '\\') {
+        e.preventDefault();
+        updateSession((prev) => ({...prev, sidebarOpen: !prev.sidebarOpen}));
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        handleForwardSync();
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        updateSession((prev) => ({...prev, sidebarOpen: true, sidebarTab: 'search'}));
+        setMobileTab('files');
+        setSearchFocusSignal((n) => n + 1);
+      } else if (e.key === 'Escape' && aboutOpen) {
+        setAboutOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleCompile, handleForwardSync, saveActiveFileNow, updateSession, aboutOpen]);
+
+  const handleReplaceInFiles = useCallback(
+    (replacements: Array<{filePath: string; nextContent: string}>) => {
+      if (replacements.length === 0) return;
+      for (const item of replacements) {
+        updateFileContent(item.filePath, item.nextContent);
+      }
+      setSourceRevision((r) => r + 1);
+    },
+    [updateFileContent]
+  );
+
+  const handleInsertSymbol = useCallback(
+    (insertText: string, cursorBack?: number) => {
+      if (!activeFile || activeFile.isBinary) {
+        if (project && files.some((f) => f.kind === 'file' && f.path === project.mainFile)) {
+          openFileTab(project.mainFile);
+        }
+        return;
+      }
+      setMobileTab('code');
+      editorRef.current?.insertText(insertText, cursorBack ?? 0);
+    },
+    [activeFile, project, files, openFileTab]
+  );
+
+  // Đồng bộ cuộn Mã -> PDF (khi bật Đồng bộ cuộn)
+  const handleEditorVisibleLineChange = useCallback(
+    (topLine: number) => {
+      if (!session?.syncScrollEnabled || !syncTexDoc || !activeFile || activeFile.isBinary) return;
+      const now = performance.now();
+      if (
+        scrollSyncLockRef.current &&
+        scrollSyncLockRef.current.source === 'pdf' &&
+        now < scrollSyncLockRef.current.until
+      ) {
+        return;
+      }
+      const rect = forwardSearchNearest(syncTexDoc, activeFile.path, topLine);
+      if (!rect) return;
+      scrollSyncLockRef.current = {source: 'editor', until: now + 360};
+      pdfPreviewRef.current?.scrollToPosition(rect.page, rect.y, 'auto');
+    },
+    [session?.syncScrollEnabled, syncTexDoc, activeFile]
+  );
+
+  // Đồng bộ cuộn PDF -> Mã (chỉ cuộn khi trang PDF đang xem ứng với tệp đang mở)
+  const handlePdfVisiblePositionChange = useCallback(
+    (page: number, yPt: number) => {
+      if (
+        !session?.syncScrollEnabled ||
+        !syncTexDoc ||
+        !project ||
+        !activeFile ||
+        activeFile.isBinary
+      ) {
+        return;
+      }
+      const now = performance.now();
+      if (
+        scrollSyncLockRef.current &&
+        scrollSyncLockRef.current.source === 'editor' &&
+        now < scrollSyncLockRef.current.until
+      ) {
+        return;
+      }
+      const loc = inverseSearchByPageY(syncTexDoc, page, yPt);
+      if (!loc) return;
+      const matched = matchProjectFilePath(loc.file, files, project.mainFile);
+      if (matched !== activeFile.path) return;
+      scrollSyncLockRef.current = {source: 'pdf', until: now + 360};
+      editorRef.current?.scrollToLine(loc.line);
+    },
+    [session?.syncScrollEnabled, syncTexDoc, project, activeFile, files]
+  );
 
   const handleInverseSync = useCallback(
     (page: number, xPt: number, yPt: number) => {
@@ -509,6 +683,28 @@ export default function App() {
   const handleEngineChange = useCallback(
     (engine: CompilerEngineId) => {
       updateSession((prev) => ({...prev, engine}));
+      setSourceRevision((r) => r + 1);
+    },
+    [updateSession]
+  );
+
+  const handleToggleAutoCompile = useCallback(
+    (enabled: boolean) => {
+      updateSession((prev) => ({...prev, autoCompile: enabled}));
+    },
+    [updateSession]
+  );
+
+  const handleAutoCompileDelayChange = useCallback(
+    (delayMs: number) => {
+      updateSession((prev) => ({...prev, autoCompileDelayMs: delayMs}));
+    },
+    [updateSession]
+  );
+
+  const handleToggleSyncScroll = useCallback(
+    (enabled: boolean) => {
+      updateSession((prev) => ({...prev, syncScrollEnabled: enabled}));
     },
     [updateSession]
   );
@@ -570,8 +766,49 @@ export default function App() {
     );
   }, [texmfPackages, files]);
 
-  const errorCount = issues.filter((i) => i.severity === 'error').length;
-  const warningCount = issues.filter((i) => i.severity === 'warning').length;
+  // Ánh xạ lỗi/cảnh báo sang từng tệp để đánh dấu trực tiếp trên CodeMirror 6 và tab đang mở
+  const diagnosticsByFile = useMemo(() => {
+    const map = new Map<string, EditorLineDiagnostic[]>();
+    if (!project) return map;
+    for (const issue of issues) {
+      if (!issue.line) continue;
+      const target = matchProjectFilePath(issue.file, files, project.mainFile);
+      if (!target) continue;
+      const list = map.get(target) ?? [];
+      list.push({
+        line: issue.line,
+        severity: issue.severity,
+        title: issue.title,
+        explanation: issue.explanation,
+      });
+      map.set(target, list);
+    }
+    return map;
+  }, [issues, files, project]);
+
+  const errorCountByFile = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const [path, list] of diagnosticsByFile.entries()) {
+      const errs = list.filter((d) => d.severity === 'error').length;
+      if (errs > 0) counts.set(path, errs);
+    }
+    return counts;
+  }, [diagnosticsByFile]);
+
+  const handleSelectIssue = useCallback(
+    (issue: ParsedLogIssue) => {
+      if (!project) return;
+      const target = matchProjectFilePath(issue.file, files, project.mainFile);
+      if (!target) return;
+      if (issue.line) {
+        jumpToProjectFileLine(target, issue.line);
+      } else {
+        openFileTab(target);
+        setMobileTab('code');
+      }
+    },
+    [project, files, jumpToProjectFileLine, openFileTab]
+  );
 
   const saveLabel =
     saveStatus === 'loading'
@@ -655,9 +892,27 @@ export default function App() {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
+            onClick={() => handleToggleAutoCompile(!session.autoCompile)}
+            title={
+              session.autoCompile
+                ? `Tự biên dịch đang bật (sau ${(session.autoCompileDelayMs / 1000).toFixed(1)}s ngừng gõ) — bấm để chuyển sang biên dịch thủ công`
+                : 'Tự biên dịch đang tắt — bấm để bật tự biên dịch khi ngừng gõ'
+            }
+            className={`flex h-8 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap transition-colors ${
+              session.autoCompile
+                ? 'border-[#4168e1]/40 bg-[#4168e1]/10 text-[#4168e1] hover:bg-[#4168e1]/15 dark:border-blue-500/40 dark:bg-[#4168e1]/20 dark:text-blue-300'
+                : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Zap className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Tự động</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleCompile}
             disabled={isCompiling}
-            title="Biên dịch dự án thành PDF (Ctrl+Enter)"
+            title="Biên dịch dự án thành PDF ngay (Ctrl+Enter)"
             className="flex h-8 items-center gap-1.5 rounded-md bg-[#4168e1] px-3 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[#3557c4] disabled:opacity-60"
           >
             {isCompiling ? (
@@ -665,14 +920,20 @@ export default function App() {
             ) : (
               <Play className="h-3.5 w-3.5" />
             )}
-            <span>{isCompiling ? 'Đang biên dịch…' : 'Biên dịch'}</span>
+            <span>
+              {isCompiling
+                ? 'Đang biên dịch…'
+                : autoCompileScheduled
+                ? 'Chờ biên dịch…'
+                : 'Biên dịch'}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={handleForwardSync}
             disabled={!syncTexDoc}
-            title="Ngắm đích: nhảy từ dòng đang đặt con trỏ sang vị trí tương ứng trên PDF (SyncTeX)"
+            title="Ngắm đích: nhảy từ dòng đang đặt con trỏ sang vị trí tương ứng trên PDF (Ctrl+Shift+J)"
             className="flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 whitespace-nowrap transition-colors hover:bg-zinc-100 disabled:opacity-45 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             <Crosshair className="h-3.5 w-3.5" />
@@ -816,48 +1077,50 @@ export default function App() {
 
       {/* Bố cục 3 cột chuẩn: Cột 1 (Quản lí tệp & Giao diện) | Cột 2 (Mã LaTeX) | Cột 3 (Xem trước PDF) */}
       <main className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Cột 1: Thanh quản lí bên trái (thu gọn được) */}
+        {/* Cột 1: Thanh quản lí bên trái (5 tab: Tệp, Mục lục, Tìm kiếm, Kí hiệu, Giao diện) */}
         <aside
           className={`min-h-0 flex-col border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/30 ${
             mobileTab === 'files'
-              ? 'flex w-full md:w-[264px] md:shrink-0 md:border-r'
+              ? 'flex w-full md:w-[280px] md:shrink-0 md:border-r'
               : session.sidebarOpen
-              ? 'hidden md:flex md:w-[264px] md:shrink-0 md:border-r'
+              ? 'hidden md:flex md:w-[280px] md:shrink-0 md:border-r'
               : 'hidden'
           }`}
         >
-          {/* Tab ngang của Cột 1 (chỉ hiện các tab đã hoàn thiện ở Giai đoạn 2: Tệp và Giao diện) */}
-          <div className="flex h-9 shrink-0 items-center border-b border-zinc-200 bg-white px-1.5 dark:border-zinc-800 dark:bg-zinc-950">
-            <button
-              type="button"
-              onClick={() => updateSession((prev) => ({...prev, sidebarTab: 'files'}))}
-              title="Cây tệp và thư mục dự án"
-              className={`flex h-full flex-1 items-center justify-center gap-1.5 border-b-2 text-xs font-medium transition-colors ${
-                session.sidebarTab === 'files'
-                  ? 'border-[#4168e1] text-[#4168e1] dark:text-blue-400'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-              }`}
-            >
-              <FolderTree className="h-3.5 w-3.5" />
-              <span>Tệp</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => updateSession((prev) => ({...prev, sidebarTab: 'appearance'}))}
-              title="Tuỳ chỉnh sáng/tối, cỡ chữ, màu nền, bộ máy biên dịch và CDN"
-              className={`flex h-full flex-1 items-center justify-center gap-1.5 border-b-2 text-xs font-medium transition-colors ${
-                session.sidebarTab === 'appearance'
-                  ? 'border-[#4168e1] text-[#4168e1] dark:text-blue-400'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Giao diện</span>
-            </button>
+          {/* 5 tab ngang của Cột 1 */}
+          <div className="grid h-11 shrink-0 grid-cols-5 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+            {(
+              [
+                {id: 'files', label: 'Tệp', title: 'Cây tệp và thư mục dự án', icon: FolderTree},
+                {id: 'outline', label: 'Mục lục', title: 'Mục lục đề mục, câu hỏi và hình vẽ', icon: ListTree},
+                {id: 'search', label: 'Tìm', title: 'Tìm kiếm và thay thế toàn dự án (Ctrl+Shift+F)', icon: Search},
+                {id: 'symbols', label: 'Kí hiệu', title: 'Chèn nhanh kí hiệu Toán, Vật lí, Công nghệ, ex_test', icon: Sigma},
+                {id: 'appearance', label: 'Giao diện', title: 'Sáng/tối, cỡ chữ, màu nền, bộ máy biên dịch và CDN', icon: SlidersHorizontal},
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const active = session.sidebarTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => updateSession((prev) => ({...prev, sidebarTab: tab.id}))}
+                  title={tab.title}
+                  className={`flex flex-col items-center justify-center gap-0.5 border-b-2 px-1 text-[10px] font-medium transition-colors ${
+                    active
+                      ? 'border-[#4168e1] text-[#4168e1] dark:text-blue-400'
+                      : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="min-h-0 flex-1 overflow-hidden">
-            {session.sidebarTab === 'files' ? (
+            {session.sidebarTab === 'files' && (
               <FileTreePanel
                 project={project}
                 files={files}
@@ -881,7 +1144,32 @@ export default function App() {
                 diskPermissionNeeded={diskPermissionNeeded}
                 onReconnectDisk={reconnectDiskHandle}
               />
-            ) : (
+            )}
+
+            {session.sidebarTab === 'outline' && (
+              <OutlinePanel
+                files={files}
+                mainFile={project.mainFile}
+                activeFilePath={session.activeTab}
+                activeCursorLine={cursorPosition.line}
+                onJumpToLocation={jumpToProjectFileLine}
+              />
+            )}
+
+            {session.sidebarTab === 'search' && (
+              <SearchPanel
+                files={files}
+                focusSignal={searchFocusSignal}
+                onJumpToMatch={jumpToProjectFileLine}
+                onReplaceInFiles={handleReplaceInFiles}
+              />
+            )}
+
+            {session.sidebarTab === 'symbols' && (
+              <SymbolsPanel onInsertSymbol={handleInsertSymbol} />
+            )}
+
+            {session.sidebarTab === 'appearance' && (
               <AppearancePanel
                 darkMode={darkMode}
                 onToggleDarkMode={setDarkMode}
@@ -891,6 +1179,12 @@ export default function App() {
                 onSurfaceTintChange={handleSurfaceTintChange}
                 engine={session.engine}
                 onEngineChange={handleEngineChange}
+                autoCompile={session.autoCompile}
+                onToggleAutoCompile={handleToggleAutoCompile}
+                autoCompileDelayMs={session.autoCompileDelayMs}
+                onAutoCompileDelayChange={handleAutoCompileDelayChange}
+                syncScrollEnabled={session.syncScrollEnabled}
+                onToggleSyncScroll={handleToggleSyncScroll}
                 cdnUrlInput={cdnUrlInput}
                 onCdnUrlChange={handleSaveCdnOverride}
                 remoteUrlInput={remoteUrlInput}
@@ -936,6 +1230,7 @@ export default function App() {
                 session.openTabs.map((tabPath) => {
                   const isActive = tabPath === session.activeTab;
                   const isMain = tabPath === project.mainFile;
+                  const tabErrors = errorCountByFile.get(tabPath) ?? 0;
                   return (
                     <div
                       key={tabPath}
@@ -949,7 +1244,7 @@ export default function App() {
                         }
                       }}
                       title={isMain ? `${tabPath} (Tệp biên dịch chính)` : tabPath}
-                      className={`group flex h-full max-w-[200px] shrink-0 cursor-pointer items-center gap-1.5 border-r border-zinc-200 px-2.5 text-xs select-none transition-colors dark:border-zinc-800 ${
+                      className={`group flex h-full max-w-[220px] shrink-0 cursor-pointer items-center gap-1.5 border-r border-zinc-200 px-2.5 text-xs select-none transition-colors dark:border-zinc-800 ${
                         isActive
                           ? 'bg-white font-medium text-zinc-900 shadow-[inset_0_-2px_0_0_#4168e1] dark:bg-zinc-950 dark:text-zinc-100'
                           : 'text-zinc-600 hover:bg-zinc-100/80 dark:text-zinc-400 dark:hover:bg-zinc-800/60'
@@ -957,12 +1252,22 @@ export default function App() {
                     >
                       <FileCode2
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          isMain
+                          tabErrors > 0
+                            ? 'text-red-600 dark:text-red-400'
+                            : isMain
                             ? 'text-[#4168e1] dark:text-blue-400'
                             : 'text-zinc-400 dark:text-zinc-500'
                         }`}
                       />
                       <span className="truncate">{getBaseName(tabPath)}</span>
+                      {tabErrors > 0 && (
+                        <span
+                          className="shrink-0 text-[10px] font-semibold text-red-600 tabular-nums dark:text-red-400"
+                          title={`${tabErrors} lỗi biên dịch trong tệp này`}
+                        >
+                          {tabErrors}
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -992,14 +1297,19 @@ export default function App() {
                     filePath={activeFile.path}
                     value={activeFile.content ?? ''}
                     initialCursor={session.cursors[activeFile.path]}
+                    diagnostics={diagnosticsByFile.get(activeFile.path)}
+                    projectFiles={files}
+                    texmfPackages={texmfPackages}
                     darkMode={darkMode}
                     fontSize={session.editorFontSize}
                     surfaceTint={session.editorSurfaceTint}
-                    onChange={(nextVal) => updateFileContent(activeFile.path, nextVal)}
+                    onChange={(nextVal) => handleEditorContentChange(activeFile.path, nextVal)}
                     onCursorChange={handleCursorChange}
+                    onVisibleLineChange={handleEditorVisibleLineChange}
                     onFontSizeChange={handleEditorFontSizeChange}
                     onSaveShortcut={saveActiveFileNow}
                     onCompileShortcut={handleCompile}
+                    onForwardSyncShortcut={handleForwardSync}
                   />
                 )
               ) : (
@@ -1044,7 +1354,13 @@ export default function App() {
                 {lastDurationMs !== null && lastSuccess !== null && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className={lastSuccess ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
+                    <span
+                      className={
+                        lastSuccess
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-600 dark:text-red-400'
+                      }
+                    >
                       {lastSuccess ? 'Xong' : 'Lỗi'} {(lastDurationMs / 1000).toFixed(1)}s
                     </span>
                   </>
@@ -1052,98 +1368,18 @@ export default function App() {
               </div>
             </div>
 
-            {/* Thanh báo lỗi / nhật kí biên dịch ở chân cột mã */}
-            {(issues.length > 0 || compileLog || liveStatusLog.length > 0) && (
-              <div className="shrink-0 border-t border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/80">
-                <div className="flex h-8 items-center justify-between px-3 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setLogPanelOpen((o) => !o)}
-                    className="flex items-center gap-2 font-medium text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white"
-                  >
-                    {logPanelOpen ? (
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    ) : (
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    )}
-                    <span>Nhật kí biên dịch</span>
-                    {errorCount > 0 && (
-                      <span className="text-red-600 tabular-nums dark:text-red-400">
-                        · {errorCount} lỗi
-                      </span>
-                    )}
-                    {warningCount > 0 && (
-                      <span className="text-amber-600 tabular-nums dark:text-amber-400">
-                        · {warningCount} cảnh báo
-                      </span>
-                    )}
-                  </button>
-
-                  {logPanelOpen && (
-                    <button
-                      type="button"
-                      onClick={() => setShowFullRawLog((v) => !v)}
-                      className="text-[11px] font-medium text-[#4168e1] hover:underline dark:text-blue-400"
-                    >
-                      {showFullRawLog ? 'Xem lỗi đã phân tích' : 'Xem log đầy đủ'}
-                    </button>
-                  )}
-                </div>
-
-                {logPanelOpen && (
-                  <div className="max-h-48 overflow-auto border-t border-zinc-200 bg-white px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950">
-                    {showFullRawLog ? (
-                      <pre className="whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-zinc-700 dark:text-zinc-300">
-                        {compileLog || liveStatusLog.join('\n') || 'Chưa có nội dung log.'}
-                      </pre>
-                    ) : issues.length > 0 ? (
-                      <ul className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-                        {issues.map((issue) => (
-                          <li key={issue.id} className="py-2 first:pt-0 last:pb-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!issue.line) return;
-                                const target = matchProjectFilePath(
-                                  issue.file,
-                                  files,
-                                  project.mainFile
-                                );
-                                if (target) jumpToProjectFileLine(target, issue.line);
-                              }}
-                              disabled={!issue.line}
-                              className="w-full text-left disabled:cursor-default"
-                            >
-                              <div className="flex items-center gap-2">
-                                {issue.severity === 'error' ? (
-                                  <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-600 dark:text-red-400" />
-                                ) : (
-                                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                                )}
-                                <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                                  {issue.title}
-                                </span>
-                                <span className="font-mono text-[11px] text-zinc-500 tabular-nums">
-                                  {issue.file}
-                                  {issue.line ? `:${issue.line}` : ''}
-                                </span>
-                              </div>
-                              <p className="mt-0.5 pl-5.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                                {issue.explanation}
-                              </p>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-zinc-500 dark:text-zinc-400">
-                        Không phát hiện lỗi hay cảnh báo. Bấm «Xem log đầy đủ» để đọc chi tiết từ TeX.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+            {/* Bảng báo lỗi & nhật kí biên dịch chi tiết */}
+            <ErrorPanel
+              open={logPanelOpen}
+              onToggleOpen={() => setLogPanelOpen((o) => !o)}
+              issues={issues}
+              compileLog={compileLog}
+              liveStatusLog={liveStatusLog}
+              lastSuccess={lastSuccess}
+              lastDurationMs={lastDurationMs}
+              isCompiling={isCompiling}
+              onSelectIssue={handleSelectIssue}
+            />
           </section>
 
           {/* Thanh chia kéo thả giữa cột Mã và cột Xem trước PDF */}
@@ -1159,32 +1395,63 @@ export default function App() {
             <div className="h-8 w-0.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
           </div>
 
-          {/* Cột 3: Xem trước PDF (PDF.js + SyncTeX) */}
+          {/* Cột 3: Xem trước PDF (PDF.js + SyncTeX + Đồng bộ cuộn hai chiều) */}
           <section
             className={`min-h-0 min-w-0 flex-1 flex-col ${
               mobileTab === 'preview' ? 'flex' : 'hidden md:flex'
             }`}
           >
-            <div className="flex h-9 shrink-0 items-center justify-between border-b border-zinc-200 bg-zinc-50/70 px-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">Xem trước PDF</span>
+            <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="font-medium text-zinc-700 whitespace-nowrap dark:text-zinc-300">
+                  Xem trước PDF
+                </span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono uppercase">{session.engine}</span>
+                {lastSuccess === false && pdfBytes && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="truncate text-amber-700 dark:text-amber-400">
+                      Đang giữ bản PDF trước (mã đang có lỗi)
+                    </span>
+                  </>
+                )}
               </div>
-              <span className="truncate">
-                {syncTexDoc
-                  ? 'Nhấp đúp PDF để nhảy về dòng mã'
-                  : 'Nhấn Biên dịch (Ctrl+Enter) để xem PDF'}
-              </span>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleToggleSyncScroll(!session.syncScrollEnabled)}
+                  title={
+                    session.syncScrollEnabled
+                      ? 'Đồng bộ cuộn Mã ↔ PDF đang bật — bấm để tạm tắt'
+                      : 'Đồng bộ cuộn Mã ↔ PDF đang tắt — bấm để bật'
+                  }
+                  className={`inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    session.syncScrollEnabled
+                      ? 'text-[#4168e1] hover:bg-[#4168e1]/10 dark:text-blue-400 dark:hover:bg-[#4168e1]/20'
+                      : 'text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  {session.syncScrollEnabled ? (
+                    <Link2 className="h-3 w-3" />
+                  ) : (
+                    <Unlink2 className="h-3 w-3" />
+                  )}
+                  <span className="hidden sm:inline">Đồng bộ cuộn</span>
+                </button>
+              </div>
             </div>
 
             <div className="min-h-0 flex-1">
               <PdfPreview
+                ref={pdfPreviewRef}
                 pdfBytes={pdfBytes}
                 isCompiling={isCompiling}
                 syncHighlight={syncHighlight}
                 syncHighlightKey={syncHighlightKey}
                 onInverseSync={handleInverseSync}
+                onVisiblePositionChange={handlePdfVisiblePositionChange}
               />
             </div>
           </section>

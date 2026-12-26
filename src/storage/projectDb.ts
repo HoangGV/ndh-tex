@@ -281,6 +281,9 @@ export function createDefaultSession(projectId: string, mainFile: string): Works
     editorFontSize: 13,
     editorSurfaceTint: 'paper',
     engine: 'xelatex',
+    autoCompile: true,
+    autoCompileDelayMs: 1500,
+    syncScrollEnabled: true,
   };
 }
 
@@ -300,7 +303,11 @@ export async function ensureInitialWorkspace(): Promise<{
     if (active) {
       const files = await listProjectFiles(active.id);
       if (files.length > 0) {
-        return {project: active, files, session: existingSession};
+        const mergedSession: WorkspaceSessionState = {
+          ...createDefaultSession(active.id, active.mainFile),
+          ...existingSession,
+        };
+        return {project: active, files, session: mergedSession};
       }
     }
   }

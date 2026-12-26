@@ -14,6 +14,12 @@ interface AppearancePanelProps {
   onSurfaceTintChange: (tint: EditorSurfaceTint) => void;
   engine: CompilerEngineId;
   onEngineChange: (engine: CompilerEngineId) => void;
+  autoCompile: boolean;
+  onToggleAutoCompile: (enabled: boolean) => void;
+  autoCompileDelayMs: number;
+  onAutoCompileDelayChange: (delayMs: number) => void;
+  syncScrollEnabled: boolean;
+  onToggleSyncScroll: (enabled: boolean) => void;
   cdnUrlInput: string;
   onCdnUrlChange: (url: string) => void;
   remoteUrlInput: string;
@@ -46,6 +52,12 @@ export function AppearancePanel({
   onSurfaceTintChange,
   engine,
   onEngineChange,
+  autoCompile,
+  onToggleAutoCompile,
+  autoCompileDelayMs,
+  onAutoCompileDelayChange,
+  syncScrollEnabled,
+  onToggleSyncScroll,
   cdnUrlInput,
   onCdnUrlChange,
   remoteUrlInput,
@@ -189,6 +201,63 @@ export function AppearancePanel({
           <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             XeLaTeX khuyên dùng cho tiếng Việt và gói <code className="font-mono">ex_test</code> trên BusyTeX.
           </p>
+        </section>
+
+        {/* Tự biên dịch & đồng bộ hai chiều */}
+        <section className="space-y-2.5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
+            Biên dịch &amp; Đồng bộ
+          </h3>
+
+          <label className="flex cursor-pointer items-center justify-between gap-2">
+            <span className="text-zinc-700 dark:text-zinc-300">Tự biên dịch khi ngừng gõ</span>
+            <input
+              type="checkbox"
+              checked={autoCompile}
+              onChange={(e) => onToggleAutoCompile(e.target.checked)}
+              className="h-4 w-4 accent-[#4168e1]"
+            />
+          </label>
+
+          {autoCompile && (
+            <div className="space-y-1">
+              <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                Độ trễ sau khi ngừng gõ
+              </span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    {ms: 800, label: '0,8s'},
+                    {ms: 1500, label: '1,5s'},
+                    {ms: 2500, label: '2,5s'},
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.ms}
+                    type="button"
+                    onClick={() => onAutoCompileDelayChange(opt.ms)}
+                    className={`h-7 rounded border text-[11px] font-medium tabular-nums transition-colors ${
+                      autoCompileDelayMs === opt.ms
+                        ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <label className="flex cursor-pointer items-center justify-between gap-2 pt-1">
+            <span className="text-zinc-700 dark:text-zinc-300">Đồng bộ cuộn Mã ↔ PDF</span>
+            <input
+              type="checkbox"
+              checked={syncScrollEnabled}
+              onChange={(e) => onToggleSyncScroll(e.target.checked)}
+              className="h-4 w-4 accent-[#4168e1]"
+            />
+          </label>
         </section>
 
         {/* Cấu hình CDN & Cache ngoại tuyến */}

@@ -1,10 +1,14 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {Maximize2, Minus, Plus} from 'lucide-react';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState} from 'react';
 import type {SyncTexRect} from '../compiler/types';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+export interface PdfPreviewHandle {
+  scrollToPosition: (page: number, yPt: number, behavior?: ScrollBehavior) => void;
+}
 
 interface PdfPreviewProps {
   pdfBytes: Uint8Array | null;
@@ -12,6 +16,7 @@ interface PdfPreviewProps {
   syncHighlight: SyncTexRect | null;
   syncHighlightKey: number;
   onInverseSync?: (page: number, xPt: number, yPt: number) => void;
+  onVisiblePositionChange?: (page: number, yPt: number) => void;
 }
 
 interface PageMeta {
@@ -23,24 +28,53 @@ interface PageMeta {
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 3.0;
 
-export function PdfPreview({
-  pdfBytes,
-  isCompiling,
-  syncHighlight,
-  syncHighlightKey,
-  onInverseSync,
-}: PdfPreviewProps) {
+export const PdfPreview = forwardRef<PdfPreviewHandle, PdfPreviewProps>(function PdfPreview(
+  {
+    pdfBytes,
+    isCompiling,
+    syncHighlight,
+    syncHighlightKey,
+    onInverseSync,
+    onVisiblePositionChange,
+  },
+  ref
+) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMapRef = useRef<Map<number, HTMLCanvasElement>>(new Map());
   const pageWrapMapRef = useRef<Map<number, HTMLDivElement>>(new Map());
   const pdfDocRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const loadingTaskRef = useRef<pdfjsLib.PDFDocumentLoadingTask | null>(null);
   const renderTaskMapRef = useRef<Map<number, pdfjsLib.RenderTask>>(new Map());
+  const suppressScrollEmitUntilRef = useRef<number>(0);
 
   const [pages, setPages] = useState<PageMeta[]>([]);
   const [scale, setScale] = useState<number>(1.0);
   const [fitWidthMode, setFitWidthMode] = useState<boolean>(true);
   const [renderError, setRenderError] = useState<string | null>(null);
+
+  const scaleRef = useRef<number>(scale);
+  scaleRef.current = scale;
+
+  const pagesRef = useRef<PageMeta[]>(pages);
+  pagesRef.current = pages;
+
+  const onVisiblePosRef = useRef(onVisiblePositionChange);
+  onVisiblePosRef.current = onVisiblePositionChange;
+
+  useImperativeHandle(ref, () => ({
+    scrollToPosition(page: number, yPt: number, behavior: ScrollBehavior = 'auto') {
+      const container = containerRef.current;
+      const pageWrap = pageWrapMapRef.current.get(page);
+      if (!container || !pageWrap) return;
+
+      suppressScrollEmitUntilRef.current = performance.now() + 350;
+      const targetTop = pageWrap.offsetTop + yPt * scaleRef.current - container.clientHeight * 0.2;
+      container.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior,
+      });
+    },
+  }));
 
   const computeFitScale = useCallback((firstPageWidthPt: number) => {
     const container = containerRef.current;
@@ -97,6 +131,7 @@ export function PdfPreview({
           setScale(computeFitScale(metas[0].widthPt));
         }
 
+        suppressScrollEmitUntilRef.current = performance.now() + 300;
         requestAnimationFrame(() => {
           if (containerRef.current) {
             containerRef.current.scrollTop = savedScrollTop;
@@ -216,13 +251,56 @@ export function PdfPreview({
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
+  // Phát tín hiệu vị trí đang xem khi người dùng cuộn PDF (phục vụ đồng bộ cuộn PDF -> Mã)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    let rafId: number | null = null;
+
+    const onScroll = () => {
+      if (!onVisiblePosRef.current) return;
+      if (performance.now() < suppressScrollEmitUntilRef.current) return;
+      if (rafId !== null) return;
+
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (!onVisiblePosRef.current) return;
+        if (performance.now() < suppressScrollEmitUntilRef.current) return;
+
+        const probeY = el.scrollTop + el.clientHeight * 0.2;
+        const currentPages = pagesRef.current;
+        for (let i = 0; i < currentPages.length; i++) {
+          const meta = currentPages[i];
+          const wrap = pageWrapMapRef.current.get(meta.pageNumber);
+          if (!wrap) continue;
+          const top = wrap.offsetTop;
+          const bottom = top + wrap.offsetHeight;
+          if (probeY <= bottom || i === currentPages.length - 1) {
+            const offsetPx = Math.max(0, Math.min(wrap.offsetHeight, probeY - top));
+            const yPt = offsetPx / scaleRef.current;
+            onVisiblePosRef.current(meta.pageNumber, yPt);
+            break;
+          }
+        }
+      });
+    };
+
+    el.addEventListener('scroll', onScroll, {passive: true});
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      el.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
   // Cuộn tới vị trí SyncTeX khi bấm "Ngắm đích"
   useEffect(() => {
     if (!syncHighlight || !containerRef.current) return;
     const pageWrap = pageWrapMapRef.current.get(syncHighlight.page);
     if (!pageWrap) return;
 
-    const targetTop = pageWrap.offsetTop + syncHighlight.y * scale - containerRef.current.clientHeight * 0.35;
+    suppressScrollEmitUntilRef.current = performance.now() + 500;
+    const targetTop =
+      pageWrap.offsetTop + syncHighlight.y * scale - containerRef.current.clientHeight * 0.35;
     containerRef.current.scrollTo({
       top: Math.max(0, targetTop),
       behavior: 'smooth',
@@ -259,10 +337,7 @@ export function PdfPreview({
 
   return (
     <div className="relative flex h-full flex-col bg-zinc-100/80 dark:bg-zinc-900/70">
-      <div
-        ref={containerRef}
-        className="flex-1 overflow-auto px-6 py-6"
-      >
+      <div ref={containerRef} className="flex-1 overflow-auto px-6 py-6">
         {renderError && (
           <div className="mx-auto max-w-lg rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
             Lỗi hiển thị PDF: {renderError}
@@ -276,8 +351,11 @@ export function PdfPreview({
             </p>
             <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
               Nhấn nút <span className="font-medium text-zinc-700 dark:text-zinc-200">Biên dịch</span>{' '}
-              (hoặc <kbd className="rounded border border-zinc-300 px-1 py-0.5 text-[11px] dark:border-zinc-700">Ctrl+Enter</kbd>)
-              để biên dịch trực tiếp trên trình duyệt bằng BusyTeX WebAssembly.
+              (hoặc{' '}
+              <kbd className="rounded border border-zinc-300 px-1 py-0.5 text-[11px] dark:border-zinc-700">
+                Ctrl+Enter
+              </kbd>
+              ) hoặc bắt đầu chỉnh sửa để tự động biên dịch bằng BusyTeX WebAssembly.
             </p>
           </div>
         )}
@@ -287,8 +365,7 @@ export function PdfPreview({
             {pages.map((meta) => {
               const widthPx = meta.widthPt * scale;
               const heightPx = meta.heightPt * scale;
-              const showHighlight =
-                syncHighlight && syncHighlight.page === meta.pageNumber;
+              const showHighlight = syncHighlight && syncHighlight.page === meta.pageNumber;
 
               return (
                 <div
@@ -378,4 +455,4 @@ export function PdfPreview({
       )}
     </div>
   );
-}
+});

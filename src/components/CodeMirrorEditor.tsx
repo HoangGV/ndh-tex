@@ -1,4 +1,10 @@
 import {
+  autocompletion,
+  closeBrackets,
+  closeBracketsKeymap,
+  completionKeymap,
+} from '@codemirror/autocomplete';
+import {
   defaultKeymap,
   history,
   historyKeymap,
@@ -10,6 +16,7 @@ import {
   foldKeymap,
   indentOnInput,
 } from '@codemirror/language';
+import {highlightSelectionMatches, search, searchKeymap} from '@codemirror/search';
 import {Compartment, EditorState} from '@codemirror/state';
 import {
   EditorView,
@@ -20,15 +27,33 @@ import {
   lineNumbers,
 } from '@codemirror/view';
 import {forwardRef, useEffect, useImperativeHandle, useRef} from 'react';
+import type {LoadedTexmfPackage} from '../compiler/texmfLoader';
+import {
+  createLatexDiagnosticsExtension,
+  setDiagnosticsEffect,
+  setFlashLineEffect,
+  type EditorLineDiagnostic,
+} from '../editor/diagnosticsExtension';
+import {createLatexCompletionSource} from '../editor/latexCompletions';
 import {
   getLatexHighlightExtension,
   latexFoldService,
   latexStreamLanguage,
 } from '../editor/latexLanguage';
-import type {EditorCursorState, EditorSurfaceTint} from '../storage/types';
+import {
+  createLatexEditingKeymap,
+  vietnameseEditorPhrases,
+} from '../editor/latexShortcuts';
+import type {
+  EditorCursorState,
+  EditorSurfaceTint,
+  ProjectFileRecord,
+} from '../storage/types';
 
 export interface CodeMirrorEditorHandle {
   jumpToLine: (line: number) => void;
+  scrollToLine: (line: number) => void;
+  insertText: (text: string, cursorBack?: number) => void;
   focus: () => void;
 }
 
@@ -36,14 +61,19 @@ interface CodeMirrorEditorProps {
   filePath: string;
   value: string;
   initialCursor?: EditorCursorState;
+  diagnostics?: EditorLineDiagnostic[];
+  projectFiles?: ProjectFileRecord[];
+  texmfPackages?: LoadedTexmfPackage[];
   darkMode: boolean;
   fontSize: number;
   surfaceTint: EditorSurfaceTint;
   onChange: (nextValue: string) => void;
   onCursorChange?: (info: {line: number; col: number; cursor: EditorCursorState}) => void;
+  onVisibleLineChange?: (topLine: number) => void;
   onFontSizeChange?: (nextSize: number) => void;
   onSaveShortcut?: () => void;
   onCompileShortcut?: () => void;
+  onForwardSyncShortcut?: () => void;
 }
 
 function resolveSurfaceColors(darkMode: boolean, tint: EditorSurfaceTint) {
@@ -150,6 +180,9 @@ function buildEditorTheme(darkMode: boolean, fontSize: number, tint: EditorSurfa
       '&.cm-focused .cm-selectionBackground': {
         backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.42)' : 'rgba(65, 104, 225, 0.22)',
       },
+      '.cm-selectionMatch': {
+        backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.22)' : 'rgba(65, 104, 225, 0.12)',
+      },
       '.cm-matchingBracket': {
         backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.32)' : 'rgba(65, 104, 225, 0.16)',
         outline: `1px solid ${darkMode ? '#7aa2f7' : '#4168e1'}`,
@@ -162,6 +195,71 @@ function buildEditorTheme(darkMode: boolean, fontSize: number, tint: EditorSurfa
         margin: '0 4px',
         borderRadius: '3px',
       },
+      // Danh sách tự hoàn thành lệnh LaTeX
+      '.cm-tooltip.cm-tooltip-autocomplete': {
+        backgroundColor: darkMode ? '#18181b' : '#ffffff',
+        border: `1px solid ${darkMode ? '#3f3f46' : '#d4d4d8'}`,
+        borderRadius: '6px',
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.14)',
+        fontFamily: 'var(--font-sans)',
+        fontSize: '12px',
+        overflow: 'hidden',
+      },
+      '.cm-tooltip-autocomplete > ul': {
+        maxHeight: '240px',
+      },
+      '.cm-tooltip-autocomplete > ul > li': {
+        padding: '4px 10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '12px',
+      },
+      '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+        backgroundColor: '#4168e1',
+        color: '#ffffff',
+      },
+      '.cm-completionLabel': {
+        fontFamily: 'var(--font-mono)',
+        fontWeight: '500',
+      },
+      '.cm-completionDetail': {
+        fontSize: '11px',
+        opacity: '0.72',
+        fontStyle: 'normal',
+      },
+      // Thanh tìm kiếm & thay thế nội tệp (Ctrl+F / Ctrl+H)
+      '.cm-panels': {
+        backgroundColor: darkMode ? '#18181b' : '#fafafa',
+        color: palette.text,
+        borderBottom: `1px solid ${palette.border}`,
+        fontFamily: 'var(--font-sans)',
+        fontSize: '12px',
+      },
+      '.cm-panel.cm-search': {
+        padding: '6px 10px',
+      },
+      '.cm-panel.cm-search input, .cm-panel.cm-search button': {
+        fontSize: '12px',
+        borderRadius: '4px',
+      },
+      '.cm-panel.cm-search input': {
+        backgroundColor: darkMode ? '#09090b' : '#ffffff',
+        color: palette.text,
+        border: `1px solid ${darkMode ? '#3f3f46' : '#d4d4d8'}`,
+        padding: '2px 7px',
+      },
+      '.cm-panel.cm-search button': {
+        backgroundColor: darkMode ? '#27272a' : '#ffffff',
+        color: palette.text,
+        border: `1px solid ${darkMode ? '#3f3f46' : '#d4d4d8'}`,
+        backgroundImage: 'none',
+        padding: '2px 8px',
+        cursor: 'pointer',
+      },
+      '.cm-panel.cm-search button:hover': {
+        borderColor: '#4168e1',
+      },
     },
     {dark: darkMode}
   );
@@ -173,14 +271,19 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
       filePath,
       value,
       initialCursor,
+      diagnostics,
+      projectFiles,
+      texmfPackages,
       darkMode,
       fontSize,
       surfaceTint,
       onChange,
       onCursorChange,
+      onVisibleLineChange,
       onFontSizeChange,
       onSaveShortcut,
       onCompileShortcut,
+      onForwardSyncShortcut,
     },
     ref
   ) {
@@ -188,25 +291,42 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
     const viewRef = useRef<EditorView | null>(null);
     const themeCompartmentRef = useRef(new Compartment());
     const highlightCompartmentRef = useRef(new Compartment());
+    const flashTimerRef = useRef<number | null>(null);
+    const suppressScrollEmitUntilRef = useRef<number>(0);
 
-    // Giữ callback mới nhất mà không cần khởi tạo lại EditorView
     const callbacksRef = useRef({
       onChange,
       onCursorChange,
+      onVisibleLineChange,
       onFontSizeChange,
       onSaveShortcut,
       onCompileShortcut,
+      onForwardSyncShortcut,
     });
     callbacksRef.current = {
       onChange,
       onCursorChange,
+      onVisibleLineChange,
       onFontSizeChange,
       onSaveShortcut,
       onCompileShortcut,
+      onForwardSyncShortcut,
+    };
+
+    const completionDataRef = useRef({
+      files: projectFiles ?? [],
+      texmfPackages: texmfPackages ?? [],
+    });
+    completionDataRef.current = {
+      files: projectFiles ?? [],
+      texmfPackages: texmfPackages ?? [],
     };
 
     const fontSizeRef = useRef(fontSize);
     fontSizeRef.current = fontSize;
+
+    const diagnosticsRef = useRef<EditorLineDiagnostic[]>(diagnostics ?? []);
+    diagnosticsRef.current = diagnostics ?? [];
 
     const suppressExternalSyncRef = useRef(false);
 
@@ -216,9 +336,46 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
         if (!view) return;
         const clamped = Math.max(1, Math.min(lineNum, view.state.doc.lines));
         const line = view.state.doc.line(clamped);
+        suppressScrollEmitUntilRef.current = performance.now() + 350;
         view.dispatch({
           selection: {anchor: line.from, head: line.to},
-          effects: EditorView.scrollIntoView(line.from, {y: 'center'}),
+          effects: [
+            EditorView.scrollIntoView(line.from, {y: 'center'}),
+            setFlashLineEffect.of(clamped),
+          ],
+        });
+        view.focus();
+
+        if (flashTimerRef.current !== null) {
+          window.clearTimeout(flashTimerRef.current);
+        }
+        flashTimerRef.current = window.setTimeout(() => {
+          viewRef.current?.dispatch({effects: setFlashLineEffect.of(null)});
+        }, 1700);
+      },
+      scrollToLine(lineNum: number) {
+        const view = viewRef.current;
+        if (!view) return;
+        const clamped = Math.max(1, Math.min(lineNum, view.state.doc.lines));
+        const line = view.state.doc.line(clamped);
+        const block = view.lineBlockAt(line.from);
+        suppressScrollEmitUntilRef.current = performance.now() + 320;
+        const targetTop = Math.max(0, block.top - view.scrollDOM.clientHeight * 0.2);
+        view.scrollDOM.scrollTop = targetTop;
+      },
+      insertText(text: string, cursorBack = 0) {
+        const view = viewRef.current;
+        if (!view) return;
+        const sel = view.state.selection.main;
+        const nextPos = Math.max(
+          sel.from,
+          sel.from + text.length - Math.max(0, cursorBack)
+        );
+        view.dispatch({
+          changes: {from: sel.from, to: sel.to, insert: text},
+          selection: {anchor: nextPos, head: nextPos},
+          scrollIntoView: true,
+          userEvent: 'input',
         });
         view.focus();
       },
@@ -227,7 +384,7 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
       },
     }));
 
-    // Khởi tạo EditorView mới khi đổi sang tệp khác (giữ nguyên undo history riêng cho từng lần mở tệp)
+    // Khởi tạo EditorView mới khi đổi sang tệp khác
     useEffect(() => {
       const host = hostRef.current;
       if (!host) return;
@@ -251,12 +408,21 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
             return true;
           },
         },
+        {
+          key: 'Mod-Shift-j',
+          run: () => {
+            callbacksRef.current.onForwardSyncShortcut?.();
+            return true;
+          },
+        },
       ]);
 
       const state = EditorState.create({
         doc: value,
         selection: {anchor, head},
         extensions: [
+          vietnameseEditorPhrases,
+          createLatexDiagnosticsExtension(),
           lineNumbers(),
           highlightActiveLineGutter(),
           highlightActiveLine(),
@@ -264,6 +430,15 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
           drawSelection(),
           indentOnInput(),
           bracketMatching(),
+          closeBrackets(),
+          highlightSelectionMatches(),
+          search({top: true}),
+          autocompletion({
+            override: [createLatexCompletionSource(() => completionDataRef.current)],
+            activateOnTyping: true,
+            maxRenderedOptions: 24,
+            icons: false,
+          }),
           foldGutter({
             openText: '▾',
             closedText: '▸',
@@ -272,7 +447,16 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
           latexFoldService,
           EditorView.lineWrapping,
           shortcutKeymap,
-          keymap.of([indentWithTab, ...foldKeymap, ...defaultKeymap, ...historyKeymap]),
+          createLatexEditingKeymap(),
+          keymap.of([
+            ...closeBracketsKeymap,
+            ...completionKeymap,
+            ...searchKeymap,
+            indentWithTab,
+            ...foldKeymap,
+            ...defaultKeymap,
+            ...historyKeymap,
+          ]),
           themeCompartmentRef.current.of(buildEditorTheme(darkMode, fontSize, surfaceTint)),
           highlightCompartmentRef.current.of(getLatexHighlightExtension(darkMode)),
           EditorView.updateListener.of((update) => {
@@ -306,8 +490,16 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
       });
       viewRef.current = view;
 
+      // Áp dụng các đánh dấu lỗi hiện có ngay khi mở tệp
+      if (diagnosticsRef.current.length > 0) {
+        view.dispatch({
+          effects: setDiagnosticsEffect.of(diagnosticsRef.current),
+        });
+      }
+
       // Khôi phục vị trí cuộn của tệp
       if (initialCursor && initialCursor.scrollTop > 0) {
+        suppressScrollEmitUntilRef.current = performance.now() + 250;
         requestAnimationFrame(() => {
           view.scrollDOM.scrollTop = initialCursor.scrollTop;
         });
@@ -325,11 +517,12 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
         },
       });
 
-      // Lưu vị trí cuộn khi người dùng cuộn khung mã
-      let scrollTimer: number | null = null;
+      // Lưu vị trí cuộn + phát tín hiệu đồng bộ cuộn Mã -> PDF
+      let scrollSaveTimer: number | null = null;
+      let scrollSyncRaf: number | null = null;
       const onScroll = () => {
-        if (scrollTimer !== null) window.clearTimeout(scrollTimer);
-        scrollTimer = window.setTimeout(() => {
+        if (scrollSaveTimer !== null) window.clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = window.setTimeout(() => {
           const sel = view.state.selection.main;
           const lineObj = view.state.doc.lineAt(sel.head);
           callbacksRef.current.onCursorChange?.({
@@ -342,10 +535,22 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
             },
           });
         }, 180);
+
+        if (performance.now() < suppressScrollEmitUntilRef.current) return;
+        if (scrollSyncRaf !== null) return;
+        scrollSyncRaf = requestAnimationFrame(() => {
+          scrollSyncRaf = null;
+          if (performance.now() < suppressScrollEmitUntilRef.current) return;
+          const probeHeight =
+            view.scrollDOM.scrollTop + Math.min(80, view.scrollDOM.clientHeight * 0.2);
+          const block = view.lineBlockAtHeight(probeHeight);
+          const topLine = view.state.doc.lineAt(block.from).number;
+          callbacksRef.current.onVisibleLineChange?.(topLine);
+        });
       };
       view.scrollDOM.addEventListener('scroll', onScroll, {passive: true});
 
-      // Ctrl + lăn chuột zoom riêng cột mã (không zoom toàn trang trình duyệt)
+      // Ctrl + lăn chuột zoom riêng cột mã
       const onWheel = (e: WheelEvent) => {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
@@ -358,7 +563,9 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
       view.dom.addEventListener('wheel', onWheel, {passive: false});
 
       return () => {
-        if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+        if (scrollSaveTimer !== null) window.clearTimeout(scrollSaveTimer);
+        if (scrollSyncRaf !== null) cancelAnimationFrame(scrollSyncRaf);
+        if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
         view.scrollDOM.removeEventListener('scroll', onScroll);
         view.dom.removeEventListener('wheel', onWheel);
         view.destroy();
@@ -367,7 +574,7 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filePath]);
 
-    // Đồng bộ nội dung nếu tệp bị nạp lại từ đĩa bên ngoài (không phá vỡ gõ bình thường)
+    // Đồng bộ nội dung nếu tệp bị nạp lại từ đĩa hoặc bị thay thế toàn dự án
     useEffect(() => {
       const view = viewRef.current;
       if (!view || suppressExternalSyncRef.current) return;
@@ -379,7 +586,16 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
       }
     }, [value]);
 
-    // Cập nhật sáng/tối, cỡ chữ, màu nền ngay lập tức mà không mất lịch sử undo hay con trỏ
+    // Cập nhật đánh dấu dòng lỗi & cảnh báo ngay trên trình soạn thảo
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch({
+        effects: setDiagnosticsEffect.of(diagnostics ?? []),
+      });
+    }, [diagnostics]);
+
+    // Cập nhật sáng/tối, cỡ chữ, màu nền ngay lập tức mà không mất undo hay con trỏ
     useEffect(() => {
       const view = viewRef.current;
       if (!view) return;

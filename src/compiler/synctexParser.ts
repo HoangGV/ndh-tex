@@ -351,3 +351,92 @@ export function inverseSearch(
     column: chosen.column > 0 ? chosen.column : undefined,
   };
 }
+
+/**
+ * Tra cứu xuôi mềm cho đồng bộ cuộn (Mã -> PDF): chấp nhận khoảng cách dòng rộng hơn
+ * để khi đầu khung nhìn nằm ở dòng trống / chú thích vẫn tìm được vị trí PDF tương ứng gần nhất.
+ */
+export function forwardSearchNearest(
+  doc: SyncTexDocument,
+  filePath: string,
+  line: number,
+  maxLineDistance = 80
+): SyncTexRect | null {
+  const exact = forwardSearch(doc, filePath, line);
+  if (exact) return exact;
+
+  const tags = findMatchingTags(doc, filePath);
+  if (tags.size === 0) return null;
+
+  let bestPage = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let bestNode: RawSyncNode | null = null;
+
+  for (const [page, nodes] of doc.pages.entries()) {
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (!tags.has(node.tag)) continue;
+      const dist = Math.abs(node.line - line);
+      if (dist > maxLineDistance) continue;
+      if (dist < bestDistance) {
+        bestDistance = dist;
+        bestPage = page;
+        bestNode = node;
+      }
+    }
+  }
+
+  if (!bestNode || bestPage === 0) return null;
+
+  return {
+    page: bestPage,
+    x: Math.max(0, bestNode.x),
+    y: Math.max(0, bestNode.y - Math.max(bestNode.height, 9)),
+    width: Math.max(24, bestNode.width),
+    height: Math.max(14, bestNode.height + bestNode.depth),
+    matchedLine: bestNode.line,
+  };
+}
+
+/**
+ * Tra cứu ngược theo tung độ y trên một trang PDF (phục vụ đồng bộ cuộn PDF -> Mã).
+ */
+export function inverseSearchByPageY(
+  doc: SyncTexDocument,
+  page: number,
+  yPt: number
+): SyncTexSourceLocation | null {
+  const nodes = doc.pages.get(page);
+  if (!nodes || nodes.length === 0) return null;
+
+  const isProjectFile = (tag: number): boolean => {
+    const file = doc.inputs.get(tag);
+    if (!file) return false;
+    return !file.startsWith('/texlive/') && !file.startsWith('/texmf/');
+  };
+
+  let bestNode: RawSyncNode | null = null;
+  let bestDy = Number.POSITIVE_INFINITY;
+
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (!isProjectFile(n.tag)) continue;
+    const centerY = n.y - n.height * 0.5;
+    const dy = Math.abs(centerY - yPt);
+    if (dy < bestDy) {
+      bestDy = dy;
+      bestNode = n;
+    }
+  }
+
+  if (!bestNode) return null;
+  const file = doc.inputs.get(bestNode.tag);
+  if (!file) return null;
+
+  return {
+    file,
+    line: bestNode.line,
+    column: bestNode.column > 0 ? bestNode.column : undefined,
+  };
+}
+

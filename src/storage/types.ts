@@ -6,7 +6,7 @@ export type ProjectSourceType = 'indexeddb' | 'fs-directory' | 'fs-single-file';
 
 export type EditorSurfaceTint = 'paper' | 'neutral' | 'warm';
 
-export type SidebarTabId = 'files' | 'appearance';
+export type SidebarTabId = 'files' | 'outline' | 'search' | 'symbols' | 'appearance';
 
 export interface ProjectRecord {
   id: string;
@@ -47,6 +47,9 @@ export interface WorkspaceSessionState {
   editorFontSize: number;
   editorSurfaceTint: EditorSurfaceTint;
   engine: CompilerEngineId;
+  autoCompile: boolean;
+  autoCompileDelayMs: number;
+  syncScrollEnabled: boolean;
 }
 
 export interface ExternalConflictState {
