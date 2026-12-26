@@ -1102,85 +1102,122 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleToggleAutoCompile(!session.autoCompile)}
-            title={
-              session.autoCompile
-                ? `Tự biên dịch đang bật (sau ${(session.autoCompileDelayMs / 1000).toFixed(1)}s ngừng gõ) — bấm để chuyển sang biên dịch thủ công`
-                : 'Tự biên dịch đang tắt — bấm để bật tự biên dịch khi ngừng gõ'
-            }
-            className={`flex h-8 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap transition-colors ${
-              session.autoCompile
-                ? 'border-[#4168e1]/40 bg-[#4168e1]/10 text-[#4168e1] hover:bg-[#4168e1]/15 dark:border-blue-500/40 dark:bg-[#4168e1]/20 dark:text-blue-300'
-                : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
-            }`}
-          >
-            <Zap className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Tự động</span>
-          </button>
+          {/* Thanh công cụ soạn thảo nhanh đã gộp thành 3 nhóm biểu tượng trên thanh tiêu đề */}
+          <EditorToolbar
+            disabled={!activeFile || Boolean(activeFile.isBinary)}
+            onUndo={() => editorRef.current?.undo()}
+            onRedo={() => editorRef.current?.redo()}
+            onWrapSelection={handleToolbarWrapSelection}
+            onInsertSnippet={handleToolbarInsertSnippet}
+            onToggleComment={() => editorRef.current?.toggleComment()}
+            onOpenTableBuilder={() => setTableModalOpen(true)}
+            onOpenImageInsert={() => setImageModalOpen(true)}
+            onOpenExTestBuilder={() => setExTestModalOpen(true)}
+          />
 
-          <button
-            type="button"
-            onClick={handleCompile}
-            disabled={isCompiling}
-            title="Biên dịch dự án thành PDF ngay (Ctrl+Enter)"
-            className="flex h-8 items-center gap-1.5 rounded-md bg-[#4168e1] px-3 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[#3557c4] disabled:opacity-60"
-          >
-            {isCompiling ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Play className="h-3.5 w-3.5" />
-            )}
-            <span>
-              {isCompiling
-                ? 'Đang biên dịch…'
-                : autoCompileScheduled
-                ? 'Chờ biên dịch…'
-                : 'Biên dịch'}
-            </span>
-          </button>
+          <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
 
-          <button
-            type="button"
-            onClick={handleForwardSync}
-            disabled={!syncTexDoc}
-            title="Ngắm đích: nhảy từ dòng đang đặt con trỏ sang vị trí tương ứng trên PDF (Ctrl+Shift+J)"
-            className="flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 whitespace-nowrap transition-colors hover:bg-zinc-100 disabled:opacity-45 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          {/* Nhóm biên dịch: Tự biên dịch + Biên dịch ngay */}
+          <div
+            role="group"
+            aria-label="Biên dịch LaTeX"
+            className="flex items-center overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
           >
-            <Crosshair className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Ngắm đích</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => handleToggleAutoCompile(!session.autoCompile)}
+              title={
+                session.autoCompile
+                  ? `Tự biên dịch: Đang bật (sau ${(session.autoCompileDelayMs / 1000).toFixed(1)}s ngừng gõ) — bấm để tắt`
+                  : 'Tự biên dịch: Đang tắt — bấm để bật tự biên dịch khi ngừng gõ'
+              }
+              aria-label="Bật hoặc tắt tự biên dịch"
+              aria-pressed={session.autoCompile}
+              className={`flex h-8 w-8 items-center justify-center border-r border-zinc-200 transition-colors dark:border-zinc-700 ${
+                session.autoCompile
+                  ? 'bg-[#4168e1]/12 text-[#4168e1] hover:bg-[#4168e1]/20 dark:bg-[#4168e1]/25 dark:text-blue-300'
+                  : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+              }`}
+            >
+              <Zap className="h-3.5 w-3.5" />
+            </button>
 
-          <button
-            type="button"
-            onClick={handleDownloadPdf}
-            disabled={!pdfBytes}
-            title="Tải tệp PDF vừa biên dịch xuống máy"
-            className="flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 whitespace-nowrap transition-colors hover:bg-zinc-100 disabled:opacity-45 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Tải PDF</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleCompile}
+              disabled={isCompiling}
+              title={
+                isCompiling
+                  ? 'Đang biên dịch dự án sang PDF…'
+                  : autoCompileScheduled
+                  ? 'Đang chờ tự biên dịch… (bấm để biên dịch ngay · Ctrl+Enter)'
+                  : 'Biên dịch dự án thành PDF (Ctrl+Enter)'
+              }
+              aria-label="Biên dịch dự án thành PDF"
+              className="relative flex h-8 w-8 items-center justify-center bg-[#4168e1] text-white transition-colors hover:bg-[#3557c4] disabled:opacity-60"
+            >
+              {isCompiling ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              {!isCompiling && autoCompileScheduled && (
+                <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-300" />
+              )}
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setDarkMode((d) => !d)}
-            title={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          {/* Nhóm thao tác PDF: Ngắm đích + Tải PDF */}
+          <div
+            role="group"
+            aria-label="Thao tác PDF"
+            className="flex items-center overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
           >
-            {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+            <button
+              type="button"
+              onClick={handleForwardSync}
+              disabled={!syncTexDoc}
+              title="Ngắm đích: nhảy từ dòng đang đặt con trỏ sang vị trí tương ứng trên PDF (Ctrl+Shift+J)"
+              aria-label="Ngắm đích tới PDF"
+              className="flex h-8 w-8 items-center justify-center border-r border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              <Crosshair className="h-3.5 w-3.5" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setAboutOpen(true)}
-            title="Giới thiệu NDH τex và giấy phép mã nguồn mở (AGPL-3.0)"
-            className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-zinc-700 whitespace-nowrap transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            <Info className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Giới thiệu</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={!pdfBytes}
+              title="Tải tệp PDF vừa biên dịch xuống máy"
+              aria-label="Tải tệp PDF"
+              className="flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              <Download className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {/* Nhóm giao diện & thông tin */}
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => setDarkMode((d) => !d)}
+              title={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              aria-label={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAboutOpen(true)}
+              title="Giới thiệu NDH τex và giấy phép mã nguồn mở (AGPL-3.0)"
+              aria-label="Giới thiệu NDH τex"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              <Info className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1441,7 +1478,7 @@ export default function App() {
             }`}
           >
             {/* Thanh tab ngang các tệp đang mở */}
-            <div className="flex h-9 shrink-0 items-center overflow-x-auto border-b border-zinc-200 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900/50">
+            <div className="no-scrollbar flex h-9 shrink-0 items-center overflow-x-auto border-b border-zinc-200 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900/50">
               {session.openTabs.length === 0 ? (
                 <span className="px-3 text-xs text-zinc-400 dark:text-zinc-500">
                   Chưa mở tệp nào
@@ -1505,19 +1542,6 @@ export default function App() {
                 })
               )}
             </div>
-
-            {/* Thanh công cụ soạn thảo nhanh (Định dạng, Công thức, Bảng, Ảnh, Câu hỏi ex_test) */}
-            <EditorToolbar
-              disabled={!activeFile || Boolean(activeFile.isBinary)}
-              onUndo={() => editorRef.current?.undo()}
-              onRedo={() => editorRef.current?.redo()}
-              onWrapSelection={handleToolbarWrapSelection}
-              onInsertSnippet={handleToolbarInsertSnippet}
-              onToggleComment={() => editorRef.current?.toggleComment()}
-              onOpenTableBuilder={() => setTableModalOpen(true)}
-              onOpenImageInsert={() => setImageModalOpen(true)}
-              onOpenExTestBuilder={() => setExTestModalOpen(true)}
-            />
 
             {/* Vùng soạn thảo CodeMirror 6 hoặc xem tệp nhị phân */}
             <div className="min-h-0 flex-1 overflow-hidden">
