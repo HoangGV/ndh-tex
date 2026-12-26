@@ -144,6 +144,8 @@ export class BusyTexCompiler implements LatexCompiler {
               durationMs,
               engine: pending.engine,
               issues,
+              passes: typeof msg.passes === 'number' ? msg.passes : undefined,
+              usedAuxCache: typeof msg.usedAuxCache === 'boolean' ? msg.usedAuxCache : undefined,
             });
             return;
           }
@@ -244,6 +246,8 @@ export class BusyTexCompiler implements LatexCompiler {
       this.worker.postMessage({
         type: 'compile',
         requestId,
+        projectId: request.projectId ?? null,
+        forceClean: Boolean(request.forceClean),
         files: request.files,
         mainTexPath: request.mainFile,
         bibtex: request.bibtex ?? null,

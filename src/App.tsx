@@ -410,6 +410,7 @@ export default function App() {
           mainFile: mainFilePath,
           files: [...projectCompilerFiles, ...texmfFiles],
           engine: snap.session.engine,
+          projectId: snap.project.id,
           rerun: true,
           verbose: 'silent',
           remoteEndpoint: snap.remoteUrlInput.trim() || undefined,
@@ -455,7 +456,7 @@ export default function App() {
         }
       }
 
-      await refreshCacheState();
+      void refreshCacheState();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setCdnError(msg);

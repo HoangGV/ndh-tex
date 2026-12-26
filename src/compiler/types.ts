@@ -11,6 +11,8 @@ export interface CompileRequest {
   mainFile: string;
   files: CompilerFile[];
   engine: CompilerEngineId;
+  projectId?: string;
+  forceClean?: boolean;
   bibtex?: boolean | null;
   biber?: boolean | null;
   makeindex?: boolean | null;
@@ -39,6 +41,8 @@ export interface CompileResponse {
   durationMs: number;
   engine: CompilerEngineId;
   issues: ParsedLogIssue[];
+  passes?: number;
+  usedAuxCache?: boolean;
 }
 
 export interface DownloadProgressEvent {

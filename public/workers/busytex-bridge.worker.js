@@ -244,6 +244,191 @@ function handlePipelinePrint(msg) {
   self.postMessage({ type: 'print', message: text });
 }
 
+const AUX_CACHE_EXTENSIONS = ['.aux', '.toc', '.out', '.lof', '.lot', '.nav', '.snm', '.vrb'];
+const MAX_AUX_CACHE_ENTRIES = 5;
+const MAX_SMART_CONVERGENCE_PASSES = 3;
+
+/**
+ * Bộ đệm tệp phụ trợ (.aux/.toc/.out/...) theo từng dự án + dấu vân tay preamble.
+ * Giống cơ chế của latexmk/Overleaf: giữ .aux giữa các lần biên dịch để chỉ cần chạy 1 lượt
+ * XeLaTeX khi bố cục/tham chiếu không đổi, nhưng tự động chạy đủ lượt ngay khi .aux thay đổi
+ * hoặc LaTeX có cảnh báo cần biên dịch lại.
+ */
+const auxCache = new Map();
+
+function isCacheableAuxPath(filePath) {
+  const lower = String(filePath || '').toLowerCase();
+  return AUX_CACHE_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+function fnv1aHash(str) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+function extractPreambleText(source) {
+  if (typeof source !== 'string') return '';
+  const lines = source.split(/\r?\n/);
+  const preambleLines = [];
+  for (const rawLine of lines) {
+    const uncommented = rawLine.replace(/(^|[^\\])%.*$/, '$1');
+    const idx = uncommented.indexOf('\\begin{document}');
+    if (idx !== -1) {
+      preambleLines.push(uncommented.slice(0, idx));
+      break;
+    }
+    preambleLines.push(rawLine);
+  }
+  return preambleLines.join('\n');
+}
+
+function buildAuxCacheKey(projectId, mainTexPath, driver, files) {
+  let mainSource = '';
+  const styleParts = [];
+
+  for (const f of files) {
+    if (f.path === mainTexPath && typeof f.contents === 'string') {
+      mainSource = f.contents;
+    }
+    const lower = f.path.toLowerCase();
+    if (lower.endsWith('.sty') || lower.endsWith('.cls')) {
+      const body = typeof f.contents === 'string' ? f.contents : `[bin:${f.contents ? f.contents.byteLength : 0}]`;
+      styleParts.push(`${f.path}:${fnv1aHash(body)}`);
+    }
+  }
+
+  styleParts.sort();
+  const preambleHash = fnv1aHash(extractPreambleText(mainSource));
+  const stylesHash = fnv1aHash(styleParts.join('|'));
+  return `${projectId || 'default'}::${mainTexPath}::${driver}::${preambleHash}::${stylesHash}`;
+}
+
+function projectNeedsBibOrIndex(files, data) {
+  if (data.bibtex === true || data.biber === true || data.makeindex === true) {
+    return true;
+  }
+  const bibIndexRegex = /\\(?:bibliography|addbibresource|printbibliography|makeindex)\b/;
+  for (const f of files) {
+    if (f.path.toLowerCase().endsWith('.bib')) return true;
+    if (typeof f.contents === 'string' && f.path.toLowerCase().endsWith('.tex')) {
+      const stripped = f.contents.replace(/(^|[^\\])%.*$/gm, '$1');
+      if (bibIndexRegex.test(stripped)) return true;
+    }
+  }
+  return false;
+}
+
+function needsRerunFromLog(logText) {
+  const text = String(logText || '');
+  if (!text) return false;
+  const fixedPatterns = [
+    'Rerun to get',
+    'Rerun LaTeX',
+    'rerunfilecheck',
+    'Label(s) may have changed',
+    'There were undefined references',
+    'run LaTeX again',
+    'Please (re)run',
+    'Rerun to make sure',
+  ];
+  for (const p of fixedPatterns) {
+    if (text.includes(p)) return true;
+  }
+  if (/LaTeX Warning:.*(?:undefined|Rerun|changed)/i.test(text)) return true;
+  if (/Package\s+\S+\s+Warning:.*Rerun/i.test(text)) return true;
+  if (/No file [^\s]+\.(?:aux|toc|out|lof|lot)\./i.test(text)) return true;
+  return false;
+}
+
+function areAuxMapsEqual(mapA, mapB) {
+  if (!mapA || !mapB) return false;
+  if (mapA.size !== mapB.size) return false;
+  for (const [path, bytesA] of mapA.entries()) {
+    const bytesB = mapB.get(path);
+    if (!bytesB || bytesA.byteLength !== bytesB.byteLength) return false;
+    for (let i = 0; i < bytesA.byteLength; i++) {
+      if (bytesA[i] !== bytesB[i]) return false;
+    }
+  }
+  return true;
+}
+
+async function snapshotAuxFilesFromPipeline(activePipeline, userFilePaths) {
+  if (!activePipeline || typeof activePipeline.read_project_files !== 'function') {
+    return null;
+  }
+  const auxMap = new Map();
+  try {
+    const allFiles = await activePipeline.read_project_files();
+    for (const f of allFiles) {
+      if (!f || !f.path || !f.contents) continue;
+      if (userFilePaths.has(f.path)) continue;
+      if (!isCacheableAuxPath(f.path)) continue;
+      auxMap.set(f.path, new Uint8Array(f.contents));
+    }
+    return auxMap;
+  } catch {
+    // An toàn: nếu không đọc được hệ tệp ảo thì trả về null để bỏ qua so sánh bộ đệm
+    return null;
+  }
+}
+
+function saveAuxCache(key, auxMap) {
+  if (!auxMap || auxMap.size === 0) return;
+  if (auxCache.has(key)) {
+    auxCache.delete(key);
+  }
+  auxCache.set(key, auxMap);
+  while (auxCache.size > MAX_AUX_CACHE_ENTRIES) {
+    const oldestKey = auxCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    auxCache.delete(oldestKey);
+  }
+}
+
+function mergeFilesWithAux(files, userFilePaths, auxMap) {
+  if (!auxMap || auxMap.size === 0) return files;
+  const merged = files.slice();
+  for (const [path, bytes] of auxMap.entries()) {
+    if (!userFilePaths.has(path)) {
+      merged.push({ path, contents: new Uint8Array(bytes) });
+    }
+  }
+  return merged;
+}
+
+function didErrorOccurInAuxFile(logText) {
+  const text = String(logText || '');
+  const firstErrIdx = text.search(/\r?\n!\s/);
+  if (firstErrIdx === -1) {
+    // Lỗi bất thường không có dòng "! " chuẩn -> chạy lại sạch cho chắc chắn
+    return true;
+  }
+  const beforeErr = text.slice(0, firstErrIdx);
+  const openStack = [];
+  for (let i = 0; i < beforeErr.length; i++) {
+    const ch = beforeErr[i];
+    if (ch === '(') {
+      const rest = beforeErr.slice(i + 1, i + 160);
+      const m = /^([^\s()]+)/.exec(rest);
+      openStack.push(m ? m[1] : '');
+    } else if (ch === ')') {
+      if (openStack.length > 0) openStack.pop();
+    }
+  }
+  for (const openFile of openStack) {
+    if (isCacheableAuxPath(openFile)) return true;
+  }
+  if (/(?:File ended while scanning|Runaway argument)[\s\S]{0,200}\.(?:aux|toc|out|lof|lot)/i.test(text)) {
+    return true;
+  }
+  return false;
+}
+
 self.onmessage = async (event) => {
   const data = event.data || {};
 
@@ -476,24 +661,111 @@ self.onmessage = async (event) => {
     }
 
     try {
+      const mainTexPath = data.mainTexPath || 'main.tex';
+      const driver = data.driver || 'xetex_bibtex8_dvipdfmx';
+      const verbose = data.verbose || 'silent';
+      const remoteEndpoint = data.remoteEndpoint || '';
       const files = (data.files || []).map((f) => ({
         path: f.path,
         contents: f.content,
       }));
+      const userFilePaths = new Set(files.map((f) => f.path));
 
-      const result = await pipeline.compile(
-        files,
-        data.mainTexPath || 'main.tex',
-        data.bibtex ?? null,
-        data.biber ?? null,
-        data.makeindex ?? null,
-        data.rerun ?? null,
-        data.verbose || 'silent',
-        data.driver || 'xetex_bibtex8_dvipdfmx',
-        data.dataPackagesJs ?? null,
-        data.remoteEndpoint || '',
-        false
-      );
+      const cacheKey = buildAuxCacheKey(data.projectId, mainTexPath, driver, files);
+      const cachedAux = data.forceClean ? null : auxCache.get(cacheKey) || null;
+      const canUseSmartAux =
+        !data.forceClean &&
+        data.rerun !== false &&
+        !projectNeedsBibOrIndex(files, data) &&
+        Boolean(cachedAux && cachedAux.size > 0);
+
+      const runPipeline = (compileFiles, rerunFlag) =>
+        pipeline.compile(
+          compileFiles,
+          mainTexPath,
+          data.bibtex ?? null,
+          data.biber ?? null,
+          data.makeindex ?? null,
+          rerunFlag,
+          verbose,
+          driver,
+          data.dataPackagesJs ?? null,
+          remoteEndpoint,
+          false
+        );
+
+      let result;
+      let usedAuxCache = false;
+      let passes = 1;
+
+      if (canUseSmartAux) {
+        usedAuxCache = true;
+        let prevAux = cachedAux;
+        result = await runPipeline(mergeFilesWithAux(files, userFilePaths, prevAux), false);
+
+        if (result.exit_code !== 0) {
+          // Nếu lỗi xảy ra khi đang đọc tệp phụ trợ cũ -> xoá đệm và biên dịch lại sạch 100%
+          if (didErrorOccurInAuxFile(result.log)) {
+            auxCache.delete(cacheKey);
+            usedAuxCache = false;
+            result = await runPipeline(files, data.rerun ?? true);
+            if (result.exit_code === 0) {
+              const freshAux = await snapshotAuxFilesFromPipeline(pipeline, userFilePaths);
+              saveAuxCache(cacheKey, freshAux);
+            }
+          }
+        } else {
+          let nextAux = await snapshotAuxFilesFromPipeline(pipeline, userFilePaths);
+
+          if (nextAux === null) {
+            if (needsRerunFromLog(result.log)) {
+              auxCache.delete(cacheKey);
+              passes += 1;
+              result = await runPipeline(files, data.rerun ?? true);
+            }
+          } else {
+            // Quy tắc hội tụ chuẩn latexmk: chỉ chạy thêm lượt khi .aux thay đổi hoặc log báo Rerun
+            while (
+              passes < MAX_SMART_CONVERGENCE_PASSES &&
+              (!areAuxMapsEqual(prevAux, nextAux) || needsRerunFromLog(result.log))
+            ) {
+              prevAux = nextAux;
+              passes += 1;
+              result = await runPipeline(mergeFilesWithAux(files, userFilePaths, prevAux), false);
+              if (result.exit_code !== 0) break;
+              const updatedAux = await snapshotAuxFilesFromPipeline(pipeline, userFilePaths);
+              if (updatedAux === null) break;
+              nextAux = updatedAux;
+            }
+
+            if (result.exit_code === 0) {
+              saveAuxCache(cacheKey, nextAux);
+            }
+          }
+        }
+      } else {
+        if (data.forceClean) {
+          auxCache.delete(cacheKey);
+        }
+        result = await runPipeline(files, data.rerun ?? null);
+        if (result.exit_code === 0 && !projectNeedsBibOrIndex(files, data)) {
+          const freshAux = await snapshotAuxFilesFromPipeline(pipeline, userFilePaths);
+          saveAuxCache(cacheKey, freshAux);
+        }
+        passes = Array.isArray(result.logs)
+          ? Math.max(
+              1,
+              result.logs.filter(
+                (entry) =>
+                  entry &&
+                  typeof entry.cmd === 'string' &&
+                  !entry.cmd.startsWith('bibtex') &&
+                  !entry.cmd.startsWith('makeindex') &&
+                  !entry.cmd.startsWith('xdvipdfmx')
+              ).length
+            )
+          : 1;
+      }
 
       const pdf = result.pdf && result.pdf.byteLength > 0 ? result.pdf : undefined;
       const synctex = result.synctex && result.synctex.byteLength > 0 ? result.synctex : undefined;
@@ -516,6 +788,8 @@ self.onmessage = async (event) => {
           log: result.log || '',
           exitCode: typeof result.exit_code === 'number' ? result.exit_code : 1,
           logs: result.logs || [],
+          passes,
+          usedAuxCache,
         },
         transferables
       );
