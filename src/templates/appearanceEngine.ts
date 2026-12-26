@@ -313,19 +313,23 @@ export function applyAppearanceToTex(
     tex = tex.replace(/\\begin\{document\}/, `${pkgDirective}\n\\begin{document}`);
   }
 
-  // 2. Cập nhật [dethi] / [loigiai] của ex_test nếu tệp có dùng ex_test
+  // 2. Cập nhật [dethi] / [loigiai] của ex_test nếu tệp có dùng ex_test (đồng thời đảm bảo có fontawesome5 cho TeX Live 2026)
   if (/\\usepackage(?:\[[^\]]*\])?\{ex_test\}/.test(tex)) {
+    const hasFontAwesome5 = /\\usepackage(?:\[[^\]]*\])?\{[^}]*\bfontawesome5\b[^}]*\}/.test(tex);
     tex = tex.replace(/\\usepackage(?:\[[^\]]*\])?\{ex_test\}/, (full) => {
       const m = full.match(/\\usepackage\[([^\]]*)\]\{ex_test\}/);
+      let replaced: string;
       if (!m) {
-        return `\\usepackage[${config.exTestMode}]{ex_test}`;
+        replaced = `\\usepackage[${config.exTestMode}]{ex_test}`;
+      } else {
+        const tokens = m[1]
+          .split(',')
+          .map((t) => t.trim())
+          .filter((t) => t && t !== 'dethi' && t !== 'loigiai');
+        tokens.unshift(config.exTestMode);
+        replaced = `\\usepackage[${tokens.join(',')}]{ex_test}`;
       }
-      const tokens = m[1]
-        .split(',')
-        .map((t) => t.trim())
-        .filter((t) => t && t !== 'dethi' && t !== 'loigiai');
-      tokens.unshift(config.exTestMode);
-      return `\\usepackage[${tokens.join(',')}]{ex_test}`;
+      return hasFontAwesome5 ? replaced : `\\usepackage{fontawesome5}\n${replaced}`;
     });
   }
 

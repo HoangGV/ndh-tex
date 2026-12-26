@@ -15,7 +15,12 @@ export interface LatexCompletionContextData {
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.svg', '.eps']);
 
 const STATIC_COMMANDS: Completion[] = [
-  // Cấu trúc tài liệu
+  // Cấu trúc tài liệu & định dạng văn bản
+  snippetCompletion('\\documentclass[${1:12pt,a4paper}]{${2:article}}\n${}', {
+    label: '\\documentclass',
+    detail: 'Khai báo lớp tài liệu',
+    type: 'keyword',
+  }),
   snippetCompletion('\\section{${1:Tiêu đề mục}}\n${}', {
     label: '\\section',
     detail: 'Mục lớn (đánh số)',
@@ -44,6 +49,11 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Mục cấp 3',
     type: 'keyword',
   }),
+  snippetCompletion('\\chapter{${1:Tên chương}}\n${}', {
+    label: '\\chapter',
+    detail: 'Chương mới (report/book)',
+    type: 'keyword',
+  }),
   snippetCompletion('\\textbf{${1:chữ đậm}}${}', {
     label: '\\textbf',
     detail: 'In đậm (Ctrl+B)',
@@ -66,9 +76,24 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Nhấn mạnh văn bản',
     type: 'function',
   }),
+  snippetCompletion('\\textcolor{${1:ndhdam}}{${2:nội dung}}${}', {
+    label: '\\textcolor',
+    detail: 'Đổi màu đoạn chữ',
+    type: 'function',
+  }),
   snippetCompletion('\\usepackage{${1:tên-gói}}${}', {
     label: '\\usepackage',
     detail: 'Khai báo gói lệnh LaTeX',
+    type: 'keyword',
+  }),
+  snippetCompletion('\\newcommand{\\${1:tenlenh}}[${2:1}]{${3:nội dung}}${}', {
+    label: '\\newcommand',
+    detail: 'Định nghĩa lệnh mới',
+    type: 'keyword',
+  }),
+  snippetCompletion('\\renewcommand{\\${1:tenlenh}}[${2:1}]{${3:nội dung}}${}', {
+    label: '\\renewcommand',
+    detail: 'Định nghĩa lại lệnh có sẵn',
     type: 'keyword',
   }),
   snippetCompletion('\\input{${1:duong-dan.tex}}${}', {
@@ -108,10 +133,29 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Chú thích hình/bảng',
     type: 'function',
   }),
+  snippetCompletion('\\multicolumn{${1:2}}{${2:|c|}}{${3:Nội dung}}${}', {
+    label: '\\multicolumn',
+    detail: 'Gộp nhiều cột trong bảng',
+    type: 'function',
+  }),
+  snippetCompletion('\\multirow{${1:2}}{${2:*}}{${3:Nội dung}}${}', {
+    label: '\\multirow',
+    detail: 'Gộp nhiều hàng trong bảng',
+    type: 'function',
+  }),
+  snippetCompletion('\\vspace{${1:6pt}}${}', {
+    label: '\\vspace',
+    detail: 'Khoảng trống dọc',
+    type: 'function',
+  }),
+  snippetCompletion('\\hspace{${1:1cm}}${}', {
+    label: '\\hspace',
+    detail: 'Khoảng trống ngang',
+    type: 'function',
+  }),
   {label: '\\centering', detail: 'Căn giữa hình/bảng', type: 'function'},
   {label: '\\newpage', detail: 'Ngắt sang trang mới', type: 'keyword'},
-  {label: '\\vspace{${1:6pt}}', detail: 'Khoảng trống dọc', type: 'function'},
-  {label: '\\hspace{${1:1cm}}', detail: 'Khoảng trống ngang', type: 'function'},
+  {label: '\\clearpage', detail: 'Ngắt trang và đẩy hết hình/bảng', type: 'keyword'},
 
   // Gói ex_test (đề thi Vật lí / Công nghệ Việt Nam)
   snippetCompletion(
@@ -150,13 +194,22 @@ const STATIC_COMMANDS: Completion[] = [
       boost: 12,
     }
   ),
-  snippetCompletion('\\choice\n{\\True ${1:A}}\n{${2:B}}\n{${3:C}}\n{${4:D}}${}', {
+  snippetCompletion(
+    '\\begin{vd}\n  ${1:Nội dung ví dụ minh hoạ...}\n  \\loigiai{\n    ${2:Hướng dẫn giải...}\n  }\n\\end{vd}\n${}',
+    {
+      label: '\\begin{vd}',
+      detail: 'Ví dụ minh hoạ (ex_test)',
+      type: 'class',
+      boost: 11,
+    }
+  ),
+  snippetCompletion('\\choice\n{\\True ${1:Đáp án A}}\n{${2:Đáp án B}}\n{${3:Đáp án C}}\n{${4:Đáp án D}}${}', {
     label: '\\choice',
     detail: '4 phương án trắc nghiệm (ex_test)',
     type: 'function',
     boost: 14,
   }),
-  snippetCompletion('\\choiceTF\n{\\True ${1:a}}\n{${2:b}}\n{${3:c}}\n{${4:d}}${}', {
+  snippetCompletion('\\choiceTF\n{\\True ${1:Mệnh đề a}}\n{${2:Mệnh đề b}}\n{\\True ${3:Mệnh đề c}}\n{${4:Mệnh đề d}}${}', {
     label: '\\choiceTF',
     detail: '4 mệnh đề Đúng/Sai (ex_test)',
     type: 'function',
@@ -215,6 +268,143 @@ const STATIC_COMMANDS: Completion[] = [
     type: 'function',
   }),
 
+  // Gói ndhtex.sty (giao diện tài liệu NDH τex)
+  snippetCompletion(
+    '\\ndhkhaibao{${1:SỞ GD\\&ĐT}}{${2:TRƯỜNG THPT}}{${3:ĐỀ KIỂM TRA}}{${4:VẬT LÍ 12}}{${5:50 phút}}{${6:101}}${}',
+    {
+      label: '\\ndhkhaibao',
+      detail: 'Khai báo thông tin đầu đề (ndhtex)',
+      type: 'function',
+      boost: 12,
+    }
+  ),
+  snippetCompletion('\\ndhdauthi{${1:chuan}}${}', {
+    label: '\\ndhdauthi',
+    detail: 'Vẽ đầu đề thi theo kiểu chọn (ndhtex)',
+    type: 'function',
+    boost: 11,
+  }),
+  snippetCompletion('\\ndhphan{${1:I}}{${2:Câu trắc nghiệm nhiều phương án lựa chọn.}}{${3:Hướng dẫn làm bài}}${}', {
+    label: '\\ndhphan',
+    detail: 'Tiêu đề phần I/II/III (ndhtex)',
+    type: 'function',
+    boost: 11,
+  }),
+  snippetCompletion('\\ndhtieude{${1:PHIẾU HỌC TẬP}}{${2:Tên chủ đề bài học}}${}', {
+    label: '\\ndhtieude',
+    detail: 'Tiêu đề chuyên đề/phiếu (ndhtex)',
+    type: 'function',
+    boost: 10,
+  }),
+  snippetCompletion('\\ndhmuc{${1:Tên mục lớn}}${}', {
+    label: '\\ndhmuc',
+    detail: 'Mục lớn đánh số La Mã (ndhtex)',
+    type: 'function',
+    boost: 10,
+  }),
+  snippetCompletion('\\ndhdautrang{${1:Tiêu đề trái}}{${2:Tiêu đề phải}}${}', {
+    label: '\\ndhdautrang',
+    detail: 'Đầu trang tài liệu giảng dạy (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhchantrang{${1:101}}${}', {
+    label: '\\ndhchantrang',
+    detail: 'Chân trang kèm mã đề (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhviettat{${1:THPT}}${}', {
+    label: '\\ndhviettat',
+    detail: 'Chữ viết tắt cho đầu đề logo (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhdong{${1:4}}${}', {
+    label: '\\ndhdong',
+    detail: 'Chèn n dòng chấm tự luận (ndhtex)',
+    type: 'function',
+    boost: 10,
+  }),
+  snippetCompletion('\\ndhkhungcau{${1:vien}}${}', {
+    label: '\\ndhkhungcau',
+    detail: 'Khung câu hỏi (vien/trai/nen/bong/gach)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhkhungnoi{${1:thenoi}}${}', {
+    label: '\\ndhkhungnoi',
+    detail: 'Khung nổi câu hỏi (huyhieu/thenoi/tab/neon)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhkieuphan{${1:vien}}${}', {
+    label: '\\ndhkieuphan',
+    detail: 'Kiểu tiêu đề phần (vien/dai/the)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhnhancau{${1:viendac}}${}', {
+    label: '\\ndhnhancau',
+    detail: 'Kiểu nhãn câu (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhnhanpa{${1:trondac}}${}', {
+    label: '\\ndhnhanpa',
+    detail: 'Kiểu nhãn phương án A–D (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhkieuds{${1:bangoroi}}${}', {
+    label: '\\ndhkieuds',
+    detail: 'Kiểu hiển thị Đúng/Sai (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhkieutln{${1:o4chuan}}${}', {
+    label: '\\ndhkieutln',
+    detail: 'Kiểu ô Trả lời ngắn (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhkieuloigiai{${1:nhan}}${}', {
+    label: '\\ndhkieuloigiai',
+    detail: 'Kiểu tiêu đề Lời giải (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhmau{${1:xanh}}${}', {
+    label: '\\ndhmau',
+    detail: 'Đổi bảng màu chủ đề (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\ndhmaurieng{${1:2563EB}}${}', {
+    label: '\\ndhmaurieng',
+    detail: 'Đặt màu chủ đề tự chọn theo mã HEX',
+    type: 'function',
+  }),
+  snippetCompletion(
+    '\\ndhbiakieu{${1:mang}}{${2:TÀI LIỆU BỒI DƯỠNG}}{${3:TÊN SÁCH}}{${4:Phụ đề}}{${5:Tác giả}}{${6:Năm học 2026 -- 2027}}${}',
+    {
+      label: '\\ndhbiakieu',
+      detail: 'Tạo trang bìa sách (ndhtex)',
+      type: 'function',
+    }
+  ),
+  snippetCompletion('\\ndhchuong{${1:dai}}${}', {
+    label: '\\ndhchuong',
+    detail: 'Kiểu tiêu đề chương sách (ndhtex)',
+    type: 'function',
+  }),
+  snippetCompletion('\\begin{ndhghinho}[${1:Ghi nhớ}]\n  ${2:Nội dung trọng tâm...}\n\\end{ndhghinho}\n${}', {
+    label: '\\begin{ndhghinho}',
+    detail: 'Hộp kiến thức ghi nhớ (ndhtex)',
+    type: 'class',
+    boost: 10,
+  }),
+  snippetCompletion('\\begin{ndhluuy}[${1:Lưu ý}]\n  ${2:Nội dung cần chú ý...}\n\\end{ndhluuy}\n${}', {
+    label: '\\begin{ndhluuy}',
+    detail: 'Hộp lưu ý (ndhtex)',
+    type: 'class',
+  }),
+  snippetCompletion('\\begin{ndhcongthuc}[${1:Công thức}]\n  ${2:E = mc^2}\n\\end{ndhcongthuc}\n${}', {
+    label: '\\begin{ndhcongthuc}',
+    detail: 'Hộp công thức nổi bật (ndhtex)',
+    type: 'class',
+  }),
+  {label: '\\ndhkhungdiem', detail: 'Khung điểm và lời phê (ndhtex)', type: 'function'},
+  {label: '\\ndhhet', detail: 'Dòng HẾT đề thi (ndhtex)', type: 'function'},
+
   // Toán học & Vật lí
   snippetCompletion('\\frac{${1:tử}}{${2:mẫu}}${}', {
     label: '\\frac',
@@ -227,6 +417,16 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Phân số kích thước lớn',
     type: 'function',
     boost: 10,
+  }),
+  snippetCompletion('\\tfrac{${1:tử}}{${2:mẫu}}${}', {
+    label: '\\tfrac',
+    detail: 'Phân số nhỏ trong dòng',
+    type: 'function',
+  }),
+  snippetCompletion('\\binom{${1:n}}{${2:k}}${}', {
+    label: '\\binom',
+    detail: 'Tổ hợp nhị thức',
+    type: 'function',
   }),
   snippetCompletion('\\sqrt{${1:x}}${}', {
     label: '\\sqrt',
@@ -250,6 +450,16 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Vectơ nhiều chữ cái',
     type: 'function',
   }),
+  snippetCompletion('\\overline{${1:x}}${}', {
+    label: '\\overline',
+    detail: 'Gạch ngang trên (giá trị trung bình)',
+    type: 'function',
+  }),
+  snippetCompletion('\\widehat{${1:ABC}}${}', {
+    label: '\\widehat',
+    detail: 'Kí hiệu góc',
+    type: 'function',
+  }),
   snippetCompletion('\\text{ ${1:m/s}}${}', {
     label: '\\text',
     detail: 'Chữ đứng / đơn vị trong công thức',
@@ -261,7 +471,7 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Kí hiệu đứng (toán học)',
     type: 'function',
   }),
-  snippetCompletion('\\sum_{${1:i=1}}^{${2:n}} ${}', {
+  snippetCompletion('\\sum_{${1:i=1}}^{${2:n}} ${3:a_i}${}', {
     label: '\\sum',
     detail: 'Tổng sigma',
     type: 'function',
@@ -271,14 +481,24 @@ const STATIC_COMMANDS: Completion[] = [
     detail: 'Tích phân xác định',
     type: 'function',
   }),
-  snippetCompletion('\\lim_{${1:x \\to 0}} ${}', {
+  snippetCompletion('\\lim_{${1:x \\to 0}} ${2:f(x)}${}', {
     label: '\\lim',
     detail: 'Giới hạn',
     type: 'function',
   }),
-  snippetCompletion('\\left( ${1:} \\right)${}', {
+  snippetCompletion('\\left( ${1:biểu thức} \\right)${}', {
     label: '\\left(',
     detail: 'Ngoặc tròn tự co giãn',
+    type: 'function',
+  }),
+  snippetCompletion('\\left[ ${1:biểu thức} \\right]${}', {
+    label: '\\left[',
+    detail: 'Ngoặc vuông tự co giãn',
+    type: 'function',
+  }),
+  snippetCompletion('\\left\\{ ${1:biểu thức} \\right\\}${}', {
+    label: '\\left\\{',
+    detail: 'Ngoặc nhọn tự co giãn',
     type: 'function',
   }),
   snippetCompletion('\\SI{${1:9,8}}{${2:\\meter\\per\\second\\squared}}${}', {
@@ -289,6 +509,11 @@ const STATIC_COMMANDS: Completion[] = [
   snippetCompletion('\\qty{${1:220}}{${2:\\volt}}${}', {
     label: '\\qty',
     detail: 'Giá trị kèm đơn vị siunitx v3',
+    type: 'function',
+  }),
+  snippetCompletion('\\unit{${1:\\meter\\per\\second}}${}', {
+    label: '\\unit',
+    detail: 'Đơn vị vật lí (siunitx)',
     type: 'function',
   }),
 
@@ -324,6 +549,14 @@ const STATIC_COMMANDS: Completion[] = [
     }
   ),
   snippetCompletion(
+    '\\begin{table}[H]\n  \\centering\n  \\caption{${1:Tên bảng}}\n  \\label{tab:${2:bang1}}\n  \\begin{tabular}{|c|c|c|}\n    \\hline\n    ${3:Cột 1} & ${4:Cột 2} & ${5:Cột 3} \\\\\n    \\hline\n    ${6:Giá trị} & ${7:Giá trị} & ${8:Giá trị} \\\\\n    \\hline\n  \\end{tabular}\n\\end{table}\n${}',
+    {
+      label: '\\begin{table}',
+      detail: 'Khung bảng có chú thích',
+      type: 'class',
+    }
+  ),
+  snippetCompletion(
     '\\begin{figure}[H]\n  \\centering\n  \\includegraphics[width=${1:0.65}\\textwidth]{${2:images/hinh.png}}\n  \\caption{${3:Tên hình}}\n  \\label{fig:${4:hinh1}}\n\\end{figure}\n${}',
     {
       label: '\\begin{figure}',
@@ -332,7 +565,39 @@ const STATIC_COMMANDS: Completion[] = [
     }
   ),
   snippetCompletion(
-    '\\begin{tikzpicture}[scale=${1:1}]\n  \\draw[->] (0,0) -- (3,0) node[right] {$x$};\n  \\draw[->] (0,0) -- (0,2.5) node[above] {$y$};\n  ${2:}\n\\end{tikzpicture}\n${}',
+    '\\begin{multicols}{${1:2}}\n  ${2:Nội dung chia cột...}\n\\end{multicols}\n${}',
+    {
+      label: '\\begin{multicols}',
+      detail: 'Chia nội dung nhiều cột',
+      type: 'class',
+    }
+  ),
+  snippetCompletion(
+    '\\begin{minipage}{${1:0.48}\\linewidth}\n  ${2:Nội dung...}\n\\end{minipage}\n${}',
+    {
+      label: '\\begin{minipage}',
+      detail: 'Khối trang con theo chiều rộng',
+      type: 'class',
+    }
+  ),
+  snippetCompletion(
+    '\\begin{cases}\n  ${1:biểu thức 1} & \\text{khi } ${2:điều kiện 1} \\\\\n  ${3:biểu thức 2} & \\text{khi } ${4:điều kiện 2}\n\\end{cases}${}',
+    {
+      label: '\\begin{cases}',
+      detail: 'Hàm nhiều nhánh',
+      type: 'class',
+    }
+  ),
+  snippetCompletion(
+    '\\begin{pmatrix}\n  ${1:a} & ${2:b} \\\\\n  ${3:c} & ${4:d}\n\\end{pmatrix}${}',
+    {
+      label: '\\begin{pmatrix}',
+      detail: 'Ma trận ngoặc tròn',
+      type: 'class',
+    }
+  ),
+  snippetCompletion(
+    '\\begin{tikzpicture}[scale=${1:1}]\n  \\draw[->] (0,0) -- (3,0) node[right] {$x$};\n  \\draw[->] (0,0) -- (0,2.5) node[above] {$y$};\n  ${2:% Lệnh vẽ thêm}\n\\end{tikzpicture}\n${}',
     {
       label: '\\begin{tikzpicture}',
       detail: 'Hình vẽ TikZ cơ bản',
@@ -341,7 +606,7 @@ const STATIC_COMMANDS: Completion[] = [
     }
   ),
   snippetCompletion(
-    '\\begin{circuitikz}[american]\n  \\draw (0,0) to[battery1, l=$E$] (0,2.5)\n        to[R, l=$R$] (3.5,2.5)\n        to[lamp, l=$\\text{Đ}$] (3.5,0) -- (0,0);\n\\end{circuitikz}\n${}',
+    '\\begin{circuitikz}[american]\n  \\draw (0,0) to[battery1, l=$${1:E}$] (0,2.5)\n        to[R, l=$${2:R}$] (3.5,2.5)\n        to[lamp, l=$${3:\\text{Đ}}$] (3.5,0) -- (0,0);\n\\end{circuitikz}\n${}',
     {
       label: '\\begin{circuitikz}',
       detail: 'Sơ đồ mạch điện (circuitikz)',
@@ -350,7 +615,7 @@ const STATIC_COMMANDS: Completion[] = [
     }
   ),
   snippetCompletion(
-    '\\begin{tikzpicture}\n\\begin{axis}[\n  axis lines=middle,\n  xlabel={$t\\ (\\text{s})$},\n  ylabel={$x\\ (\\text{cm})$},\n  grid=major,\n  width=8cm, height=5cm\n]\n  \\addplot[domain=0:6.28, samples=100, thick, blue] {4*cos(deg(x))};\n\\end{axis}\n\\end{tikzpicture}\n${}',
+    '\\begin{tikzpicture}\n\\begin{axis}[\n  axis lines=middle,\n  xlabel={$${1:t\\ (\\text{s})}$},\n  ylabel={$${2:x\\ (\\text{cm})}$},\n  grid=major,\n  width=8cm, height=5cm\n]\n  \\addplot[domain=${3:0:6.28}, samples=100, thick, blue] {${4:4*cos(deg(x))}};\n\\end{axis}\n\\end{tikzpicture}\n${}',
     {
       label: '\\begin{axis}',
       detail: 'Đồ thị hàm số / dao động (pgfplots)',
@@ -359,7 +624,7 @@ const STATIC_COMMANDS: Completion[] = [
     }
   ),
 
-  // Một số kí hiệu Hi Lạp phổ biến nhất
+  // Một số kí hiệu Hi Lạp & toán tử phổ biến
   {label: '\\alpha', detail: 'α (alpha)', type: 'constant'},
   {label: '\\beta', detail: 'β (beta)', type: 'constant'},
   {label: '\\gamma', detail: 'γ (gamma)', type: 'constant'},
@@ -388,28 +653,200 @@ const STATIC_COMMANDS: Completion[] = [
   {label: '\\neq', detail: '≠ (khác)', type: 'constant'},
 ];
 
-const ENVIRONMENTS: Array<{name: string; detail: string}> = [
-  {name: 'ex', detail: 'Câu hỏi trắc nghiệm / ngắn (ex_test)'},
-  {name: 'bt', detail: 'Bài tập tự luận (ex_test)'},
-  {name: 'vd', detail: 'Ví dụ minh hoạ (ex_test)'},
-  {name: 'tikzpicture', detail: 'Hình vẽ TikZ'},
-  {name: 'circuitikz', detail: 'Sơ đồ mạch điện'},
-  {name: 'axis', detail: 'Hệ trục đồ thị (pgfplots)'},
-  {name: 'align*', detail: 'Căn lề công thức (không đánh số)'},
-  {name: 'align', detail: 'Căn lề công thức (đánh số)'},
-  {name: 'equation', detail: 'Phương trình (đánh số)'},
-  {name: 'equation*', detail: 'Phương trình (không đánh số)'},
-  {name: 'tabular', detail: 'Bảng dữ liệu'},
-  {name: 'table', detail: 'Khung bảng có chú thích'},
-  {name: 'figure', detail: 'Khung hình có chú thích'},
-  {name: 'itemize', detail: 'Danh sách chấm đầu dòng'},
-  {name: 'enumerate', detail: 'Danh sách đánh số'},
-  {name: 'center', detail: 'Căn giữa khối nội dung'},
-  {name: 'minipage', detail: 'Khối trang con theo chiều rộng'},
-  {name: 'multicols', detail: 'Chia nhiều cột'},
-  {name: 'cases', detail: 'Hàm nhiều nhánh'},
-  {name: 'pmatrix', detail: 'Ma trận ngoặc tròn'},
-  {name: 'document', detail: 'Thân tài liệu LaTeX'},
+interface EnvironmentSnippetSpec {
+  label: string;
+  envName: string;
+  detail: string;
+  /** Phần mã sau `\begin{` (bắt đầu từ `tenMoiTruong}` đến hết `\end{tenMoiTruong}`) */
+  beginTemplate: string;
+  boost?: number;
+}
+
+const ENVIRONMENT_SNIPPETS: EnvironmentSnippetSpec[] = [
+  {
+    label: 'ex',
+    envName: 'ex',
+    detail: 'Câu trắc nghiệm 4 phương án (ex_test)',
+    beginTemplate:
+      'ex}\n  ${1:Nội dung câu hỏi...}\n  \\choice\n  {\\True ${2:Đáp án A}}\n  {${3:Đáp án B}}\n  {${4:Đáp án C}}\n  {${5:Đáp án D}}\n  \\loigiai{\n    ${6:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
+    boost: 15,
+  },
+  {
+    label: 'ex (Đúng/Sai)',
+    envName: 'ex',
+    detail: 'Câu Đúng/Sai 4 ý (ex_test)',
+    beginTemplate:
+      'ex}\n  ${1:Nội dung câu hỏi đúng/sai...}\n  \\choiceTF\n  {\\True ${2:Ý a)}}\n  {${3:Ý b)}}\n  {\\True ${4:Ý c)}}\n  {${5:Ý d)}}\n  \\loigiai{\n    ${6:Lời giải...}\n  }\n\\end{ex}\n${}',
+    boost: 14,
+  },
+  {
+    label: 'ex (Trả lời ngắn)',
+    envName: 'ex',
+    detail: 'Câu trả lời ngắn (ex_test)',
+    beginTemplate:
+      'ex}\n  ${1:Nội dung câu trả lời ngắn...}\n  \\shortans{${2:12,5}}\n  \\loigiai{\n    ${3:Lời giải...}\n  }\n\\end{ex}\n${}',
+    boost: 13,
+  },
+  {
+    label: 'bt',
+    envName: 'bt',
+    detail: 'Bài tập tự luận (ex_test)',
+    beginTemplate:
+      'bt}\n  ${1:Nội dung bài tập tự luận...}\n  \\loigiai{\n    ${2:Lời giải...}\n  }\n\\end{bt}\n${}',
+    boost: 12,
+  },
+  {
+    label: 'vd',
+    envName: 'vd',
+    detail: 'Ví dụ minh hoạ (ex_test)',
+    beginTemplate:
+      'vd}\n  ${1:Nội dung ví dụ minh hoạ...}\n  \\loigiai{\n    ${2:Hướng dẫn giải...}\n  }\n\\end{vd}\n${}',
+    boost: 11,
+  },
+  {
+    label: 'ndhghinho',
+    envName: 'ndhghinho',
+    detail: 'Hộp kiến thức ghi nhớ (ndhtex)',
+    beginTemplate: 'ndhghinho}[${1:Ghi nhớ}]\n  ${2:Nội dung trọng tâm...}\n\\end{ndhghinho}\n${}',
+    boost: 10,
+  },
+  {
+    label: 'ndhluuy',
+    envName: 'ndhluuy',
+    detail: 'Hộp lưu ý (ndhtex)',
+    beginTemplate: 'ndhluuy}[${1:Lưu ý}]\n  ${2:Nội dung cần chú ý...}\n\\end{ndhluuy}\n${}',
+  },
+  {
+    label: 'ndhcongthuc',
+    envName: 'ndhcongthuc',
+    detail: 'Hộp công thức nổi bật (ndhtex)',
+    beginTemplate: 'ndhcongthuc}[${1:Công thức}]\n  ${2:E = mc^2}\n\\end{ndhcongthuc}\n${}',
+  },
+  {
+    label: 'tikzpicture',
+    envName: 'tikzpicture',
+    detail: 'Hình vẽ TikZ',
+    beginTemplate:
+      'tikzpicture}[scale=${1:1}]\n  \\draw[->] (0,0) -- (3,0) node[right] {$x$};\n  \\draw[->] (0,0) -- (0,2.5) node[above] {$y$};\n  ${2:% Lệnh vẽ thêm}\n\\end{tikzpicture}\n${}',
+    boost: 10,
+  },
+  {
+    label: 'circuitikz',
+    envName: 'circuitikz',
+    detail: 'Sơ đồ mạch điện',
+    beginTemplate:
+      'circuitikz}[american]\n  \\draw (0,0) to[battery1, l=$${1:E}$] (0,2.5)\n        to[R, l=$${2:R}$] (3.5,2.5)\n        to[lamp, l=$${3:\\text{Đ}}$] (3.5,0) -- (0,0);\n\\end{circuitikz}\n${}',
+    boost: 10,
+  },
+  {
+    label: 'axis',
+    envName: 'axis',
+    detail: 'Hệ trục đồ thị (pgfplots)',
+    beginTemplate:
+      'axis}[\n  axis lines=middle,\n  xlabel={$${1:t\\ (\\text{s})}$},\n  ylabel={$${2:x\\ (\\text{cm})}$},\n  grid=major,\n  width=8cm, height=5cm\n]\n  \\addplot[domain=${3:0:6.28}, samples=100, thick, blue] {${4:4*cos(deg(x))}};\n\\end{axis}\n${}',
+  },
+  {
+    label: 'align*',
+    envName: 'align*',
+    detail: 'Căn lề công thức (không đánh số)',
+    beginTemplate: 'align*}\n  ${1:a} &= ${2:b} \\\\\n  &= ${3:c}\n\\end{align*}\n${}',
+    boost: 10,
+  },
+  {
+    label: 'align',
+    envName: 'align',
+    detail: 'Căn lề công thức (đánh số)',
+    beginTemplate: 'align}\n  ${1:a} &= ${2:b} \\\\\n  &= ${3:c}\n\\end{align}\n${}',
+  },
+  {
+    label: 'equation',
+    envName: 'equation',
+    detail: 'Phương trình (đánh số)',
+    beginTemplate: 'equation}\n  ${1:E = mc^2}\n  \\label{eq:${2:1}}\n\\end{equation}\n${}',
+  },
+  {
+    label: 'equation*',
+    envName: 'equation*',
+    detail: 'Phương trình (không đánh số)',
+    beginTemplate: 'equation*}\n  ${1:E = mc^2}\n\\end{equation*}\n${}',
+  },
+  {
+    label: 'tabular',
+    envName: 'tabular',
+    detail: 'Bảng dữ liệu kẻ khung',
+    beginTemplate:
+      'tabular}{|c|c|c|}\n  \\hline\n  ${1:Cột 1} & ${2:Cột 2} & ${3:Cột 3} \\\\\n  \\hline\n  ${4:Giá trị} & ${5:Giá trị} & ${6:Giá trị} \\\\\n  \\hline\n\\end{tabular}\n${}',
+    boost: 10,
+  },
+  {
+    label: 'table',
+    envName: 'table',
+    detail: 'Khung bảng có chú thích',
+    beginTemplate:
+      'table}[H]\n  \\centering\n  \\caption{${1:Tên bảng}}\n  \\label{tab:${2:bang1}}\n  \\begin{tabular}{|c|c|c|}\n    \\hline\n    ${3:Cột 1} & ${4:Cột 2} & ${5:Cột 3} \\\\\n    \\hline\n    ${6:Giá trị} & ${7:Giá trị} & ${8:Giá trị} \\\\\n    \\hline\n  \\end{tabular}\n\\end{table}\n${}',
+  },
+  {
+    label: 'figure',
+    envName: 'figure',
+    detail: 'Khung hình có chú thích',
+    beginTemplate:
+      'figure}[H]\n  \\centering\n  \\includegraphics[width=${1:0.65}\\textwidth]{${2:images/hinh.png}}\n  \\caption{${3:Tên hình}}\n  \\label{fig:${4:hinh1}}\n\\end{figure}\n${}',
+  },
+  {
+    label: 'itemize',
+    envName: 'itemize',
+    detail: 'Danh sách chấm đầu dòng',
+    beginTemplate: 'itemize}\n  \\item ${1:Mục 1}\n  \\item ${2:Mục 2}\n\\end{itemize}\n${}',
+  },
+  {
+    label: 'enumerate',
+    envName: 'enumerate',
+    detail: 'Danh sách đánh số',
+    beginTemplate: 'enumerate}\n  \\item ${1:Bước 1}\n  \\item ${2:Bước 2}\n\\end{enumerate}\n${}',
+  },
+  {
+    label: 'center',
+    envName: 'center',
+    detail: 'Căn giữa khối nội dung',
+    beginTemplate: 'center}\n  ${1:Nội dung căn giữa}\n\\end{center}\n${}',
+  },
+  {
+    label: 'minipage',
+    envName: 'minipage',
+    detail: 'Khối trang con theo chiều rộng',
+    beginTemplate: 'minipage}{${1:0.48}\\linewidth}\n  ${2:Nội dung...}\n\\end{minipage}\n${}',
+  },
+  {
+    label: 'multicols',
+    envName: 'multicols',
+    detail: 'Chia nhiều cột',
+    beginTemplate: 'multicols}{${1:2}}\n  ${2:Nội dung chia cột...}\n\\end{multicols}\n${}',
+  },
+  {
+    label: 'cases',
+    envName: 'cases',
+    detail: 'Hàm nhiều nhánh',
+    beginTemplate:
+      'cases}\n  ${1:biểu thức 1} & \\text{khi } ${2:điều kiện 1} \\\\\n  ${3:biểu thức 2} & \\text{khi } ${4:điều kiện 2}\n\\end{cases}${}',
+  },
+  {
+    label: 'pmatrix',
+    envName: 'pmatrix',
+    detail: 'Ma trận ngoặc tròn',
+    beginTemplate: 'pmatrix}\n  ${1:a} & ${2:b} \\\\\n  ${3:c} & ${4:d}\n\\end{pmatrix}${}',
+  },
+  {
+    label: 'bmatrix',
+    envName: 'bmatrix',
+    detail: 'Ma trận ngoặc vuông',
+    beginTemplate: 'bmatrix}\n  ${1:a} & ${2:b} \\\\\n  ${3:c} & ${4:d}\n\\end{bmatrix}${}',
+  },
+  {
+    label: 'document',
+    envName: 'document',
+    detail: 'Thân tài liệu LaTeX',
+    beginTemplate: 'document}\n${1:Nội dung tài liệu...}\n\\end{document}\n${}',
+  },
 ];
 
 function collectProjectLabels(files: ProjectFileRecord[]): Array<{label: string; file: string}> {
@@ -452,6 +889,80 @@ function collectBibEntries(files: ProjectFileRecord[]): Array<{key: string; titl
   return results;
 }
 
+/**
+ * Quét lệnh và số tham số từ các tệp .sty/.cls trong dự án và public/texmf
+ * để khi bấm Tab cũng tự động sinh đủ cặp ngoặc `{...}` và điểm dừng điền giá trị.
+ */
+function buildDynamicStyCompletions(
+  files: ProjectFileRecord[],
+  texmfPackages: LoadedTexmfPackage[],
+  existingLabels: Set<string>
+): Completion[] {
+  const result: Completion[] = [];
+  const argCounts = new Map<string, {args: number; source: string}>();
+
+  const scanContent = (content: string, source: string) => {
+    const cmdDefRe =
+      /\\(?:(?:re)?newcommand\*?|DeclareRobustCommand\*?|providecommand\*?)\s*\{\s*(\\[A-Za-z]+)\s*\}(?:\s*\[(\d+)\])?/g;
+    let m: RegExpExecArray | null;
+    while ((m = cmdDefRe.exec(content)) !== null) {
+      const label = m[1];
+      if (existingLabels.has(label) || label.includes('@')) continue;
+      const args = m[2] ? Math.min(6, Math.max(0, Number(m[2]))) : 0;
+      if (!argCounts.has(label)) {
+        argCounts.set(label, {args, source});
+      }
+    }
+  };
+
+  for (const f of files) {
+    if (
+      f.kind === 'file' &&
+      !f.isBinary &&
+      f.content &&
+      (f.path.toLowerCase().endsWith('.sty') || f.path.toLowerCase().endsWith('.cls'))
+    ) {
+      scanContent(f.content, f.path);
+    }
+  }
+
+  for (const pkg of texmfPackages) {
+    if (pkg.content) {
+      scanContent(pkg.content, pkg.filename);
+    }
+    for (const cmd of pkg.detectedCommands) {
+      const label = cmd.startsWith('\\') ? cmd : `\\${cmd}`;
+      if (existingLabels.has(label) || argCounts.has(label) || label.includes('@')) continue;
+      argCounts.set(label, {args: 0, source: pkg.filename});
+    }
+  }
+
+  for (const [label, info] of argCounts.entries()) {
+    existingLabels.add(label);
+    if (info.args > 0) {
+      const placeholders = Array.from(
+        {length: info.args},
+        (_, i) => `{$\{${i + 1}:tham số ${i + 1}\}}`
+      ).join('');
+      result.push(
+        snippetCompletion(`${label}${placeholders}\${}`, {
+          label,
+          detail: `${info.args} tham số · ${info.source}`,
+          type: 'function',
+        })
+      );
+    } else {
+      result.push({
+        label,
+        detail: `Lệnh từ ${info.source}`,
+        type: 'function',
+      });
+    }
+  }
+
+  return result;
+}
+
 export function createLatexCompletionSource(
   getContextData: () => LatexCompletionContextData
 ) {
@@ -461,6 +972,7 @@ export function createLatexCompletionSource(
       context.pos - context.state.doc.lineAt(context.pos).from
     );
     const {files, texmfPackages} = getContextData();
+    const nextChar = context.state.doc.sliceString(context.pos, context.pos + 1);
 
     // 1. Gợi ý tên môi trường bên trong \begin{...} hoặc \end{...}
     const envMatch = /\\(begin|end)\{([A-Za-z*]*)$/.exec(lineBefore);
@@ -468,21 +980,40 @@ export function createLatexCompletionSource(
       const isBegin = envMatch[1] === 'begin';
       const partial = envMatch[2];
       const from = context.pos - partial.length;
+      // Nếu closeBrackets đã tự chèn sẵn dấu `}` ngay sau con trỏ thì thay thế cả dấu `}` đó để tránh `}}`
+      const to = nextChar === '}' ? context.pos + 1 : context.pos;
+
+      if (isBegin) {
+        return {
+          from,
+          to,
+          options: ENVIRONMENT_SNIPPETS.map((env) =>
+            snippetCompletion(env.beginTemplate, {
+              label: env.label,
+              detail: env.detail,
+              type: 'class',
+              boost: env.boost,
+            })
+          ),
+        };
+      }
+
+      const seenEndNames = new Set<string>();
+      const endOptions: Completion[] = [];
+      for (const env of ENVIRONMENT_SNIPPETS) {
+        if (seenEndNames.has(env.envName)) continue;
+        seenEndNames.add(env.envName);
+        endOptions.push({
+          label: env.envName,
+          detail: env.detail,
+          type: 'class',
+          apply: `${env.envName}}`,
+        });
+      }
       return {
         from,
-        options: ENVIRONMENTS.map((env) =>
-          isBegin
-            ? snippetCompletion(`${env.name}}\n  \${1:}\n\\end{${env.name}}`, {
-                label: env.name,
-                detail: env.detail,
-                type: 'class',
-              })
-            : {
-                label: env.name,
-                detail: env.detail,
-                type: 'class',
-              }
-        ),
+        to,
+        options: endOptions,
       };
     }
 
@@ -567,23 +1098,11 @@ export function createLatexCompletionSource(
     if (cmdMatch.from === cmdMatch.to && !context.explicit) return null;
 
     const existingLabels = new Set(STATIC_COMMANDS.map((c) => c.label));
-    const dynamicFromTexmf: Completion[] = [];
-    for (const pkg of texmfPackages) {
-      for (const cmd of pkg.detectedCommands) {
-        const label = cmd.startsWith('\\') ? cmd : `\\${cmd}`;
-        if (existingLabels.has(label)) continue;
-        existingLabels.add(label);
-        dynamicFromTexmf.push({
-          label,
-          detail: `Lệnh từ ${pkg.filename}`,
-          type: 'function',
-        });
-      }
-    }
+    const dynamicFromSty = buildDynamicStyCompletions(files, texmfPackages, existingLabels);
 
     return {
       from: cmdMatch.from,
-      options: [...STATIC_COMMANDS, ...dynamicFromTexmf],
+      options: [...STATIC_COMMANDS, ...dynamicFromSty],
       validFor: /^\\[A-Za-z@*]*$/,
     };
   };

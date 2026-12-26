@@ -89,6 +89,7 @@ function buildExamDocument(
 ${VIETNAMESE_FONT_PREAMBLE}
 \\usepackage{amsmath,amssymb,tikz,multicol}
 \\usepackage[top=1.4cm,bottom=1.7cm,left=1.7cm,right=1.5cm]{geometry}
+\\usepackage{fontawesome5}
 \\usepackage[${config.exTestMode}]{ex_test}   % đổi [dethi] ↔ [loigiai] để ẩn/hiện lời giải
 ${buildNdhtexPackageLine(config)}
 \\newtheorem{vd}{Ví dụ}
@@ -144,6 +145,7 @@ function buildPhieuCaNhanDocument(subject: SubjectId, config: DocumentAppearance
 ${VIETNAMESE_FONT_PREAMBLE}
 \\usepackage{amsmath,amssymb,tikz,multicol}
 \\usepackage[top=1.6cm,bottom=1.8cm,left=1.7cm,right=1.6cm]{geometry}
+\\usepackage{fontawesome5}
 \\usepackage[${config.exTestMode}]{ex_test}
 ${buildNdhtexPackageLine(config)}
 \\newtheorem{vd}{Ví dụ}
@@ -193,6 +195,7 @@ function buildDeCuongDocument(subject: SubjectId, config: DocumentAppearanceConf
 ${VIETNAMESE_FONT_PREAMBLE}
 \\usepackage{amsmath,amssymb,tikz,multicol}
 \\usepackage[top=1.8cm,bottom=1.8cm,left=1.8cm,right=1.8cm]{geometry}
+\\usepackage{fontawesome5}
 \\usepackage[${config.exTestMode}]{ex_test}
 ${buildNdhtexPackageLine(config)}
 \\newtheorem{vd}{Ví dụ}
@@ -240,6 +243,7 @@ function buildPhieuHocTapDocument(subject: SubjectId, config: DocumentAppearance
 ${VIETNAMESE_FONT_PREAMBLE}
 \\usepackage{amsmath,amssymb,tikz,multicol}
 \\usepackage[top=1.6cm,bottom=1.8cm,left=1.7cm,right=1.6cm]{geometry}
+\\usepackage{fontawesome5}
 \\usepackage[${config.exTestMode}]{ex_test}
 ${buildNdhtexPackageLine(config)}
 \\newtheorem{vd}{Ví dụ}
@@ -275,6 +279,7 @@ function buildSachDocument(subject: SubjectId, config: DocumentAppearanceConfig)
 ${VIETNAMESE_FONT_PREAMBLE}
 \\usepackage{amsmath,amssymb,tikz,multicol,titlesec}
 \\usepackage[top=2cm,bottom=2cm,left=2.2cm,right=1.8cm]{geometry}
+\\usepackage{fontawesome5}
 \\usepackage[${config.exTestMode}]{ex_test}
 ${buildNdhtexPackageLine(config)}
 \\newtheorem{vd}{Ví dụ}

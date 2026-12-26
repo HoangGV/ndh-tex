@@ -1,8 +1,11 @@
 import {
+  acceptCompletion,
   autocompletion,
   closeBrackets,
   closeBracketsKeymap,
   completionKeymap,
+  nextSnippetField,
+  prevSnippetField,
 } from '@codemirror/autocomplete';
 import {
   defaultKeymap,
@@ -17,7 +20,7 @@ import {
   indentOnInput,
 } from '@codemirror/language';
 import {highlightSelectionMatches, search, searchKeymap} from '@codemirror/search';
-import {Compartment, EditorState} from '@codemirror/state';
+import {Compartment, EditorState, Prec} from '@codemirror/state';
 import {
   EditorView,
   drawSelection,
@@ -227,6 +230,14 @@ function buildEditorTheme(darkMode: boolean, fontSize: number, tint: EditorSurfa
         fontSize: '11px',
         opacity: '0.72',
         fontStyle: 'normal',
+      },
+      '.cm-snippetField': {
+        backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.24)' : 'rgba(65, 104, 225, 0.12)',
+        borderBottom: `1px dashed ${darkMode ? '#7aa2f7' : '#4168e1'}`,
+        borderRadius: '2px',
+      },
+      '.cm-snippetFieldPosition': {
+        borderLeft: `1.5px solid ${darkMode ? '#7aa2f7' : '#4168e1'}`,
       },
       // Thanh tìm kiếm & thay thế nội tệp (Ctrl+F / Ctrl+H)
       '.cm-panels': {
@@ -448,6 +459,25 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEdi
           EditorView.lineWrapping,
           shortcutKeymap,
           createLatexEditingKeymap(),
+          Prec.high(
+            keymap.of([
+              {
+                key: 'Tab',
+                run: (view) => {
+                  if (acceptCompletion(view)) return true;
+                  if (nextSnippetField(view)) return true;
+                  return false;
+                },
+              },
+              {
+                key: 'Shift-Tab',
+                run: (view) => {
+                  if (prevSnippetField(view)) return true;
+                  return false;
+                },
+              },
+            ])
+          ),
           keymap.of([
             ...closeBracketsKeymap,
             ...completionKeymap,
