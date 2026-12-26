@@ -38,6 +38,7 @@ import {
   saveProject,
   saveWorkspaceSession,
 } from '../storage/projectDb';
+import {rewriteProjectReferences} from '../storage/referenceUpdater';
 import type {
   EditorCursorState,
   ExternalConflictState,
@@ -55,6 +56,13 @@ import {
 import {loadNdhtexStyContent} from '../templates/ndhtexLoader';
 
 export type SaveStatus = 'loading' | 'saving' | 'saved' | 'disk-synced' | 'error';
+
+export interface RelocateEntryResult {
+  error: string | null;
+  totalReplacements: number;
+  updatedFilesCount: number;
+  updatedFilePaths: string[];
+}
 
 export function useWorkspace() {
   const [ready, setReady] = useState(false);
@@ -492,22 +500,35 @@ export function useWorkspace() {
   );
 
   const relocateSubtree = useCallback(
-    async (oldPath: string, newPath: string): Promise<string | null> => {
+    async (
+      oldPath: string,
+      newPath: string,
+      updateReferences = true
+    ): Promise<RelocateEntryResult> => {
+      const emptyFail = (error: string): RelocateEntryResult => ({
+        error,
+        totalReplacements: 0,
+        updatedFilesCount: 0,
+        updatedFilePaths: [],
+      });
+
       const currentProject = projectRef.current;
-      if (!currentProject) return 'Chưa có dự án đang mở.';
+      if (!currentProject) return emptyFail('Chưa có dự án đang mở.');
       const normOld = normalizePath(oldPath);
       const normNew = normalizePath(newPath);
-      if (normOld === normNew) return null;
+      if (normOld === normNew) {
+        return {error: null, totalReplacements: 0, updatedFilesCount: 0, updatedFilePaths: []};
+      }
 
       const targetEntry = filesRef.current.find((f) => f.path === normOld);
-      if (!targetEntry) return 'Không tìm thấy mục cần thay đổi.';
+      if (!targetEntry) return emptyFail('Không tìm thấy mục cần thay đổi.');
 
       if (targetEntry.kind === 'folder' && isDescendantOrSame(normNew, normOld)) {
-        return 'Không thể di chuyển thư mục vào chính nó hoặc thư mục con của nó.';
+        return emptyFail('Không thể di chuyển thư mục vào chính nó hoặc thư mục con của nó.');
       }
 
       if (filesRef.current.some((f) => f.path === normNew)) {
-        return `Đã tồn tại mục «${normNew}».`;
+        return emptyFail(`Đã tồn tại mục «${normNew}».`);
       }
 
       const remapPath = (p: string): string => {
@@ -522,39 +543,79 @@ export function useWorkspace() {
         targetEntry.kind === 'folder' ? isDescendantOrSame(f.path, normOld) : f.path === normOld
       );
 
-      // Đồng bộ trên đĩa nếu đang mở thư mục thật (ghi bản mới rồi xoá bản cũ)
+      // Quét & cập nhật đồng bộ tham chiếu LaTeX (\input, \include, \includegraphics, \bibliography, \usepackage...)
+      const rewriteSummary = updateReferences
+        ? rewriteProjectReferences(filesRef.current, normOld, normNew, targetEntry.kind)
+        : {totalReplacements: 0, updatedFiles: []};
+      const rewrittenContentByOldPath = new Map<string, string>(
+        rewriteSummary.updatedFiles.map((item) => [item.filePath, item.nextContent])
+      );
+
+      const now = Date.now();
+      const nextFiles = filesRef.current.map((f) => {
+        const mapped = remapPath(f.path);
+        const rewritten = rewrittenContentByOldPath.get(f.path);
+        if (mapped === f.path && rewritten === undefined) return f;
+        return {
+          ...f,
+          path: mapped,
+          content: rewritten !== undefined ? rewritten : f.content,
+          updatedAt: now,
+        };
+      });
+
+      // Đồng bộ trên đĩa nếu đang mở thư mục thật (ghi bản mới + các tệp cập nhật tham chiếu rồi xoá bản cũ)
       if (dirHandleRef.current) {
         try {
+          const writtenPaths = new Set<string>();
           for (const item of affected) {
             const dest = remapPath(item.path);
+            writtenPaths.add(dest);
             if (item.kind === 'folder') {
               await createFolderOnDisk(dirHandleRef.current, dest);
             } else if (item.isBinary && item.binary) {
-              await writeBinaryFileToDisk(dirHandleRef.current, fileHandlesRef.current, dest, item.binary);
+              await writeBinaryFileToDisk(
+                dirHandleRef.current,
+                fileHandlesRef.current,
+                dest,
+                item.binary
+              );
             } else {
+              const contentToWrite = rewrittenContentByOldPath.get(item.path) ?? item.content ?? '';
               await writeTextFileToDisk({
                 dirHandle: dirHandleRef.current,
                 singleFileHandle: null,
                 fileHandles: fileHandlesRef.current,
                 path: dest,
-                content: item.content ?? '',
+                content: contentToWrite,
                 forceOverwrite: true,
               });
             }
           }
+
+          for (const upd of rewriteSummary.updatedFiles) {
+            const dest = remapPath(upd.filePath);
+            if (writtenPaths.has(dest)) continue;
+            await writeTextFileToDisk({
+              dirHandle: dirHandleRef.current,
+              singleFileHandle: null,
+              fileHandles: fileHandlesRef.current,
+              path: dest,
+              content: upd.nextContent,
+              forceOverwrite: true,
+            });
+          }
+
           await deleteEntryOnDisk(dirHandleRef.current, normOld, targetEntry.kind === 'folder');
           for (const item of affected) {
             fileHandlesRef.current.delete(item.path);
           }
         } catch (err) {
-          return `Không cập nhật được trên đĩa: ${err instanceof Error ? err.message : String(err)}`;
+          return emptyFail(
+            `Không cập nhật được trên đĩa: ${err instanceof Error ? err.message : String(err)}`
+          );
         }
       }
-
-      const nextFiles = filesRef.current.map((f) => {
-        const mapped = remapPath(f.path);
-        return mapped === f.path ? f : {...f, path: mapped, updatedAt: Date.now()};
-      });
 
       await replaceAllProjectFiles(currentProject.id, nextFiles);
       setFiles(nextFiles);
@@ -562,7 +623,7 @@ export function useWorkspace() {
       // Cập nhật tệp chính nếu bị ảnh hưởng
       const nextMain = remapPath(currentProject.mainFile);
       if (nextMain !== currentProject.mainFile) {
-        const updatedProject = {...currentProject, mainFile: nextMain, updatedAt: Date.now()};
+        const updatedProject = {...currentProject, mainFile: nextMain, updatedAt: now};
         await saveProject(updatedProject);
         setProject(updatedProject);
       }
@@ -583,24 +644,37 @@ export function useWorkspace() {
       });
 
       setSaveStatus(dirHandleRef.current ? 'disk-synced' : 'saved');
-      return null;
+      return {
+        error: null,
+        totalReplacements: rewriteSummary.totalReplacements,
+        updatedFilesCount: rewriteSummary.updatedFiles.length,
+        updatedFilePaths: rewriteSummary.updatedFiles.map((item) => remapPath(item.filePath)),
+      };
     },
     [updateSession]
   );
 
   const renameEntry = useCallback(
-    async (oldPath: string, newName: string): Promise<string | null> => {
+    async (
+      oldPath: string,
+      newName: string,
+      updateReferences = true
+    ): Promise<RelocateEntryResult> => {
       const parent = getParentDir(oldPath);
       const newPath = joinPath(parent, newName);
-      return await relocateSubtree(oldPath, newPath);
+      return await relocateSubtree(oldPath, newPath, updateReferences);
     },
     [relocateSubtree]
   );
 
   const moveEntry = useCallback(
-    async (sourcePath: string, targetDir: string): Promise<string | null> => {
+    async (
+      sourcePath: string,
+      targetDir: string,
+      updateReferences = true
+    ): Promise<RelocateEntryResult> => {
       const newPath = joinPath(targetDir, getBaseName(sourcePath));
-      return await relocateSubtree(sourcePath, newPath);
+      return await relocateSubtree(sourcePath, newPath, updateReferences);
     },
     [relocateSubtree]
   );

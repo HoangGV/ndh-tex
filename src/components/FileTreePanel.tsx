@@ -17,6 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
+import type {RelocateEntryResult} from '../hooks/useWorkspace';
 import {
   buildFileTree,
   getBaseName,
@@ -28,6 +29,7 @@ import {
   validateEntryName,
 } from '../storage/fileTreeUtils';
 import {isDirectoryPickerSupported} from '../storage/fsAccess';
+import {previewProjectReferenceUpdates} from '../storage/referenceUpdater';
 import type {FileTreeNode, ProjectFileRecord, ProjectRecord} from '../storage/types';
 
 interface FileTreePanelProps {
@@ -39,9 +41,17 @@ interface FileTreePanelProps {
   onSelectFile: (path: string) => void;
   onCreateFile: (parentDir: string, name: string) => Promise<string | null>;
   onCreateFolder: (parentDir: string, name: string) => Promise<string | null>;
-  onRenameEntry: (oldPath: string, newName: string) => Promise<string | null>;
+  onRenameEntry: (
+    oldPath: string,
+    newName: string,
+    updateReferences?: boolean
+  ) => Promise<RelocateEntryResult>;
   onDuplicateEntry: (path: string) => Promise<void>;
-  onMoveEntry: (sourcePath: string, targetDir: string) => Promise<string | null>;
+  onMoveEntry: (
+    sourcePath: string,
+    targetDir: string,
+    updateReferences?: boolean
+  ) => Promise<RelocateEntryResult>;
   onDeleteEntry: (path: string, kind: 'file' | 'folder') => Promise<void>;
   onSetMainFile: (path: string) => void;
   onImportFiles: (fileList: FileList, targetDir: string) => Promise<void>;
@@ -49,6 +59,7 @@ interface FileTreePanelProps {
   onOpenSingleDiskFile: () => Promise<void>;
   diskPermissionNeeded?: boolean;
   onReconnectDisk?: () => Promise<void>;
+  onReferenceSyncNotice?: (message: string) => void;
 }
 
 interface ContextMenuState {
@@ -98,11 +109,13 @@ export function FileTreePanel({
   onOpenSingleDiskFile,
   diskPermissionNeeded,
   onReconnectDisk,
+  onReferenceSyncNotice,
 }: FileTreePanelProps) {
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
   const [inputValue, setInputValue] = useState<string>('');
   const [moveTargetDir, setMoveTargetDir] = useState<string>('');
+  const [syncReferences, setSyncReferences] = useState<boolean>(true);
   const [modalError, setModalError] = useState<string | null>(null);
   const [draggedPath, setDraggedPath] = useState<string | null>(null);
   const [dropTargetDir, setDropTargetDir] = useState<string | null>(null);
@@ -141,10 +154,27 @@ export function FileTreePanel({
     setModal({type, parentDir});
   };
 
+  const referencePreview = useMemo(() => {
+    if (!modal) return null;
+    if (modal.type === 'rename') {
+      const trimmed = inputValue.trim();
+      if (!trimmed || trimmed === modal.node.name) return null;
+      const newPath = joinPath(getParentDir(modal.node.path), trimmed);
+      return previewProjectReferenceUpdates(files, modal.node.path, newPath, modal.node.kind);
+    }
+    if (modal.type === 'move') {
+      const newPath = joinPath(moveTargetDir, getBaseName(modal.node.path));
+      if (newPath === modal.node.path) return null;
+      return previewProjectReferenceUpdates(files, modal.node.path, newPath, modal.node.kind);
+    }
+    return null;
+  }, [modal, inputValue, moveTargetDir, files]);
+
   const openRenameModal = (node: FileTreeNode) => {
     setContextMenu(null);
     setModalError(null);
     setInputValue(node.name);
+    setSyncReferences(true);
     setModal({type: 'rename', node});
   };
 
@@ -152,6 +182,7 @@ export function FileTreePanel({
     setContextMenu(null);
     setModalError(null);
     setMoveTargetDir(getParentDir(node.path));
+    setSyncReferences(true);
     setModal({type: 'move', node});
   };
 
@@ -194,20 +225,31 @@ export function FileTreePanel({
         setModal(null);
         return;
       }
-      const actionErr = await onRenameEntry(modal.node.path, inputValue.trim());
-      if (actionErr) {
-        setModalError(actionErr);
+      const res = await onRenameEntry(modal.node.path, inputValue.trim(), syncReferences);
+      if (res.error) {
+        setModalError(res.error);
         return;
+      }
+      if (res.totalReplacements > 0 && onReferenceSyncNotice) {
+        onReferenceSyncNotice(
+          `Đã đổi tên «${modal.node.name}» → «${inputValue.trim()}» và tự động cập nhật ${res.totalReplacements} tham chiếu trong ${res.updatedFilesCount} tệp (${res.updatedFilePaths.join(', ')}).`
+        );
       }
       setModal(null);
       return;
     }
 
     if (modal.type === 'move') {
-      const actionErr = await onMoveEntry(modal.node.path, moveTargetDir);
-      if (actionErr) {
-        setModalError(actionErr);
+      const res = await onMoveEntry(modal.node.path, moveTargetDir, syncReferences);
+      if (res.error) {
+        setModalError(res.error);
         return;
+      }
+      if (res.totalReplacements > 0 && onReferenceSyncNotice) {
+        const destPath = joinPath(moveTargetDir, getBaseName(modal.node.path));
+        onReferenceSyncNotice(
+          `Đã di chuyển «${modal.node.path}» → «${destPath}» và cập nhật ${res.totalReplacements} tham chiếu trong ${res.updatedFilesCount} tệp.`
+        );
       }
       setModal(null);
       return;
@@ -241,7 +283,13 @@ export function FileTreePanel({
       const src = draggedPath;
       setDraggedPath(null);
       if (getParentDir(src) === targetDir) return;
-      await onMoveEntry(src, targetDir);
+      const res = await onMoveEntry(src, targetDir, true);
+      if (!res.error && res.totalReplacements > 0 && onReferenceSyncNotice) {
+        const destPath = joinPath(targetDir, getBaseName(src));
+        onReferenceSyncNotice(
+          `Đã di chuyển «${src}» → «${destPath}» và tự động cập nhật ${res.totalReplacements} tham chiếu trong ${res.updatedFilesCount} tệp.`
+        );
+      }
       return;
     }
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
@@ -654,6 +702,42 @@ export function FileTreePanel({
                     {joinPath(moveTargetDir, getBaseName(modal.node.path))}
                   </span>
                 </p>
+              </div>
+            )}
+
+            {(modal.type === 'rename' || modal.type === 'move') && (
+              <div className="mt-3 rounded-md border border-zinc-200 bg-zinc-50/80 p-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">
+                <label className="flex cursor-pointer items-start gap-2 text-xs text-zinc-700 dark:text-zinc-200">
+                  <input
+                    type="checkbox"
+                    checked={syncReferences}
+                    onChange={(e) => setSyncReferences(e.target.checked)}
+                    className="mt-0.5 rounded border-zinc-300 accent-[#4168e1]"
+                  />
+                  <span>
+                    Tự động cập nhật tham chiếu LaTeX (\input, \include, \includegraphics, \bibliography…)
+                  </span>
+                </label>
+                {referencePreview && referencePreview.totalMatches > 0 ? (
+                  <div className="mt-2 space-y-1 border-t border-zinc-200 pt-2 text-[11px] text-[#4168e1] dark:border-zinc-800 dark:text-blue-400">
+                    <div className="font-medium">
+                      Phát hiện {referencePreview.totalMatches} tham chiếu trong{' '}
+                      {referencePreview.files.length} tệp:
+                    </div>
+                    <ul className="max-h-24 space-y-0.5 overflow-auto font-mono text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                      {referencePreview.files.map((item) => (
+                        <li key={item.filePath} className="truncate">
+                          {item.filePath} (dòng {item.lines.slice(0, 6).join(', ')}
+                          {item.lines.length > 6 ? '…' : ''})
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Chưa thấy lệnh LaTeX nào tham chiếu trực tiếp tới đường dẫn cũ.
+                  </p>
+                )}
               </div>
             )}
 

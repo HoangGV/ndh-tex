@@ -5,6 +5,7 @@ import {
   ImagePlus,
   Italic,
   MessageSquareCode,
+  PenTool,
   PlusSquare,
   Redo2,
   Sigma,
@@ -25,6 +26,7 @@ interface EditorToolbarProps {
   onOpenTableBuilder: () => void;
   onOpenImageInsert: () => void;
   onOpenExTestBuilder: () => void;
+  onOpenTikzStudio: () => void;
 }
 
 interface QuickSnippetItem {
@@ -190,6 +192,7 @@ export function EditorToolbar({
   onOpenTableBuilder,
   onOpenImageInsert,
   onOpenExTestBuilder,
+  onOpenTikzStudio,
 }: EditorToolbarProps) {
   const [openMenu, setOpenMenu] = useState<'format' | 'math' | 'insert' | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
@@ -262,8 +265,8 @@ export function EditorToolbar({
         type="button"
         disabled={disabled}
         onClick={() => setOpenMenu((m) => (m === 'insert' ? null : 'insert'))}
-        title="Chèn bảng trực quan, hình ảnh hoặc câu hỏi chuẩn ex_test"
-        aria-label="Chèn bảng, ảnh và câu hỏi"
+        title="Chèn bảng, hình ảnh, câu hỏi ex_test hoặc vẽ hình kỹ thuật TikZ"
+        aria-label="Chèn bảng, ảnh, câu hỏi và hình kỹ thuật TikZ"
         aria-expanded={openMenu === 'insert'}
         className={groupBtnClass(openMenu === 'insert')}
       >
@@ -546,6 +549,25 @@ export function EditorToolbar({
               </div>
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 4 lựa chọn, Đúng/Sai, Trả lời ngắn, Tự luận
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenu(null);
+              onOpenTikzStudio();
+            }}
+            className="flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            <PenTool className="mt-0.5 h-4 w-4 shrink-0 text-[#4168e1] dark:text-blue-400" />
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                Vẽ hình kỹ thuật & mạch điện (TikZ)
+              </div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Bảng vẽ mạch điện, vật lí, 12 mẫu sẵn & xuất SVG
               </div>
             </div>
           </button>

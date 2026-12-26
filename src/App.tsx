@@ -7,6 +7,7 @@ import {
   FileCode2,
   FolderKanban,
   FolderTree,
+  ImageDown,
   Info,
   Link2,
   ListTree,
@@ -62,6 +63,7 @@ import {CodeMirrorEditor, type CodeMirrorEditorHandle} from './components/CodeMi
 import {DevStyleTestModal} from './components/DevStyleTestModal';
 import {EditorToolbar} from './components/EditorToolbar';
 import {ErrorPanel} from './components/ErrorPanel';
+import {ExportModal} from './components/ExportModal';
 import {ExTestInsertModal} from './components/ExTestInsertModal';
 import {ExternalConflictModal} from './components/ExternalConflictModal';
 import {FileTreePanel} from './components/FileTreePanel';
@@ -72,6 +74,7 @@ import {SearchPanel} from './components/SearchPanel';
 import {StartScreen} from './components/StartScreen';
 import {SymbolsPanel} from './components/SymbolsPanel';
 import {TableBuilderModal} from './components/TableBuilderModal';
+import {TikzStudioModal} from './components/TikzStudioModal';
 import type {EditorLineDiagnostic} from './editor/diagnosticsExtension';
 import {useWorkspace} from './hooks/useWorkspace';
 import {getBaseName, normalizePath} from './storage/fileTreeUtils';
@@ -194,6 +197,9 @@ export default function App() {
   const [tableModalOpen, setTableModalOpen] = useState<boolean>(false);
   const [imageModalOpen, setImageModalOpen] = useState<boolean>(false);
   const [exTestModalOpen, setExTestModalOpen] = useState<boolean>(false);
+  const [tikzModalOpen, setTikzModalOpen] = useState<boolean>(false);
+  const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
+  const [renameSyncNotice, setRenameSyncNotice] = useState<string | null>(null);
   const [cdnCheck, setCdnCheck] = useState<CdnCheckResult | null>(null);
   const [checkingCdn, setCheckingCdn] = useState<boolean>(false);
 
@@ -542,7 +548,9 @@ export default function App() {
         setMobileTab('files');
         setSearchFocusSignal((n) => n + 1);
       } else if (e.key === 'Escape') {
-        if (tableModalOpen) setTableModalOpen(false);
+        if (exportModalOpen) setExportModalOpen(false);
+        else if (tikzModalOpen) setTikzModalOpen(false);
+        else if (tableModalOpen) setTableModalOpen(false);
         else if (imageModalOpen) setImageModalOpen(false);
         else if (exTestModalOpen) setExTestModalOpen(false);
         else if (devTestOpen) setDevTestOpen(false);
@@ -563,6 +571,8 @@ export default function App() {
     tableModalOpen,
     imageModalOpen,
     exTestModalOpen,
+    tikzModalOpen,
+    exportModalOpen,
   ]);
 
   const handleReplaceInFiles = useCallback(
@@ -1113,6 +1123,7 @@ export default function App() {
             onOpenTableBuilder={() => setTableModalOpen(true)}
             onOpenImageInsert={() => setImageModalOpen(true)}
             onOpenExTestBuilder={() => setExTestModalOpen(true)}
+            onOpenTikzStudio={() => setTikzModalOpen(true)}
           />
 
           <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
@@ -1188,11 +1199,22 @@ export default function App() {
               type="button"
               onClick={handleDownloadPdf}
               disabled={!pdfBytes}
-              title="Tải tệp PDF vừa biên dịch xuống máy"
+              title="Tải nhanh tệp PDF vừa biên dịch xuống máy"
               aria-label="Tải tệp PDF"
-              className="flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+              className="flex h-8 w-8 items-center justify-center border-r border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <Download className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setExportModalOpen(true)}
+              disabled={!pdfBytes}
+              title="Xuất tệp & xuất ảnh chất lượng cao (PDF / SVG / PNG / JPG — chọn DPI, cắt lề trắng, lưu vào images/)"
+              aria-label="Xuất ảnh SVG, PNG, JPG hoặc PDF"
+              className="flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              <ImageDown className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -1392,6 +1414,13 @@ export default function App() {
                 onOpenSingleDiskFile={handleOpenSingleDiskFile}
                 diskPermissionNeeded={diskPermissionNeeded}
                 onReconnectDisk={reconnectDiskHandle}
+                onReferenceSyncNotice={(message) => {
+                  setRenameSyncNotice(message);
+                  setSourceRevision((r) => r + 1);
+                  window.setTimeout(() => {
+                    setRenameSyncNotice((curr) => (curr === message ? null : curr));
+                  }, 6000);
+                }}
               />
             )}
 
@@ -1768,6 +1797,38 @@ export default function App() {
         onInsertLatex={(latex) => handleInsertSymbol(latex)}
         onInsertSnippet={handleToolbarInsertSnippet}
       />
+
+      <TikzStudioModal
+        open={tikzModalOpen}
+        onClose={() => setTikzModalOpen(false)}
+        onInsertTikz={(code) => handleInsertSymbol(code)}
+        onSaveSvgToProject={(name, bytes) => addBinaryFile('images', name, bytes)}
+      />
+
+      <ExportModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        pdfBytes={pdfBytes}
+        projectName={project.name}
+        onSaveToProjectImages={(name, bytes) => addBinaryFile('images', name, bytes)}
+      />
+
+      {renameSyncNotice && (
+        <div
+          role="status"
+          className="fixed right-4 bottom-4 z-40 flex max-w-md items-center gap-2.5 rounded-lg border border-[#4168e1]/30 bg-white px-3.5 py-2.5 text-xs text-zinc-800 shadow-lg dark:border-blue-500/40 dark:bg-zinc-900 dark:text-zinc-100"
+        >
+          <span className="flex-1 leading-relaxed">{renameSyncNotice}</span>
+          <button
+            type="button"
+            onClick={() => setRenameSyncNotice(null)}
+            aria-label="Đóng thông báo"
+            className="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
