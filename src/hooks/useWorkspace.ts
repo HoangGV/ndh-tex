@@ -23,10 +23,16 @@ import {
 } from '../storage/fsAccess';
 import {
   createDefaultSession,
+  deleteProject,
   deleteProjectEntry,
+  duplicateProjectInDb,
   ensureInitialWorkspace,
+  getProject,
+  listProjectFiles,
+  listProjects,
   loadPersistedHandle,
   putProjectFile,
+  renameProjectInDb,
   replaceAllProjectFiles,
   savePersistedHandle,
   saveProject,
@@ -39,11 +45,20 @@ import type {
   ProjectRecord,
   WorkspaceSessionState,
 } from '../storage/types';
+import {buildDocumentMainTex} from '../templates/documentFrames';
+import {
+  createDefaultAppearanceConfig,
+  type DocumentAppearanceConfig,
+  type DocumentTypeId,
+  type SubjectId,
+} from '../templates/ndhtexCatalog';
+import {loadNdhtexStyContent} from '../templates/ndhtexLoader';
 
 export type SaveStatus = 'loading' | 'saving' | 'saved' | 'disk-synced' | 'error';
 
 export function useWorkspace() {
   const [ready, setReady] = useState(false);
+  const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [project, setProject] = useState<ProjectRecord | null>(null);
   const [files, setFiles] = useState<ProjectFileRecord[]>([]);
   const [session, setSession] = useState<WorkspaceSessionState | null>(null);
@@ -51,6 +66,11 @@ export function useWorkspace() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ExternalConflictState | null>(null);
   const [diskPermissionNeeded, setDiskPermissionNeeded] = useState(false);
+
+  const refreshProjectsList = useCallback(async () => {
+    const all = await listProjects();
+    setProjects(all);
+  }, []);
 
   const dirHandleRef = useRef<FsDirectoryHandle | null>(null);
   const singleFileHandleRef = useRef<FsFileHandle | null>(null);
@@ -81,6 +101,11 @@ export function useWorkspace() {
         setSession(init.session);
         setSaveStatus('saved');
         setReady(true);
+        listProjects()
+          .then((list) => {
+            if (!cancelled) setProjects(list);
+          })
+          .catch(() => {});
 
         // Nếu dự án trước đó gắn với thư mục / tệp thật trên đĩa, thử khôi phục handle
         if (init.project.sourceType === 'fs-directory') {
@@ -957,8 +982,278 @@ export function useWorkspace() {
     setSaveStatus('disk-synced');
   }, []);
 
+  // Đảm bảo dự án đang mở luôn có bản sao `ndhtex.sty` từ `public/templates/ndhtex.sty`
+  const ensureNdhtexStyInProject = useCallback(async (): Promise<boolean> => {
+    const currentProject = projectRef.current;
+    if (!currentProject) return false;
+    const hasSty = filesRef.current.some(
+      (f) => f.kind === 'file' && f.path.toLowerCase() === 'ndhtex.sty'
+    );
+    if (hasSty) return true;
+
+    try {
+      const styContent = await loadNdhtexStyContent();
+      const now = Date.now();
+      const record: ProjectFileRecord = {
+        path: 'ndhtex.sty',
+        kind: 'file',
+        isBinary: false,
+        content: styContent,
+        updatedAt: now,
+      };
+      if (dirHandleRef.current) {
+        const diskRes = await writeTextFileToDisk({
+          dirHandle: dirHandleRef.current,
+          singleFileHandle: null,
+          fileHandles: fileHandlesRef.current,
+          path: 'ndhtex.sty',
+          content: styContent,
+          forceOverwrite: true,
+        });
+        if (diskRes?.status === 'written') {
+          record.diskLastModified = diskRes.newLastModified;
+        }
+      }
+      await putProjectFile(currentProject.id, record);
+      setFiles((prev) => [...prev, record]);
+      return true;
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Không thể chép ndhtex.sty vào dự án.');
+      return false;
+    }
+  }, []);
+
+  // Chuyển sang dự án khác đã lưu trong IndexedDB
+  const switchProject = useCallback(
+    async (projectId: string) => {
+      await saveActiveFileNow();
+      const target = await getProject(projectId);
+      if (!target) return;
+      const targetFiles = await listProjectFiles(projectId);
+
+      dirHandleRef.current = null;
+      singleFileHandleRef.current = null;
+      fileHandlesRef.current = new Map();
+      pendingDiskHandleRef.current = null;
+      setDiskPermissionNeeded(false);
+
+      if (target.sourceType === 'fs-directory') {
+        const savedHandle = await loadPersistedHandle<FsDirectoryHandle>(target.id);
+        if (savedHandle) {
+          const perm = savedHandle.queryPermission
+            ? await savedHandle.queryPermission({mode: 'readwrite'})
+            : 'prompt';
+          if (perm === 'granted') {
+            dirHandleRef.current = savedHandle;
+          } else {
+            pendingDiskHandleRef.current = savedHandle;
+            setDiskPermissionNeeded(true);
+          }
+        }
+      } else if (target.sourceType === 'fs-single-file') {
+        const savedHandle = await loadPersistedHandle<FsFileHandle>(target.id);
+        if (savedHandle) {
+          const perm = savedHandle.queryPermission
+            ? await savedHandle.queryPermission({mode: 'readwrite'})
+            : 'prompt';
+          if (perm === 'granted') {
+            singleFileHandleRef.current = savedHandle;
+          } else {
+            pendingDiskHandleRef.current = savedHandle;
+            setDiskPermissionNeeded(true);
+          }
+        }
+      }
+
+      const prevSession = sessionRef.current;
+      const mainPath = targetFiles.some((f) => f.kind === 'file' && f.path === target.mainFile)
+        ? target.mainFile
+        : targetFiles.find((f) => f.kind === 'file' && !f.isBinary)?.path ?? target.mainFile;
+
+      const nextSession: WorkspaceSessionState = {
+        ...(prevSession ?? createDefaultSession(target.id, mainPath)),
+        activeProjectId: target.id,
+        openTabs: mainPath ? [mainPath] : [],
+        activeTab: mainPath || null,
+        cursors: {},
+        expandedFolders: ['images'],
+      };
+      await saveWorkspaceSession(nextSession);
+
+      setProject(target);
+      setFiles(targetFiles);
+      setSession(nextSession);
+      setSaveStatus(dirHandleRef.current || singleFileHandleRef.current ? 'disk-synced' : 'saved');
+      await refreshProjectsList();
+    },
+    [saveActiveFileNow, refreshProjectsList]
+  );
+
+  // Tạo dự án mới từ bộ khung Loại tài liệu + Nội dung mẫu theo môn + chép ndhtex.sty
+  const createNewProjectFromTemplate = useCallback(
+    async (options: {
+      name: string;
+      docType: DocumentTypeId;
+      subject: SubjectId;
+      colorPreset?: string;
+    }) => {
+      await saveActiveFileNow();
+      const now = Date.now();
+      const config: DocumentAppearanceConfig = {
+        ...createDefaultAppearanceConfig(options.docType),
+        colorPreset: options.colorPreset || 'xanh',
+      };
+
+      const [mainContent, styContent] = await Promise.all([
+        buildDocumentMainTex({
+          docType: options.docType,
+          subject: options.subject,
+          config,
+        }),
+        loadNdhtexStyContent().catch(() => null),
+      ]);
+
+      const newProject: ProjectRecord = {
+        id: `project-${now}-${Math.random().toString(36).slice(2, 6)}`,
+        name: options.name.trim() || 'Tài liệu mới',
+        mainFile: 'main.tex',
+        sourceType: 'indexeddb',
+        docType: options.docType,
+        subject: options.subject,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const newFiles: ProjectFileRecord[] = [
+        {
+          path: 'main.tex',
+          kind: 'file',
+          isBinary: false,
+          content: mainContent,
+          updatedAt: now,
+        },
+        ...(styContent
+          ? [
+              {
+                path: 'ndhtex.sty',
+                kind: 'file' as const,
+                isBinary: false,
+                content: styContent,
+                updatedAt: now,
+              },
+            ]
+          : []),
+        {
+          path: 'images',
+          kind: 'folder',
+          updatedAt: now,
+        },
+      ];
+
+      dirHandleRef.current = null;
+      singleFileHandleRef.current = null;
+      fileHandlesRef.current = new Map();
+      pendingDiskHandleRef.current = null;
+      setDiskPermissionNeeded(false);
+
+      await saveProject(newProject);
+      await replaceAllProjectFiles(newProject.id, newFiles);
+
+      const prevSession = sessionRef.current;
+      const nextSession: WorkspaceSessionState = {
+        ...(prevSession ?? createDefaultSession(newProject.id, 'main.tex')),
+        activeProjectId: newProject.id,
+        openTabs: ['main.tex'],
+        activeTab: 'main.tex',
+        cursors: {},
+        expandedFolders: ['images'],
+      };
+      await saveWorkspaceSession(nextSession);
+
+      setProject(newProject);
+      setFiles(newFiles);
+      setSession(nextSession);
+      setSaveStatus('saved');
+      await refreshProjectsList();
+    },
+    [saveActiveFileNow, refreshProjectsList]
+  );
+
+  // Đổi khung loại tài liệu ngay trong dự án hiện tại (giữ màu/cấu hình hiện tại hoặc đặt mặc định loại mới)
+  const applyDocumentTypeFrame = useCallback(
+    async (docType: DocumentTypeId, subject: SubjectId, config: DocumentAppearanceConfig) => {
+      const currentProject = projectRef.current;
+      if (!currentProject) return;
+      await ensureNdhtexStyInProject();
+
+      const nextMainTex = await buildDocumentMainTex({
+        docType,
+        subject,
+        config: {...config, docType},
+      });
+      const mainPath = currentProject.mainFile || 'main.tex';
+      await persistTextFile(mainPath, nextMainTex, false);
+      setFiles((prev) =>
+        prev.map((f) => (f.path === mainPath ? {...f, content: nextMainTex, updatedAt: Date.now()} : f))
+      );
+
+      const updatedProject: ProjectRecord = {
+        ...currentProject,
+        docType,
+        subject,
+        updatedAt: Date.now(),
+      };
+      await saveProject(updatedProject);
+      setProject(updatedProject);
+      await refreshProjectsList();
+    },
+    [ensureNdhtexStyInProject, persistTextFile, refreshProjectsList]
+  );
+
+  const renameProject = useCallback(
+    async (projectId: string, newName: string) => {
+      const updated = await renameProjectInDb(projectId, newName);
+      if (!updated) return;
+      if (projectRef.current?.id === projectId) {
+        setProject(updated);
+      }
+      await refreshProjectsList();
+    },
+    [refreshProjectsList]
+  );
+
+  const duplicateProject = useCallback(
+    async (projectId: string) => {
+      const created = await duplicateProjectInDb(projectId);
+      if (!created) return;
+      await refreshProjectsList();
+    },
+    [refreshProjectsList]
+  );
+
+  const removeProject = useCallback(
+    async (projectId: string) => {
+      await deleteProject(projectId);
+      const remaining = await listProjects();
+      setProjects(remaining);
+      if (projectRef.current?.id === projectId) {
+        if (remaining.length > 0) {
+          await switchProject(remaining[0].id);
+        } else {
+          const fresh = await ensureInitialWorkspace();
+          setProject(fresh.project);
+          setFiles(fresh.files);
+          setSession(fresh.session);
+          await refreshProjectsList();
+        }
+      }
+    },
+    [switchProject, refreshProjectsList]
+  );
+
   return {
     ready,
+    projects,
     project,
     files,
     session,
@@ -987,5 +1282,13 @@ export function useWorkspace() {
     resolveConflictReloadDisk,
     resolveConflictOverwriteDisk,
     resolveConflictKeepBrowser,
+    refreshProjectsList,
+    ensureNdhtexStyInProject,
+    switchProject,
+    createNewProjectFromTemplate,
+    applyDocumentTypeFrame,
+    renameProject,
+    duplicateProject,
+    removeProject,
   };
 }

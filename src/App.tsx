@@ -1,9 +1,11 @@
 import {
   AlertCircle,
   AlertTriangle,
+  ChevronDown,
   Crosshair,
   Download,
   FileCode2,
+  FolderKanban,
   FolderTree,
   Info,
   Link2,
@@ -57,17 +59,30 @@ import {AboutModal} from './components/AboutModal';
 import {AppearancePanel} from './components/AppearancePanel';
 import {BinaryFilePreview} from './components/BinaryFilePreview';
 import {CodeMirrorEditor, type CodeMirrorEditorHandle} from './components/CodeMirrorEditor';
+import {DevStyleTestModal} from './components/DevStyleTestModal';
 import {ErrorPanel} from './components/ErrorPanel';
 import {ExternalConflictModal} from './components/ExternalConflictModal';
 import {FileTreePanel} from './components/FileTreePanel';
 import {OutlinePanel} from './components/OutlinePanel';
 import {PdfPreview, type PdfPreviewHandle} from './components/PdfPreview';
 import {SearchPanel} from './components/SearchPanel';
+import {StartScreen} from './components/StartScreen';
 import {SymbolsPanel} from './components/SymbolsPanel';
 import type {EditorLineDiagnostic} from './editor/diagnosticsExtension';
 import {useWorkspace} from './hooks/useWorkspace';
 import {getBaseName, normalizePath} from './storage/fileTreeUtils';
 import type {EditorCursorState, EditorSurfaceTint, ProjectFileRecord} from './storage/types';
+import {
+  applyAppearanceToTex,
+  detectQuickAnswerQuestionCount,
+  parseAppearanceFromTex,
+} from './templates/appearanceEngine';
+import {
+  createDefaultAppearanceConfig,
+  type DocumentAppearanceConfig,
+  type DocumentTypeId,
+  type SubjectId,
+} from './templates/ndhtexCatalog';
 
 const THEME_STORAGE_KEY = 'ndh-tex-theme';
 const CDN_OVERRIDE_KEY = 'ndh-tex-cdn-override';
@@ -111,6 +126,7 @@ export default function App() {
   const workspace = useWorkspace();
   const {
     ready,
+    projects,
     project,
     files,
     session,
@@ -139,6 +155,14 @@ export default function App() {
     resolveConflictReloadDisk,
     resolveConflictOverwriteDisk,
     resolveConflictKeepBrowser,
+    refreshProjectsList,
+    ensureNdhtexStyInProject,
+    switchProject,
+    createNewProjectFromTemplate,
+    applyDocumentTypeFrame,
+    renameProject,
+    duplicateProject,
+    removeProject,
   } = workspace;
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -160,6 +184,8 @@ export default function App() {
   });
   const [remoteUrlInput, setRemoteUrlInput] = useState<string>(() => resolveRemoteEndpoint());
   const [aboutOpen, setAboutOpen] = useState<boolean>(false);
+  const [startScreenOpen, setStartScreenOpen] = useState<boolean>(false);
+  const [devTestOpen, setDevTestOpen] = useState<boolean>(false);
   const [cdnCheck, setCdnCheck] = useState<CdnCheckResult | null>(null);
   const [checkingCdn, setCheckingCdn] = useState<boolean>(false);
 
@@ -201,6 +227,7 @@ export default function App() {
   const isCompilingRef = useRef<boolean>(false);
   const queuedRecompileRef = useRef<boolean>(false);
   const autoCompileTimerRef = useRef<number | null>(null);
+  const styleCompileTimerRef = useRef<number | null>(null);
   const scrollSyncLockRef = useRef<{source: 'editor' | 'pdf'; until: number} | null>(null);
 
   // Giữ tham chiếu mới nhất cho hàng đợi tự biên dịch mà không đóng gói dữ liệu cũ
@@ -270,6 +297,9 @@ export default function App() {
 
   useEffect(() => {
     return () => {
+      if (styleCompileTimerRef.current !== null) {
+        window.clearTimeout(styleCompileTimerRef.current);
+      }
       compilerRef.current?.dispose();
     };
   }, []);
@@ -503,13 +533,23 @@ export default function App() {
         updateSession((prev) => ({...prev, sidebarOpen: true, sidebarTab: 'search'}));
         setMobileTab('files');
         setSearchFocusSignal((n) => n + 1);
-      } else if (e.key === 'Escape' && aboutOpen) {
-        setAboutOpen(false);
+      } else if (e.key === 'Escape') {
+        if (devTestOpen) setDevTestOpen(false);
+        else if (startScreenOpen) setStartScreenOpen(false);
+        else if (aboutOpen) setAboutOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleCompile, handleForwardSync, saveActiveFileNow, updateSession, aboutOpen]);
+  }, [
+    handleCompile,
+    handleForwardSync,
+    saveActiveFileNow,
+    updateSession,
+    aboutOpen,
+    startScreenOpen,
+    devTestOpen,
+  ]);
 
   const handleReplaceInFiles = useCallback(
     (replacements: Array<{filePath: string; nextContent: string}>) => {
@@ -766,6 +806,142 @@ export default function App() {
     );
   }, [texmfPackages, files]);
 
+  // Đọc cấu hình giao diện ndhtex hiện tại trực tiếp từ tệp chính (main.tex)
+  const mainFileRecord = useMemo<ProjectFileRecord | null>(() => {
+    if (!project) return null;
+    return (
+      files.find((f) => f.kind === 'file' && !f.isBinary && f.path === project.mainFile) ??
+      files.find(
+        (f) => f.kind === 'file' && !f.isBinary && f.path.toLowerCase().endsWith('.tex')
+      ) ??
+      null
+    );
+  }, [files, project]);
+
+  const documentConfig = useMemo<DocumentAppearanceConfig>(
+    () => parseAppearanceFromTex(mainFileRecord?.content ?? ''),
+    [mainFileRecord?.content]
+  );
+
+  const detectedQuestionCount = useMemo(
+    () => detectQuickAnswerQuestionCount(mainFileRecord?.content ?? ''),
+    [mainFileRecord?.content]
+  );
+
+  const hasNdhtexSty = useMemo(
+    () => files.some((f) => f.kind === 'file' && getBaseName(f.path).toLowerCase() === 'ndhtex.sty'),
+    [files]
+  );
+
+  const clearCompiledOutput = useCallback(() => {
+    setPdfBytes(null);
+    setSyncTexDoc(null);
+    setSyncHighlight(null);
+    setSyncNotice(null);
+    setIssues([]);
+    setCompileLog('');
+    setLiveStatusLog([]);
+    setLastDurationMs(null);
+    setLastSuccess(null);
+    setCdnError(null);
+  }, []);
+
+  const scheduleStyleRecompile = useCallback(() => {
+    if (styleCompileTimerRef.current !== null) {
+      window.clearTimeout(styleCompileTimerRef.current);
+    }
+    styleCompileTimerRef.current = window.setTimeout(() => {
+      styleCompileTimerRef.current = null;
+      handleCompile();
+    }, 120);
+  }, [handleCompile]);
+
+  const handleUpdateDocumentConfig = useCallback(
+    async (nextConfig: DocumentAppearanceConfig) => {
+      const snap = latestWorkspaceRef.current;
+      if (!snap.project) return;
+      await ensureNdhtexStyInProject();
+
+      const freshFiles = latestWorkspaceRef.current.files;
+      const targetMain =
+        freshFiles.find(
+          (f) => f.kind === 'file' && !f.isBinary && f.path === snap.project?.mainFile
+        ) ??
+        freshFiles.find(
+          (f) => f.kind === 'file' && !f.isBinary && f.path.toLowerCase().endsWith('.tex')
+        );
+      if (!targetMain) return;
+
+      const updatedTex = applyAppearanceToTex(targetMain.content ?? '', nextConfig);
+      updateFileContent(targetMain.path, updatedTex);
+      scheduleStyleRecompile();
+    },
+    [ensureNdhtexStyInProject, updateFileContent, scheduleStyleRecompile]
+  );
+
+  const handleResetDocumentDefaults = useCallback(() => {
+    const defaults = createDefaultAppearanceConfig(documentConfig.docType);
+    void handleUpdateDocumentConfig(defaults);
+  }, [documentConfig.docType, handleUpdateDocumentConfig]);
+
+  const handleSwitchDocumentTypeFrame = useCallback(
+    async (docType: DocumentTypeId, subject: SubjectId) => {
+      const nextConfig = createDefaultAppearanceConfig(docType);
+      await applyDocumentTypeFrame(docType, subject, nextConfig);
+      scheduleStyleRecompile();
+    },
+    [applyDocumentTypeFrame, scheduleStyleRecompile]
+  );
+
+  const handleOpenStartScreen = useCallback(() => {
+    void refreshProjectsList();
+    setStartScreenOpen(true);
+  }, [refreshProjectsList]);
+
+  const handleSwitchProject = useCallback(
+    async (projectId: string) => {
+      clearCompiledOutput();
+      await switchProject(projectId);
+    },
+    [clearCompiledOutput, switchProject]
+  );
+
+  const handleCreateProjectFromTemplate = useCallback(
+    async (options: {
+      name: string;
+      docType: DocumentTypeId;
+      subject: SubjectId;
+      colorPreset: string;
+    }) => {
+      clearCompiledOutput();
+      await createNewProjectFromTemplate(options);
+    },
+    [clearCompiledOutput, createNewProjectFromTemplate]
+  );
+
+  const handleDeleteProject = useCallback(
+    async (projectId: string) => {
+      const deletingActive = project?.id === projectId;
+      await removeProject(projectId);
+      if (deletingActive) {
+        clearCompiledOutput();
+      }
+    },
+    [project?.id, removeProject, clearCompiledOutput]
+  );
+
+  const handleOpenDiskDirectory = useCallback(async () => {
+    await openDiskDirectory();
+    clearCompiledOutput();
+    await refreshProjectsList();
+  }, [openDiskDirectory, clearCompiledOutput, refreshProjectsList]);
+
+  const handleOpenSingleDiskFile = useCallback(async () => {
+    await openSingleDiskFile();
+    clearCompiledOutput();
+    await refreshProjectsList();
+  }, [openSingleDiskFile, clearCompiledOutput, refreshProjectsList]);
+
   // Ánh xạ lỗi/cảnh báo sang từng tệp để đánh dấu trực tiếp trên CodeMirror 6 và tab đang mở
   const diagnosticsByFile = useMemo(() => {
     const map = new Map<string, EditorLineDiagnostic[]>();
@@ -867,15 +1043,19 @@ export default function App() {
             </span>
           </div>
 
-          <span className="hidden text-zinc-300 sm:inline dark:text-zinc-700" aria-hidden="true">
+          <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
             /
           </span>
-          <span
-            className="hidden max-w-[200px] truncate text-xs font-medium text-zinc-700 sm:inline dark:text-zinc-300"
-            title={project.name}
+          <button
+            type="button"
+            onClick={handleOpenStartScreen}
+            title="Mở danh sách dự án hoặc tạo tài liệu mới theo khung chuẩn"
+            className="inline-flex h-7 max-w-[130px] items-center gap-1.5 rounded-md px-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 sm:max-w-[240px] sm:px-2 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
-            {project.name}
-          </span>
+            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-[#4168e1] dark:text-blue-400" />
+            <span className="truncate">{project.name}</span>
+            <ChevronDown className="h-3 w-3 shrink-0 text-zinc-400" />
+          </button>
 
           <span
             className={`hidden text-[11px] whitespace-nowrap lg:inline ${
@@ -1139,8 +1319,8 @@ export default function App() {
                 onDeleteEntry={deleteEntry}
                 onSetMainFile={setMainFile}
                 onImportFiles={importFiles}
-                onOpenDiskDirectory={openDiskDirectory}
-                onOpenSingleDiskFile={openSingleDiskFile}
+                onOpenDiskDirectory={handleOpenDiskDirectory}
+                onOpenSingleDiskFile={handleOpenSingleDiskFile}
                 diskPermissionNeeded={diskPermissionNeeded}
                 onReconnectDisk={reconnectDiskHandle}
               />
@@ -1197,6 +1377,14 @@ export default function App() {
                 texmfPackages={texmfPackages}
                 onUploadTexmf={handleUploadTexmfFile}
                 onRemoveUploadedTexmf={handleRemoveUploadedPkg}
+                documentConfig={documentConfig}
+                currentSubject={project.subject ?? 'vatli'}
+                detectedQuestionCount={detectedQuestionCount}
+                hasNdhtexSty={hasNdhtexSty}
+                onUpdateDocumentConfig={handleUpdateDocumentConfig}
+                onResetDocumentDefaults={handleResetDocumentDefaults}
+                onSwitchDocumentTypeFrame={handleSwitchDocumentTypeFrame}
+                onOpenDevTestRunner={import.meta.env.DEV ? () => setDevTestOpen(true) : undefined}
               />
             )}
           </div>
@@ -1464,6 +1652,31 @@ export default function App() {
         onOverwriteDisk={resolveConflictOverwriteDisk}
         onKeepInBrowser={resolveConflictKeepBrowser}
       />
+
+      <StartScreen
+        open={startScreenOpen}
+        projects={projects}
+        activeProjectId={project.id}
+        onClose={() => setStartScreenOpen(false)}
+        onOpenProject={handleSwitchProject}
+        onCreateProject={handleCreateProjectFromTemplate}
+        onRenameProject={renameProject}
+        onDuplicateProject={duplicateProject}
+        onDeleteProject={handleDeleteProject}
+        onOpenDiskDirectory={handleOpenDiskDirectory}
+        onOpenSingleDiskFile={handleOpenSingleDiskFile}
+      />
+
+      {import.meta.env.DEV && (
+        <DevStyleTestModal
+          open={devTestOpen}
+          onClose={() => setDevTestOpen(false)}
+          getCompiler={getCompiler}
+          engine={session.engine}
+          remoteEndpoint={remoteUrlInput}
+          texmfPackages={texmfPackages}
+        />
+      )}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>

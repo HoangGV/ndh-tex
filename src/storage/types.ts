@@ -1,4 +1,5 @@
 import type {CompilerEngineId} from '../compiler/types';
+import type {DocumentTypeId, SubjectId} from '../templates/ndhtexCatalog';
 
 export type ProjectNodeKind = 'file' | 'folder';
 
@@ -13,6 +14,8 @@ export interface ProjectRecord {
   name: string;
   mainFile: string;
   sourceType: ProjectSourceType;
+  docType?: DocumentTypeId;
+  subject?: SubjectId;
   createdAt: number;
   updatedAt: number;
 }

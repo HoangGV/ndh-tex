@@ -2,23 +2,23 @@
 \usepackage{amsmath,amssymb,tikz,tkz-tab,multicol}
 \usepackage[top=1.4cm,bottom=1.7cm,left=1.7cm,right=1.5cm]{geometry}
 \usepackage[dethi]{ex_test}   % đổi [dethi] ↔ [loigiai] để ẩn/hiện lời giải
-\usepackage[bien]{sangtex}
+\usepackage[bien]{ndhtex}
 \newtheorem{vd}{Ví dụ}
 \newtheorem{bt}{Bài}
 \hidedapso
-\sangkhungnoi{huyhieu}   % kiểu khác: huyhieu thenoi tab neon
-\sangkhungnoi[bt]{huyhieu}[Bài]   % kiểu khác: huyhieu thenoi tab neon
-\sangkieuphan{vien}   % kiểu khác: vien dai the
-\sangkieuloigiai{nhan}   % kiểu khác: giua trai nhan vach
+\ndhkhungnoi{huyhieu}   % kiểu khác: huyhieu thenoi tab neon
+\ndhkhungnoi[bt]{huyhieu}[Bài]   % kiểu khác: huyhieu thenoi tab neon
+\ndhkieuphan{vien}   % kiểu khác: vien dai the
+\ndhkieuloigiai{nhan}   % kiểu khác: giua trai nhan vach
 \begin{document}
 % ---------- Khai báo thông tin đề ----------
-\sangkhaibao{SỞ GIÁO DỤC VÀ ĐÀO TẠO}{TRƯỜNG THPT ABC}{ĐỀ THI THỬ TỐT NGHIỆP THPT -- NĂM HỌC 2026 -- 2027}{VẬT LÍ}{50 phút}{0201}
-\sangviettat{NHC}
-\sangchantrang{0201}
-\sangdauthi{dai}   % kiểu khác: chuan khung dai logo bang gon hoavan diem song kimcuong the ruybang hoanggia dem vong
+\ndhkhaibao{SỞ GIÁO DỤC VÀ ĐÀO TẠO}{TRƯỜNG THPT ABC}{ĐỀ THI THỬ TỐT NGHIỆP THPT -- NĂM HỌC 2026 -- 2027}{VẬT LÍ}{50 phút}{0201}
+\ndhviettat{NHC}
+\ndhchantrang{0201}
+\ndhdauthi{dai}   % kiểu khác: chuan khung dai logo bang gon hoavan diem song kimcuong the ruybang hoanggia dem vong
 
 
-\sangphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}
+\ndhphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}
 \setcounter{ex}{0}\setcounter{bt}{0}
 \Opensolutionfile{ans}[ans-de-mc]
 \begin{ex}%[12VL1N1-1]
@@ -70,9 +70,9 @@ Trong quá trình đẳng nhiệt của một lượng khí lí tưởng xác đ
 \draw[->] (0,0)--(0,2.7) node[left]{$V$};
 \node[below left] at (0,0) {$O$};
 \draw[dashed] (0,0)--(0.6,0.9);
-\draw[thick,sangdam] (0.6,0.9)--(1.7,2.55) node[right]{$p_1$};
+\draw[thick,ndhdam] (0.6,0.9)--(1.7,2.55) node[right]{$p_1$};
 \draw[dashed] (0,0)--(0.9,0.55);
-\draw[thick,sangvua] (0.9,0.55)--(2.9,1.75) node[right]{$p_2$};
+\draw[thick,ndhvua] (0.9,0.55)--(2.9,1.75) node[right]{$p_2$};
 \end{tikzpicture}}
 \loigiai{Từ phương trình trạng thái $V = \dfrac{nR}{p}T$, đường đẳng áp nào có độ dốc lớn hơn thì ứng với áp suất nhỏ hơn. Do đó $p_1 < p_2$.}
 \end{ex}
@@ -141,7 +141,7 @@ Một mẫu chất phóng xạ có chu kì bán rã $T$. Sau khoảng thời gia
 \end{ex}
 \Closesolutionfile{ans}
 
-\sangphan{II}{Câu trắc nghiệm đúng sai.}{Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}
+\ndhphan{II}{Câu trắc nghiệm đúng sai.}{Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}
 \setcounter{ex}{0}\setcounter{bt}{0}
 \Opensolutionfile{ans}[ans-de-tf]
 \begin{ex}%[12VL1V1-1]
@@ -179,11 +179,11 @@ Một lượng khí lí tưởng xác định thực hiện chuỗi biến đổ
 \begin{tikzpicture}[scale=0.8,>=stealth]
 \draw[thick] (0,0)--(3.4,0) (0,1.6)--(3.4,1.6);
 \draw[thick] (0,0)--(0,0.45) (0,1.15)--(0,1.6);
-\draw[thick,fill=sangnhat] (-0.22,0.45) rectangle (0.22,1.15);
+\draw[thick,fill=ndhnhat] (-0.22,0.45) rectangle (0.22,1.15);
 \node[left] at (-0.25,0.8) {$R$};
-\draw[very thick,sangdam] (2.2,-0.15)--(2.2,1.75) node[above]{$M$};
+\draw[very thick,ndhdam] (2.2,-0.15)--(2.2,1.75) node[above]{$M$};
 \node[below] at (2.2,-0.15) {$N$};
-\draw[->,thick,sangvua] (2.2,0.8)--(3.1,0.8) node[right]{$\vec{v}$};
+\draw[->,thick,ndhvua] (2.2,0.8)--(3.1,0.8) node[right]{$\vec{v}$};
 \foreach \x in {0.8,1.5,2.8} \foreach \y in {0.4,1.2} \node[gray,scale=0.8] at (\x,\y) {$\otimes$};
 \node[above right] at (0.6,1.6) {$\vec{B}$};
 \end{tikzpicture}}
@@ -217,7 +217,7 @@ Trong y học hạt nhân, đồng vị phóng xạ iodine $^{131}_{53}\mathrm{I
 \end{ex}
 \Closesolutionfile{ans}
 
-\sangphan{III}{Câu trắc nghiệm trả lời ngắn.}{Thí sinh trả lời từ câu 1 đến câu 6.}
+\ndhphan{III}{Câu trắc nghiệm trả lời ngắn.}{Thí sinh trả lời từ câu 1 đến câu 6.}
 \setcounter{ex}{0}\setcounter{bt}{0}
 \Opensolutionfile{ans}[ans-de-sa]
 \begin{ex}%[12VL1V2-1]
@@ -253,7 +253,7 @@ Hạt nhân $^4_2\mathrm{He}$ có độ hụt khối $\Delta m = 0{,}0304\text{ 
 \Closesolutionfile{ans}
 
 
-\sanghet
+\ndhhet
 % Bảng đáp án cho giáo viên: đổi [dethi] thành [loigiai] rồi bỏ dấu % ở các dòng dưới.
 % \newpage
 % \noindent\textbf{Phần I.}\par \inputansbox[1]{6}{ans-de-mc}\par\medskip

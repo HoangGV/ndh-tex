@@ -1,4 +1,7 @@
 import {STAGE1_SAMPLES} from '../data/stage1Samples';
+import {buildDocumentMainTex} from '../templates/documentFrames';
+import {createDefaultAppearanceConfig} from '../templates/ndhtexCatalog';
+import {loadNdhtexStyContent} from '../templates/ndhtexLoader';
 import {isDescendantOrSame, normalizePath} from './fileTreeUtils';
 import type {
   ProjectFileRecord,
@@ -238,19 +241,46 @@ export async function loadPersistedHandle<T>(key: string): Promise<T | null> {
   }
 }
 
-const DEFAULT_PART1_TEX = String.raw`% Phần tự luận bổ sung (tệp con được gọi từ main.tex bằng \input{cau-hoi/phan-tu-luan.tex})
-\subsection*{Phần IV. Câu hỏi tự luận ngắn}
-
-\begin{ex}
-Một con lắc lò xo gồm vật nhỏ khối lượng $m = 0{,}2\text{ kg}$ gắn vào lò xo nhẹ có độ cứng $k = 50\text{ N/m}$. Tính chu kì dao động riêng $T$ của con lắc (lấy $\pi \approx 3{,}14$).
-\loigiai{
-  Chu kì dao động riêng của con lắc lò xo là:
-  \[
-    T = 2\pi\sqrt{\frac{m}{k}} = 2 \cdot 3{,}14 \cdot \sqrt{\frac{0{,}2}{50}} \approx 0{,}397\text{ s}.
-  \]
+export async function renameProjectInDb(
+  projectId: string,
+  newName: string
+): Promise<ProjectRecord | null> {
+  const existing = await getProject(projectId);
+  if (!existing) return null;
+  const trimmed = newName.trim();
+  if (!trimmed) return existing;
+  const updated: ProjectRecord = {
+    ...existing,
+    name: trimmed,
+    updatedAt: Date.now(),
+  };
+  await saveProject(updated);
+  return updated;
 }
-\end{ex}
-`;
+
+export async function duplicateProjectInDb(projectId: string): Promise<ProjectRecord | null> {
+  const existing = await getProject(projectId);
+  if (!existing) return null;
+  const files = await listProjectFiles(projectId);
+  const now = Date.now();
+  const copyProject: ProjectRecord = {
+    ...existing,
+    id: `project-${now}-${Math.random().toString(36).slice(2, 6)}`,
+    name: `${existing.name} (bản sao)`,
+    sourceType: 'indexeddb',
+    createdAt: now,
+    updatedAt: now,
+  };
+  const copyFiles: ProjectFileRecord[] = files.map((f) => ({
+    ...f,
+    binary: f.binary ? new Uint8Array(f.binary) : undefined,
+    diskLastModified: undefined,
+    updatedAt: now,
+  }));
+  await saveProject(copyProject);
+  await replaceAllProjectFiles(copyProject.id, copyFiles);
+  return copyProject;
+}
 
 const DEFAULT_BIB = String.raw`@book{vatli12_kntt,
   author    = {Vũ Văn Hùng and cộng sự},
@@ -260,21 +290,13 @@ const DEFAULT_BIB = String.raw`@book{vatli12_kntt,
 }
 `;
 
-function buildDefaultMainTex(): string {
-  const baseSample = STAGE1_SAMPLES[0].code;
-  return baseSample.replace(
-    '\\Closesolutionfile{ans}',
-    '\\input{cau-hoi/phan-tu-luan.tex}\n\n\\Closesolutionfile{ans}'
-  );
-}
-
 export function createDefaultSession(projectId: string, mainFile: string): WorkspaceSessionState {
   return {
     activeProjectId: projectId,
     openTabs: [mainFile],
     activeTab: mainFile,
     cursors: {},
-    expandedFolders: ['cau-hoi', 'images'],
+    expandedFolders: ['images'],
     sidebarOpen: true,
     sidebarTab: 'files',
     editorSplitRatio: 0.5,
@@ -288,7 +310,7 @@ export function createDefaultSession(projectId: string, mainFile: string): Works
 }
 
 /**
- * Đảm bảo luôn có sẵn một dự án mặc định nhiều tệp trong IndexedDB ở lần đầu truy cập.
+ * Đảm bảo luôn có sẵn một dự án mặc định (Đề thi Vật lí kèm ndhtex.sty) trong IndexedDB ở lần đầu truy cập.
  */
 export async function ensureInitialWorkspace(): Promise<{
   project: ProjectRecord;
@@ -323,11 +345,25 @@ export async function ensureInitialWorkspace(): Promise<{
   }
 
   const now = Date.now();
+  const defaultConfig = createDefaultAppearanceConfig('dethi');
+  let mainContent: string;
+  let ndhtexContent: string | null = null;
+  try {
+    [mainContent, ndhtexContent] = await Promise.all([
+      buildDocumentMainTex({docType: 'dethi', subject: 'vatli', config: defaultConfig}),
+      loadNdhtexStyContent().catch(() => null),
+    ]);
+  } catch {
+    mainContent = STAGE1_SAMPLES[0].code;
+  }
+
   const project: ProjectRecord = {
     id: 'project-default-physics',
-    name: 'Đề kiểm tra Vật lí 12',
+    name: 'Đề thi Vật lí 12',
     mainFile: 'main.tex',
     sourceType: 'indexeddb',
+    docType: 'dethi',
+    subject: 'vatli',
     createdAt: now,
     updatedAt: now,
   };
@@ -337,21 +373,20 @@ export async function ensureInitialWorkspace(): Promise<{
       path: 'main.tex',
       kind: 'file',
       isBinary: false,
-      content: buildDefaultMainTex(),
+      content: mainContent,
       updatedAt: now,
     },
-    {
-      path: 'cau-hoi',
-      kind: 'folder',
-      updatedAt: now,
-    },
-    {
-      path: 'cau-hoi/phan-tu-luan.tex',
-      kind: 'file',
-      isBinary: false,
-      content: DEFAULT_PART1_TEX,
-      updatedAt: now,
-    },
+    ...(ndhtexContent
+      ? [
+          {
+            path: 'ndhtex.sty',
+            kind: 'file' as const,
+            isBinary: false,
+            content: ndhtexContent,
+            updatedAt: now,
+          },
+        ]
+      : []),
     {
       path: 'images',
       kind: 'folder',

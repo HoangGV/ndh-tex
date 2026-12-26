@@ -2,22 +2,22 @@
 \usepackage{amsmath,amssymb,tikz,tkz-tab,multicol}
 \usepackage[top=1.4cm,bottom=1.7cm,left=1.7cm,right=1.5cm]{geometry}
 \usepackage[dethi]{ex_test}   % đổi [dethi] ↔ [loigiai] để ẩn/hiện lời giải
-\usepackage[xanh]{sangtex}
+\usepackage[xanh]{ndhtex}
 \newtheorem{vd}{Ví dụ}
 \newtheorem{bt}{Bài}
 \hidedapso
-\sangkhungnoi{thenoi}   % kiểu khác: huyhieu thenoi tab neon
-\sangkieuphan{vien}   % kiểu khác: vien dai the
-\sangkieuloigiai{nhan}   % kiểu khác: giua trai nhan vach
+\ndhkhungnoi{thenoi}   % kiểu khác: huyhieu thenoi tab neon
+\ndhkieuphan{vien}   % kiểu khác: vien dai the
+\ndhkieuloigiai{nhan}   % kiểu khác: giua trai nhan vach
 \begin{document}
 % ---------- Khai báo thông tin đề ----------
-\sangkhaibao{SỞ GIÁO DỤC VÀ ĐÀO TẠO}{TRƯỜNG THPT ABC}{ĐỀ THI THỬ TỐT NGHIỆP THPT -- NĂM HỌC 2026 -- 2027}{CÔNG NGHỆ CÔNG NGHIỆP}{50 phút}{0901}
-\sangviettat{NHC}
-\sangchantrang{0901}
-\sangdauthi{dai}   % kiểu khác: chuan khung dai logo bang gon hoavan diem song kimcuong the ruybang hoanggia dem vong
+\ndhkhaibao{SỞ GIÁO DỤC VÀ ĐÀO TẠO}{TRƯỜNG THPT ABC}{ĐỀ THI THỬ TỐT NGHIỆP THPT -- NĂM HỌC 2026 -- 2027}{CÔNG NGHỆ CÔNG NGHIỆP}{50 phút}{0901}
+\ndhviettat{NHC}
+\ndhchantrang{0901}
+\ndhdauthi{dai}   % kiểu khác: chuan khung dai logo bang gon hoavan diem song kimcuong the ruybang hoanggia dem vong
 
 
-\sangphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}
+\ndhphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}
 \setcounter{ex}{0}\setcounter{bt}{0}
 \Opensolutionfile{ans}[ans-de-mc]
 \begin{ex}%[12CN1N1-1]
@@ -130,7 +130,7 @@ Trong một hệ thống chiếu sáng thông minh tự động bật đèn khi 
 \end{ex}
 \Closesolutionfile{ans}
 
-\sangphan{II}{Câu trắc nghiệm đúng sai.}{Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}
+\ndhphan{II}{Câu trắc nghiệm đúng sai.}{Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}
 \setcounter{ex}{0}\setcounter{bt}{0}
 \Opensolutionfile{ans}[ans-de-tf]
 \begin{ex}%[12CN1V1-1]
@@ -169,10 +169,10 @@ Cho mạch logic tổ hợp như hình dưới đây gồm một cổng AND hai 
 \begin{tikzpicture}[scale=0.85,>=stealth]
 \draw[thick] (0,0.8)--(0.8,0.8) node[pos=0,left]{$A$};
 \draw[thick] (0,0.2)--(0.8,0.2) node[pos=0,left]{$B$};
-\draw[thick,fill=sangnhat] (0.8,0)--(1.4,0) arc(-90:90:0.5) -- (0.8,1) -- cycle;
+\draw[thick,fill=ndhnhat] (0.8,0)--(1.4,0) arc(-90:90:0.5) -- (0.8,1) -- cycle;
 \node at (1.28,0.5) {\scriptsize AND};
 \draw[thick] (1.9,0.5)--(2.4,0.5);
-\draw[thick,fill=sangnhat] (2.4,0.15)--(3.05,0.5)--(2.4,0.85)--cycle;
+\draw[thick,fill=ndhnhat] (2.4,0.15)--(3.05,0.5)--(2.4,0.85)--cycle;
 \draw[thick] (3.13,0.5) circle (0.08);
 \draw[thick] (3.21,0.5)--(3.8,0.5) node[right]{$Y$};
 \end{tikzpicture}
@@ -208,7 +208,7 @@ Một nhóm học sinh thiết kế mô hình tưới cây tự động sử d�
 \Closesolutionfile{ans}
 
 
-\sanghet
+\ndhhet
 % Bảng đáp án cho giáo viên: đổi [dethi] thành [loigiai] rồi bỏ dấu % ở các dòng dưới.
 % \newpage
 % \noindent\textbf{Phần I.}\par \inputansbox[1]{6}{ans-de-mc}\par\medskip

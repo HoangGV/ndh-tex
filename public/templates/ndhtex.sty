@@ -1,8 +1,8 @@
-% sangtex.sty — bộ giao diện cho tài liệu dạy học tiếng Việt (S.Tex)
+% ndhtex.sty — bộ giao diện cho tài liệu dạy học tiếng Việt (NDH tex)
 % Dùng được với pdfLaTeX và XeLaTeX. Chủ đề màu: xanh (mặc định), tim, ngoc, do, cam, den.
-%   \usepackage[tim]{sangtex}      hoặc đổi giữa chừng:  \sangmau{ngoc}
+%   \usepackage[tim]{ndhtex}      hoặc đổi giữa chừng:  \ndhmau{ngoc}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{sangtex}[2026/11/29 v1.0 S.Tex]
+\ProvidesPackage{ndhtex}[2026/11/29 v1.0 NDH tex]
 
 \RequirePackage{iftex}
 \ifPDFTeX\RequirePackage[utf8]{vietnam}\fi
@@ -20,44 +20,44 @@
   \renewenvironment{xtabular}[1]{\begin{tabular}{#1}}{\end{tabular}}}{}}{}}{}
 
 % ---------------- Màu chủ đề ----------------
-\newcommand{\sangmau}[1]{\csuse{sang@mau@#1}}
-\newcommand{\sang@dinhnghiamau}[4]{% tên, đậm, vừa, nhạt
-  \csdef{sang@mau@#1}{%
-    \definecolor{sangdam}{HTML}{#2}\definecolor{sangvua}{HTML}{#3}\definecolor{sangnhat}{HTML}{#4}}}
-\sang@dinhnghiamau{xanh}{0B4F8A}{1E7FD0}{EAF4FD}
-\sang@dinhnghiamau{tim}{4C1D95}{7C3AED}{F3EEFE}
-\sang@dinhnghiamau{ngoc}{0F5E59}{0D9488}{E8F7F5}
-\sang@dinhnghiamau{do}{8B1E2D}{D3374E}{FDEDEF}
-\sang@dinhnghiamau{cam}{9A3412}{EA7317}{FFF3E6}
-\sang@dinhnghiamau{den}{111111}{555555}{F2F2F2}
-\sang@dinhnghiamau{hong}{9D174D}{DB2777}{FDF0F7}
-\sang@dinhnghiamau{hophach}{7C4A03}{D97706}{FEF6E7}
-\sang@dinhnghiamau{than}{1F2937}{4B5563}{F3F4F6}
-\sang@dinhnghiamau{cham}{312E81}{4F46E5}{EEF0FE}
-% Mỗi chủ đề có thêm màu phụ "sangphu" để pha chuyển sắc.
-\newcommand{\sang@mauphu}[2]{\csappto{sang@mau@#1}{\definecolor{sangphu}{HTML}{#2}}}
-\sang@mauphu{xanh}{06B6D4}\sang@mauphu{tim}{EC4899}\sang@mauphu{ngoc}{84CC16}\sang@mauphu{do}{F59E0B}\sang@mauphu{cam}{F43F5E}
-\sang@mauphu{den}{9CA3AF}\sang@mauphu{hong}{F97316}\sang@mauphu{hophach}{EF4444}\sang@mauphu{than}{38BDF8}\sang@mauphu{cham}{A855F7}
+\newcommand{\ndhmau}[1]{\csuse{ndh@mau@#1}}
+\newcommand{\ndh@dinhnghiamau}[4]{% tên, đậm, vừa, nhạt
+  \csdef{ndh@mau@#1}{%
+    \definecolor{ndhdam}{HTML}{#2}\definecolor{ndhvua}{HTML}{#3}\definecolor{ndhnhat}{HTML}{#4}}}
+\ndh@dinhnghiamau{xanh}{0B4F8A}{1E7FD0}{EAF4FD}
+\ndh@dinhnghiamau{tim}{4C1D95}{7C3AED}{F3EEFE}
+\ndh@dinhnghiamau{ngoc}{0F5E59}{0D9488}{E8F7F5}
+\ndh@dinhnghiamau{do}{8B1E2D}{D3374E}{FDEDEF}
+\ndh@dinhnghiamau{cam}{9A3412}{EA7317}{FFF3E6}
+\ndh@dinhnghiamau{den}{111111}{555555}{F2F2F2}
+\ndh@dinhnghiamau{hong}{9D174D}{DB2777}{FDF0F7}
+\ndh@dinhnghiamau{hophach}{7C4A03}{D97706}{FEF6E7}
+\ndh@dinhnghiamau{than}{1F2937}{4B5563}{F3F4F6}
+\ndh@dinhnghiamau{cham}{312E81}{4F46E5}{EEF0FE}
+% Mỗi chủ đề có thêm màu phụ "ndhphu" để pha chuyển sắc.
+\newcommand{\ndh@mauphu}[2]{\csappto{ndh@mau@#1}{\definecolor{ndhphu}{HTML}{#2}}}
+\ndh@mauphu{xanh}{06B6D4}\ndh@mauphu{tim}{EC4899}\ndh@mauphu{ngoc}{84CC16}\ndh@mauphu{do}{F59E0B}\ndh@mauphu{cam}{F43F5E}
+\ndh@mauphu{den}{9CA3AF}\ndh@mauphu{hong}{F97316}\ndh@mauphu{hophach}{EF4444}\ndh@mauphu{than}{38BDF8}\ndh@mauphu{cham}{A855F7}
 % Chủ đề rực hơn: bien, hoanghon, rung, hoanggia, sanho, nho
-\sang@dinhnghiamau{bien}{075985}{0284C7}{E0F2FE}\sang@mauphu{bien}{2DD4BF}
-\sang@dinhnghiamau{hoanghon}{9F1239}{E11D48}{FFF1F2}\sang@mauphu{hoanghon}{FB923C}
-\sang@dinhnghiamau{rung}{14532D}{15803D}{ECFDF5}\sang@mauphu{rung}{EAB308}
-\sang@dinhnghiamau{hoanggia}{1E1B4B}{4338CA}{EEF2FF}\sang@mauphu{hoanggia}{F59E0B}
-\sang@dinhnghiamau{sanho}{BE123C}{F43F5E}{FFF1F2}\sang@mauphu{sanho}{FBBF24}
-\sang@dinhnghiamau{nho}{581C87}{9333EA}{FAF5FF}\sang@mauphu{nho}{22D3EE}
-\sangmau{xanh}
-\DeclareOption*{\sangmau{\CurrentOption}}
+\ndh@dinhnghiamau{bien}{075985}{0284C7}{E0F2FE}\ndh@mauphu{bien}{2DD4BF}
+\ndh@dinhnghiamau{hoanghon}{9F1239}{E11D48}{FFF1F2}\ndh@mauphu{hoanghon}{FB923C}
+\ndh@dinhnghiamau{rung}{14532D}{15803D}{ECFDF5}\ndh@mauphu{rung}{EAB308}
+\ndh@dinhnghiamau{hoanggia}{1E1B4B}{4338CA}{EEF2FF}\ndh@mauphu{hoanggia}{F59E0B}
+\ndh@dinhnghiamau{sanho}{BE123C}{F43F5E}{FFF1F2}\ndh@mauphu{sanho}{FBBF24}
+\ndh@dinhnghiamau{nho}{581C87}{9333EA}{FAF5FF}\ndh@mauphu{nho}{22D3EE}
+\ndhmau{xanh}
+\DeclareOption*{\ndhmau{\CurrentOption}}
 \ProcessOptions\relax
 
 % ---------------- Đầu đề thi ----------------
 % Giữ tên trường trên một dòng: nếu quá rộng thì thu nhỏ cho vừa cột.
-\newsavebox{\sang@hopdong}
-\newcommand{\sangvuadong}[1]{\sbox{\sang@hopdong}{#1}%
-  \ifdim\wd\sang@hopdong>\linewidth\resizebox{\linewidth}{!}{\usebox{\sang@hopdong}}\else\usebox{\sang@hopdong}\fi}
-% \sangdaude{Sở/Phòng}{Trường}{Tên kỳ thi}{Môn}{Thời gian}{Mã đề}
-\newcommand{\sangdaude}[6]{%
+\newsavebox{\ndh@hopdong}
+\newcommand{\ndhvuadong}[1]{\sbox{\ndh@hopdong}{#1}%
+  \ifdim\wd\ndh@hopdong>\linewidth\resizebox{\linewidth}{!}{\usebox{\ndh@hopdong}}\else\usebox{\ndh@hopdong}\fi}
+% \ndhdaude{Sở/Phòng}{Trường}{Tên kỳ thi}{Môn}{Thời gian}{Mã đề}
+\newcommand{\ndhdaude}[6]{%
   \noindent\begin{minipage}[t]{0.42\linewidth}\centering
-    \sangvuadong{#1}\\ \sangvuadong{\textbf{#2}}\\[-2pt] \rule{2.6cm}{0.5pt}\\ \textit{(Đề gồm \pageref*{LastPage} trang)}
+    \ndhvuadong{#1}\\ \ndhvuadong{\textbf{#2}}\\[-2pt] \rule{2.6cm}{0.5pt}\\ \textit{(Đề gồm \pageref*{LastPage} trang)}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.57\linewidth}\centering
     \textbf{#3}\\ \textbf{Môn: #4}\\ \textit{Thời gian làm bài: #5, không kể thời gian phát đề}
@@ -65,480 +65,480 @@
   \noindent Họ, tên thí sinh: \dotfill\ Số báo danh: \makebox[2.8cm]{\dotfill}%
   \ifstrempty{#6}{}{\quad\fbox{\bfseries Mã đề #6}}\par\medskip}
 
-% \sangphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{hướng dẫn}
-\newcommand{\sangphan}[3]{\par\medskip\noindent\textbf{PHẦN #1. #2} #3\par\smallskip}
-\newcommand{\sanghet}{\par\medskip\centerline{\textbf{--------- HẾT ---------}}\par
+% \ndhphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{hướng dẫn}
+\newcommand{\ndhphan}[3]{\par\medskip\noindent\textbf{PHẦN #1. #2} #3\par\smallskip}
+\newcommand{\ndhhet}{\par\medskip\centerline{\textbf{--------- HẾT ---------}}\par
   \noindent\textit{-- Thí sinh không được sử dụng tài liệu.}\\ \textit{-- Giám thị không giải thích gì thêm.}\par}
 
 % Chân trang "Trang x/y - Mã đề"
-\newcommand{\sangchantrang}[1]{%
+\newcommand{\ndhchantrang}[1]{%
   \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}%
   \fancyfoot[R]{\small Trang \thepage/\pageref*{LastPage}\ifstrempty{#1}{}{ -- Mã đề #1}}}
 
 % Đầu trang cho tài liệu giảng dạy
-\newcommand{\sangdautrang}[2]{%
+\newcommand{\ndhdautrang}[2]{%
   \pagestyle{fancy}\fancyhf{}\setlength{\headheight}{16pt}%
-  \fancyhead[L]{\small\color{sangdam}\bfseries #1}\fancyhead[R]{\small\color{sangvua}\itshape #2}%
-  \fancyfoot[C]{\small\color{sangdam}\thepage}%
-  \renewcommand{\headrule}{\color{sangvua}\hrule height 1pt}}
+  \fancyhead[L]{\small\color{ndhdam}\bfseries #1}\fancyhead[R]{\small\color{ndhvua}\itshape #2}%
+  \fancyfoot[C]{\small\color{ndhdam}\thepage}%
+  \renewcommand{\headrule}{\color{ndhvua}\hrule height 1pt}}
 
 % Khung điểm và lời phê
-\newcommand{\sangkhungdiem}{%
+\newcommand{\ndhkhungdiem}{%
   \noindent\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{2.6cm}|X|}
   \hline \textbf{Điểm} & \multicolumn{1}{c|}{\textbf{Lời phê của thầy, cô giáo}}\\
   \hline & \rule{0pt}{1.8cm}\\ \hline
   \end{tabularx}\par\medskip}
 
 % ---------------- Tiêu đề chuyên đề ----------------
-% \sangtieude{nhãn nhỏ}{Tiêu đề lớn}
-\newcommand{\sangtieude}[2]{\sangtieudenoi{#1}{#2}}
+% \ndhtieude{nhãn nhỏ}{Tiêu đề lớn}
+\newcommand{\ndhtieude}[2]{\ndhtieudenoi{#1}{#2}}
 
-% \sangmuc{Tên mục}
-\newcounter{sangmuc}
-\newcommand{\sangmuc}[1]{%
-  \stepcounter{sangmuc}\par\medskip\noindent
-  \tikz[baseline=(n.base)]{\fill[sangphu] (0.07,-0.07) circle (0.31); \node[fill=sangdam,text=white,circle,minimum size=0.62cm,inner sep=0pt,font=\bfseries] (n) at (0,0) {\Roman{sangmuc}};}%
-  \ \ {\large\bfseries\color{sangdam}#1}\par\nobreak\vskip2pt
-  \noindent\tikz{\shade[left color=sangvua,right color=white] (0,0) rectangle (\linewidth,0.075);}\nobreak\par\smallskip}
+% \ndhmuc{Tên mục}
+\newcounter{ndhmuc}
+\newcommand{\ndhmuc}[1]{%
+  \stepcounter{ndhmuc}\par\medskip\noindent
+  \tikz[baseline=(n.base)]{\fill[ndhphu] (0.07,-0.07) circle (0.31); \node[fill=ndhdam,text=white,circle,minimum size=0.62cm,inner sep=0pt,font=\bfseries] (n) at (0,0) {\Roman{ndhmuc}};}%
+  \ \ {\large\bfseries\color{ndhdam}#1}\par\nobreak\vskip2pt
+  \noindent\tikz{\shade[left color=ndhvua,right color=white] (0,0) rectangle (\linewidth,0.075);}\nobreak\par\smallskip}
 
 % ---------------- Hộp sư phạm ----------------
-\newcounter{sangdinhli}
-\tcbset{sanghop/.style={enhanced,breakable,colback=sangnhat!65!white,colframe=sangvua,boxrule=0.8pt,arc=7pt,
+\newcounter{ndhdinhli}
+\tcbset{ndhhop/.style={enhanced,breakable,colback=ndhnhat!65!white,colframe=ndhvua,boxrule=0.8pt,arc=7pt,
   before skip=11pt,after skip=9pt,fonttitle=\bfseries,coltitle=white,drop fuzzy shadow=black!22,
   attach boxed title to top left={xshift=10pt,yshift*=-\tcboxedtitleheight/2},
-  boxed title style={arc=7pt,boxrule=0pt,interior style={left color=sangdam,right color=sangvua}},top=9pt}}
-\newtcolorbox{sangdinhnghia}[1][]{sanghop,title={Định nghĩa\ifstrempty{#1}{}{: #1}}}
-\newtcolorbox{sangdinhli}[1][]{sanghop,before title={\stepcounter{sangdinhli}},title={Định lí \thesangdinhli\ifstrempty{#1}{}{ (#1)}}}
-\newtcolorbox{sangghinho}[1][Ghi nhớ]{sanghop,title={#1}}
-\newtcolorbox{sangphuongphap}[1][Phương pháp giải]{sanghop,colback=sangphu!7,colframe=sangphu,
-  boxed title style={arc=7pt,boxrule=0pt,interior style={left color=sangvua,right color=sangphu}},title={#1}}
-\newtcolorbox{sangchuy}[1][Chú ý]{sanghop,colback=orange!6,colframe=orange!85!black,boxed title style={arc=7pt,boxrule=0pt,colback=orange!85!black},title={#1}}
+  boxed title style={arc=7pt,boxrule=0pt,interior style={left color=ndhdam,right color=ndhvua}},top=9pt}}
+\newtcolorbox{ndhdinhnghia}[1][]{ndhhop,title={Định nghĩa\ifstrempty{#1}{}{: #1}}}
+\newtcolorbox{ndhdinhli}[1][]{ndhhop,before title={\stepcounter{ndhdinhli}},title={Định lí \thendhdinhli\ifstrempty{#1}{}{ (#1)}}}
+\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}
+\newtcolorbox{ndhphuongphap}[1][Phương pháp giải]{ndhhop,colback=ndhphu!7,colframe=ndhphu,
+  boxed title style={arc=7pt,boxrule=0pt,interior style={left color=ndhvua,right color=ndhphu}},title={#1}}
+\newtcolorbox{ndhchuy}[1][Chú ý]{ndhhop,colback=orange!6,colframe=orange!85!black,boxed title style={arc=7pt,boxrule=0pt,colback=orange!85!black},title={#1}}
 
-% Dòng kẻ cho học sinh viết: \sangdong{5}
-\newcount\sang@dong
-\newcommand{\sangdong}[1]{\par\sang@dong=0
-  \loop\ifnum\sang@dong<#1 \advance\sang@dong1 \noindent{\color{gray}\dotfill}\par\vspace{4pt}\repeat}
-% Ô trống để điền: \sangtrong[2cm]
-\newcommand{\sangtrong}[1][1.6cm]{\tikz[baseline=-2pt]\draw[sangvua,dashed,rounded corners=2pt] (0,-6pt) rectangle (#1,10pt);}
+% Dòng kẻ cho học sinh viết: \ndhdong{5}
+\newcount\ndh@dong
+\newcommand{\ndhdong}[1]{\par\ndh@dong=0
+  \loop\ifnum\ndh@dong<#1 \advance\ndh@dong1 \noindent{\color{gray}\dotfill}\par\vspace{4pt}\repeat}
+% Ô trống để điền: \ndhtrong[2cm]
+\newcommand{\ndhtrong}[1][1.6cm]{\tikz[baseline=-2pt]\draw[ndhvua,dashed,rounded corners=2pt] (0,-6pt) rectangle (#1,10pt);}
 
 % ---------------- Bìa tài liệu ----------------
-% \sangbia{nhãn trên}{Tiêu đề}{Phụ đề}{Tác giả}{Đơn vị -- năm}
-\newcommand{\sangbia}[5]{%
+% \ndhbia{nhãn trên}{Tiêu đề}{Phụ đề}{Tác giả}{Đơn vị -- năm}
+\newcommand{\ndhbia}[5]{%
   \thispagestyle{empty}%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[sangdam] (current page.north west) rectangle ([yshift=-11.5cm]current page.north east);
-    \fill[sangvua] ([yshift=-11.5cm]current page.north west) -- ([yshift=-13.4cm]current page.north west)
+    \fill[ndhdam] (current page.north west) rectangle ([yshift=-11.5cm]current page.north east);
+    \fill[ndhvua] ([yshift=-11.5cm]current page.north west) -- ([yshift=-13.4cm]current page.north west)
       -- ([yshift=-11.5cm]current page.north east) -- cycle;
     \foreach \r/\o in {5.5/0.10,4/0.14,2.5/0.18} \fill[white,opacity=\o] ([xshift=-1.5cm,yshift=-2cm]current page.north east) circle (\r);
     \node[white,font=\large\bfseries] at ([yshift=-3.2cm]current page.north) {\MakeUppercase{#1}};
     \node[white,font=\fontsize{34}{42}\selectfont\bfseries,align=center,text width=16cm] at ([yshift=-6.4cm]current page.north) {#2};
     \node[white,font=\Large\itshape,align=center,text width=15cm] at ([yshift=-9.4cm]current page.north) {#3};
-    \draw[sangvua,line width=1.4pt] ([xshift=-4cm,yshift=7.2cm]current page.south) -- ([xshift=4cm,yshift=7.2cm]current page.south);
-    \node[sangdam,font=\LARGE\bfseries] at ([yshift=6cm]current page.south) {#4};
-    \node[sangdam,font=\large] at ([yshift=4.6cm]current page.south) {#5};
-    \fill[sangdam] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \draw[ndhvua,line width=1.4pt] ([xshift=-4cm,yshift=7.2cm]current page.south) -- ([xshift=4cm,yshift=7.2cm]current page.south);
+    \node[ndhdam,font=\LARGE\bfseries] at ([yshift=6cm]current page.south) {#4};
+    \node[ndhdam,font=\large] at ([yshift=4.6cm]current page.south) {#5};
+    \fill[ndhdam] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
   \end{tikzpicture}\mbox{}\clearpage}
 % ---------------- Thông tin đề và 8 kiểu đầu đề ----------------
-% \sangkhaibao{Sở}{Trường}{Kỳ thi}{Môn}{Thời gian}{Mã đề}   rồi   \sangdauthi{kiểu}
+% \ndhkhaibao{Sở}{Trường}{Kỳ thi}{Môn}{Thời gian}{Mã đề}   rồi   \ndhdauthi{kiểu}
 % Kiểu: chuan, khung, dai, logo, bang, gon, hoavan, diem
-\def\sang@so{SỞ GIÁO DỤC VÀ ĐÀO TẠO}
-\def\sang@truong{TRƯỜNG THPT NGUYỄN HỮU CẢNH}
-\def\sang@ky{ĐỀ KIỂM TRA}
-\def\sang@mon{TOÁN}
-\def\sang@tg{90 phút}
-\def\sang@ma{}
-\def\sang@tat{NHC}
-\newcommand{\sangkhaibao}[6]{\def\sang@so{#1}\def\sang@truong{#2}\def\sang@ky{#3}\def\sang@mon{#4}\def\sang@tg{#5}\def\sang@ma{#6}}
-\newcommand{\sangviettat}[1]{\def\sang@tat{#1}}
-\newcommand{\sang@made}{\ifdefempty{\sang@ma}{}{\fbox{\bfseries Mã đề \sang@ma}}}
-\newcommand{\sang@hoten}{\par\smallskip\noindent Họ và tên thí sinh: \dotfill\ Lớp: \makebox[2.4cm]{\dotfill}\ SBD: \makebox[2.4cm]{\dotfill}\par\medskip}
-\newcommand{\sang@thoigian}{\textit{Thời gian làm bài: \sang@tg, không kể thời gian phát đề}}
-\newcommand{\sangdauthi}[1]{\csuse{sang@dau@#1}}
-\csdef{sang@dau@chuan}{\sangdaude{\sang@so}{\sang@truong}{\sang@ky}{\sang@mon}{\sang@tg}{\sang@ma}}
-\csdef{sang@dau@khung}{%
+\def\ndh@so{SỞ GIÁO DỤC VÀ ĐÀO TẠO}
+\def\ndh@truong{TRƯỜNG THPT NGUYỄN HỮU CẢNH}
+\def\ndh@ky{ĐỀ KIỂM TRA}
+\def\ndh@mon{VẬT LÍ}
+\def\ndh@tg{90 phút}
+\def\ndh@ma{}
+\def\ndh@tat{NDH}
+\newcommand{\ndhkhaibao}[6]{\def\ndh@so{#1}\def\ndh@truong{#2}\def\ndh@ky{#3}\def\ndh@mon{#4}\def\ndh@tg{#5}\def\ndh@ma{#6}}
+\newcommand{\ndhviettat}[1]{\def\ndh@tat{#1}}
+\newcommand{\ndh@made}{\ifdefempty{\ndh@ma}{}{\fbox{\bfseries Mã đề \ndh@ma}}}
+\newcommand{\ndh@hoten}{\par\smallskip\noindent Họ và tên thí sinh: \dotfill\ Lớp: \makebox[2.4cm]{\dotfill}\ SBD: \makebox[2.4cm]{\dotfill}\par\medskip}
+\newcommand{\ndh@thoigian}{\textit{Thời gian làm bài: \ndh@tg, không kể thời gian phát đề}}
+\newcommand{\ndhdauthi}[1]{\csuse{ndh@dau@#1}}
+\csdef{ndh@dau@chuan}{\ndhdaude{\ndh@so}{\ndh@truong}{\ndh@ky}{\ndh@mon}{\ndh@tg}{\ndh@ma}}
+\csdef{ndh@dau@khung}{%
   \noindent\renewcommand{\arraystretch}{1.25}%
   \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}m{0.38\linewidth}|>{\centering\arraybackslash}X|}
-  \hline \sangvuadong{\sang@so}\newline\sangvuadong{\textbf{\sang@truong}} & \textbf{\sang@ky}\newline\textbf{Môn: \sang@mon}\newline\sang@thoigian\\
-  \hline \textit{(Đề gồm \pageref*{LastPage} trang)}\hfill & \sang@made\\ \hline
-  \end{tabularx}\sang@hoten}
-\csdef{sang@dau@dai}{%
+  \hline \ndhvuadong{\ndh@so}\newline\ndhvuadong{\textbf{\ndh@truong}} & \textbf{\ndh@ky}\newline\textbf{Môn: \ndh@mon}\newline\ndh@thoigian\\
+  \hline \textit{(Đề gồm \pageref*{LastPage} trang)}\hfill & \ndh@made\\ \hline
+  \end{tabularx}\ndh@hoten}
+\csdef{ndh@dau@dai}{%
   \noindent\begin{tikzpicture}
-  \node[fill=sangdam,text=white,rounded corners=5pt,text width=\linewidth-18pt,inner sep=9pt,align=center] (a)
-    {\small\sang@so\ --- \textbf{\sang@truong}\\[3pt]\large\bfseries\sang@ky\\[2pt]\Large\bfseries MÔN: \sang@mon};
-  \node[below=3pt of a,fill=sangnhat,rounded corners=3pt,text width=\linewidth-18pt,inner sep=5pt,align=center] {\sang@thoigian\ifdefempty{\sang@ma}{}{\quad\textbullet\quad\textbf{Mã đề \sang@ma}}};
-  \end{tikzpicture}\sang@hoten}
-\csdef{sang@dau@logo}{%
+  \node[fill=ndhdam,text=white,rounded corners=5pt,text width=\linewidth-18pt,inner sep=9pt,align=center] (a)
+    {\small\ndh@so\ --- \textbf{\ndh@truong}\\[3pt]\large\bfseries\ndh@ky\\[2pt]\Large\bfseries MÔN: \ndh@mon};
+  \node[below=3pt of a,fill=ndhnhat,rounded corners=3pt,text width=\linewidth-18pt,inner sep=5pt,align=center] {\ndh@thoigian\ifdefempty{\ndh@ma}{}{\quad\textbullet\quad\textbf{Mã đề \ndh@ma}}};
+  \end{tikzpicture}\ndh@hoten}
+\csdef{ndh@dau@logo}{%
   \noindent\begin{minipage}[c]{0.17\linewidth}\centering
-    \tikz{\draw[sangdam,line width=1.8pt] (0,0) circle (1.05); \draw[sangvua,line width=0.6pt] (0,0) circle (0.88);
-    \node[sangdam,font=\bfseries\large] at (0,0) {\sang@tat};}
+    \tikz{\draw[ndhdam,line width=1.8pt] (0,0) circle (1.05); \draw[ndhvua,line width=0.6pt] (0,0) circle (0.88);
+    \node[ndhdam,font=\bfseries\large] at (0,0) {\ndh@tat};}
   \end{minipage}\hfill
   \begin{minipage}[c]{0.62\linewidth}\centering
-    \sangvuadong{\sang@so}\\ \sangvuadong{\textbf{\color{sangdam}\sang@truong}}\\[2pt] \textbf{\sang@ky}\\ \textbf{Môn: \sang@mon}\\ \sang@thoigian
+    \ndhvuadong{\ndh@so}\\ \ndhvuadong{\textbf{\color{ndhdam}\ndh@truong}}\\[2pt] \textbf{\ndh@ky}\\ \textbf{Môn: \ndh@mon}\\ \ndh@thoigian
   \end{minipage}\hfill
-  \begin{minipage}[c]{0.18\linewidth}\raggedleft\sang@made\end{minipage}\par
-  \noindent{\color{sangdam}\rule{\linewidth}{1.4pt}}\sang@hoten}
-\csdef{sang@dau@bang}{%
+  \begin{minipage}[c]{0.18\linewidth}\raggedleft\ndh@made\end{minipage}\par
+  \noindent{\color{ndhdam}\rule{\linewidth}{1.4pt}}\ndh@hoten}
+\csdef{ndh@dau@bang}{%
   \noindent\renewcommand{\arraystretch}{1.3}%
-  \begin{tabularx}{\linewidth}{|>{\columncolor{sangnhat}\centering\arraybackslash}m{4.6cm}|>{\centering\arraybackslash}X|>{\columncolor{sangnhat}\centering\arraybackslash}m{2.6cm}|}
-  \hline \sangvuadong{\small\textbf{\sang@truong}}\newline\footnotesize TỔ TOÁN & \textbf{\sang@ky}\newline Môn: \textbf{\sang@mon} --- \textit{\sang@tg} & \ifdefempty{\sang@ma}{}{\small Mã đề\newline\Large\bfseries\sang@ma}\\ \hline
-  \end{tabularx}\sang@hoten}
-\csdef{sang@dau@gon}{%
-  \begin{center}\textbf{\sang@truong}\par\smallskip{\large\bfseries\color{sangdam}\sang@ky\ -- \sang@mon}\par\smallskip
-  \textit{Thời gian: \sang@tg}\ifdefempty{\sang@ma}{}{\quad --\quad Mã đề \textbf{\sang@ma}}\end{center}
-  \noindent{\color{sangvua}\rule{\linewidth}{0.8pt}}\sang@hoten}
-\csdef{sang@dau@hoavan}{%
+  \begin{tabularx}{\linewidth}{|>{\columncolor{ndhnhat}\centering\arraybackslash}m{4.6cm}|>{\centering\arraybackslash}X|>{\columncolor{ndhnhat}\centering\arraybackslash}m{2.6cm}|}
+  \hline \ndhvuadong{\small\textbf{\ndh@truong}}\newline\footnotesize TỔ CHUYÊN MÔN & \textbf{\ndh@ky}\newline Môn: \textbf{\ndh@mon} --- \textit{\ndh@tg} & \ifdefempty{\ndh@ma}{}{\small Mã đề\newline\Large\bfseries\ndh@ma}\\ \hline
+  \end{tabularx}\ndh@hoten}
+\csdef{ndh@dau@gon}{%
+  \begin{center}\textbf{\ndh@truong}\par\smallskip{\large\bfseries\color{ndhdam}\ndh@ky\ -- \ndh@mon}\par\smallskip
+  \textit{Thời gian: \ndh@tg}\ifdefempty{\ndh@ma}{}{\quad --\quad Mã đề \textbf{\ndh@ma}}\end{center}
+  \noindent{\color{ndhvua}\rule{\linewidth}{0.8pt}}\ndh@hoten}
+\csdef{ndh@dau@hoavan}{%
   \noindent\begin{tikzpicture}
-  \node[text width=\linewidth-34pt,inner sep=13pt,align=center] (a) {\small\sang@so\\ \textbf{\sang@truong}\\[4pt]{\Large\bfseries\color{sangdam}\sang@ky}\\[2pt]\textbf{Môn: \sang@mon}\\ \sang@thoigian};
-  \draw[sangdam,line width=1.4pt] ([shift={(3pt,-3pt)}]a.north west) rectangle ([shift={(-3pt,3pt)}]a.south east);
-  \draw[sangvua,line width=0.5pt] ([shift={(7pt,-7pt)}]a.north west) rectangle ([shift={(-7pt,7pt)}]a.south east);
+  \node[text width=\linewidth-34pt,inner sep=13pt,align=center] (a) {\small\ndh@so\\ \textbf{\ndh@truong}\\[4pt]{\Large\bfseries\color{ndhdam}\ndh@ky}\\[2pt]\textbf{Môn: \ndh@mon}\\ \ndh@thoigian};
+  \draw[ndhdam,line width=1.4pt] ([shift={(3pt,-3pt)}]a.north west) rectangle ([shift={(-3pt,3pt)}]a.south east);
+  \draw[ndhvua,line width=0.5pt] ([shift={(7pt,-7pt)}]a.north west) rectangle ([shift={(-7pt,7pt)}]a.south east);
   \foreach \c/\dx/\dy in {north west/3/-3,north east/-3/-3,south west/3/3,south east/-3/3}
-    \node[fill=sangdam,diamond,inner sep=2.6pt] at ([shift={(\dx pt,\dy pt)}]a.\c) {};
-  \end{tikzpicture}\ifdefempty{\sang@ma}{}{\par\hfill\sang@made}\sang@hoten}
-\csdef{sang@dau@diem}{\csuse{sang@dau@gon}\sangkhungdiem}
+    \node[fill=ndhdam,diamond,inner sep=2.6pt] at ([shift={(\dx pt,\dy pt)}]a.\c) {};
+  \end{tikzpicture}\ifdefempty{\ndh@ma}{}{\par\hfill\ndh@made}\ndh@hoten}
+\csdef{ndh@dau@diem}{\csuse{ndh@dau@gon}\ndhkhungdiem}
 \usetikzlibrary{shapes.geometric}
 \RequirePackage{colortbl}
 
-% Màu nhãn câu hỏi của ex_test: \sangmaucau (gọi trước \begin{document})
-\newcommand{\sangmaucau}{\AtBeginDocument{\renewcommand{\nameex}{\color{sangdam}\sffamily Câu}\renewcommand{\loigiaiEX}{\centering\color{sangvua}\sffamily Lời giải.}}}
+% Màu nhãn câu hỏi của ex_test: \ndhmaucau (gọi trước \begin{document})
+\newcommand{\ndhmaucau}{\AtBeginDocument{\renewcommand{\nameex}{\color{ndhdam}\sffamily Câu}\renewcommand{\loigiaiEX}{\centering\color{ndhvua}\sffamily Lời giải.}}}
 
 % ---------------- Các kiểu bìa ----------------
-% \sangbiakieu{kiểu}{nhãn}{Tiêu đề}{Phụ đề}{Tác giả}{Đơn vị -- năm}
+% \ndhbiakieu{kiểu}{nhãn}{Tiêu đề}{Phụ đề}{Tác giả}{Đơn vị -- năm}
 % Kiểu: mang, khung, soc, tron, luoi, cheo, vien, toigian
-\newcommand{\sangbiakieu}[6]{\ifstrequal{#1}{mang}{\sangbia{#2}{#3}{#4}{#5}{#6}}{%
+\newcommand{\ndhbiakieu}[6]{\ifstrequal{#1}{mang}{\ndhbia{#2}{#3}{#4}{#5}{#6}}{%
   \thispagestyle{empty}%
   \begin{tikzpicture}[remember picture,overlay]
-  \csuse{sang@nen@#1}
-  \node[font=\large\bfseries,text=sangchubia] at ([yshift=-4cm]current page.north) {\MakeUppercase{#2}};
-  \node[font=\fontsize{34}{42}\selectfont\bfseries,align=center,text width=15cm,text=sangchubia] at ([yshift=-8cm]current page.north) {#3};
-  \node[font=\Large\itshape,align=center,text width=14cm,text=sangchubia] at ([yshift=-11.6cm]current page.north) {#4};
-  \node[font=\LARGE\bfseries,text=sangchuduoi] at ([yshift=5.4cm]current page.south) {#5};
-  \node[font=\large,text=sangchuduoi] at ([yshift=4cm]current page.south) {#6};
+  \csuse{ndh@nen@#1}
+  \node[font=\large\bfseries,text=ndhchubia] at ([yshift=-4cm]current page.north) {\MakeUppercase{#2}};
+  \node[font=\fontsize{34}{42}\selectfont\bfseries,align=center,text width=15cm,text=ndhchubia] at ([yshift=-8cm]current page.north) {#3};
+  \node[font=\Large\itshape,align=center,text width=14cm,text=ndhchubia] at ([yshift=-11.6cm]current page.north) {#4};
+  \node[font=\LARGE\bfseries,text=ndhchuduoi] at ([yshift=5.4cm]current page.south) {#5};
+  \node[font=\large,text=ndhchuduoi] at ([yshift=4cm]current page.south) {#6};
   \end{tikzpicture}\mbox{}\clearpage}}
-\newcommand{\sang@chubia}[2]{\colorlet{sangchubia}{#1}\colorlet{sangchuduoi}{#2}}
-\csdef{sang@nen@khung}{\sang@chubia{sangdam}{sangdam}
-  \fill[sangnhat] (current page.south west) rectangle (current page.north east);
-  \draw[sangdam,line width=3.4pt,rounded corners=16pt] ([shift={(1cm,1cm)}]current page.south west) rectangle ([shift={(-1cm,-1cm)}]current page.north east);
-  \draw[sangvua,line width=0.9pt,rounded corners=11pt] ([shift={(1.35cm,1.35cm)}]current page.south west) rectangle ([shift={(-1.35cm,-1.35cm)}]current page.north east);
-  \draw[sangvua,line width=1.2pt] ([xshift=-3.5cm,yshift=-13cm]current page.north)--++(7,0);}
-\csdef{sang@nen@soc}{\sang@chubia{white}{sangdam}
-  \fill[sangdam] (current page.north west) rectangle ([yshift=-14cm]current page.north east);
-  \foreach \i in {0,1,2,3,4} \fill[sangvua,opacity=1-0.18*\i] ([yshift=-14cm-\i*0.55cm]current page.north west) rectangle ++(\paperwidth,-0.3);}
-\csdef{sang@nen@tron}{\sang@chubia{sangdam}{white}
-  \fill[sangnhat] (current page.south west) rectangle (current page.north east);
-  \fill[sangdam] ([yshift=-3cm]current page.south) circle (13cm);
-  \foreach \r in {2,3.2,4.4,5.6} \draw[sangvua,line width=1pt,opacity=0.55] (current page.north east) circle (\r);
-  \fill[sangvua,opacity=0.8] (current page.north east) circle (1.1);}
-\csdef{sang@nen@luoi}{\sang@chubia{sangdam}{sangdam}
-  \draw[sangvua!22,step=0.7cm] (current page.south west) grid (current page.north east);
+\newcommand{\ndh@chubia}[2]{\colorlet{ndhchubia}{#1}\colorlet{ndhchuduoi}{#2}}
+\csdef{ndh@nen@khung}{\ndh@chubia{ndhdam}{ndhdam}
+  \fill[ndhnhat] (current page.south west) rectangle (current page.north east);
+  \draw[ndhdam,line width=3.4pt,rounded corners=16pt] ([shift={(1cm,1cm)}]current page.south west) rectangle ([shift={(-1cm,-1cm)}]current page.north east);
+  \draw[ndhvua,line width=0.9pt,rounded corners=11pt] ([shift={(1.35cm,1.35cm)}]current page.south west) rectangle ([shift={(-1.35cm,-1.35cm)}]current page.north east);
+  \draw[ndhvua,line width=1.2pt] ([xshift=-3.5cm,yshift=-13cm]current page.north)--++(7,0);}
+\csdef{ndh@nen@soc}{\ndh@chubia{white}{ndhdam}
+  \fill[ndhdam] (current page.north west) rectangle ([yshift=-14cm]current page.north east);
+  \foreach \i in {0,1,2,3,4} \fill[ndhvua,opacity=1-0.18*\i] ([yshift=-14cm-\i*0.55cm]current page.north west) rectangle ++(\paperwidth,-0.3);}
+\csdef{ndh@nen@tron}{\ndh@chubia{ndhdam}{white}
+  \fill[ndhnhat] (current page.south west) rectangle (current page.north east);
+  \fill[ndhdam] ([yshift=-3cm]current page.south) circle (13cm);
+  \foreach \r in {2,3.2,4.4,5.6} \draw[ndhvua,line width=1pt,opacity=0.55] (current page.north east) circle (\r);
+  \fill[ndhvua,opacity=0.8] (current page.north east) circle (1.1);}
+\csdef{ndh@nen@luoi}{\ndh@chubia{ndhdam}{ndhdam}
+  \draw[ndhvua!22,step=0.7cm] (current page.south west) grid (current page.north east);
   \begin{scope}[shift={(current page.center)}]
-  \draw[sangdam,line width=2pt,smooth,domain=-4:4,samples=80] plot (\x,{0.09*((\x)*(\x)*(\x)-9*(\x))});
+  \draw[ndhdam,line width=2pt,smooth,domain=-4:4,samples=80] plot (\x,{0.09*((\x)*(\x)*(\x)-9*(\x))});
   \end{scope}
   \fill[white] ([yshift=-1.8cm]current page.north west) rectangle ([yshift=-13cm]current page.north east);
-  \draw[sangdam,line width=2pt] ([yshift=-1.8cm]current page.north west)--([yshift=-1.8cm]current page.north east) ([yshift=-13cm]current page.north west)--([yshift=-13cm]current page.north east);}
-\csdef{sang@nen@cheo}{\sang@chubia{white}{sangdam}
-  \fill[sangdam] (current page.north west) -- (current page.north east) -- ([yshift=-11cm]current page.north east) -- ([yshift=-18cm]current page.north west) -- cycle;
-  \fill[sangvua] ([yshift=-18cm]current page.north west) -- ([yshift=-11cm]current page.north east) -- ([yshift=-12.2cm]current page.north east) -- ([yshift=-19.2cm]current page.north west) -- cycle;}
-\csdef{sang@nen@vien}{\sang@chubia{sangdam}{sangdam}
-  \fill[sangdam] (current page.north west) rectangle ([xshift=2.4cm]current page.south west);
-  \fill[sangvua] ([xshift=2.4cm]current page.north west) rectangle ([xshift=2.9cm]current page.south west);
+  \draw[ndhdam,line width=2pt] ([yshift=-1.8cm]current page.north west)--([yshift=-1.8cm]current page.north east) ([yshift=-13cm]current page.north west)--([yshift=-13cm]current page.north east);}
+\csdef{ndh@nen@cheo}{\ndh@chubia{white}{ndhdam}
+  \fill[ndhdam] (current page.north west) -- (current page.north east) -- ([yshift=-11cm]current page.north east) -- ([yshift=-18cm]current page.north west) -- cycle;
+  \fill[ndhvua] ([yshift=-18cm]current page.north west) -- ([yshift=-11cm]current page.north east) -- ([yshift=-12.2cm]current page.north east) -- ([yshift=-19.2cm]current page.north west) -- cycle;}
+\csdef{ndh@nen@vien}{\ndh@chubia{ndhdam}{ndhdam}
+  \fill[ndhdam] (current page.north west) rectangle ([xshift=2.4cm]current page.south west);
+  \fill[ndhvua] ([xshift=2.4cm]current page.north west) rectangle ([xshift=2.9cm]current page.south west);
   \foreach \y in {2,4,...,26} \fill[white,opacity=0.35] ([xshift=1.2cm,yshift=\y cm]current page.south west) circle (2.4pt);}
-\csdef{sang@nen@toigian}{\sang@chubia{sangdam}{sangdam}\colorlet{sangchuduoi}{black!70}
-  \fill[sangdam] ([xshift=2cm,yshift=-2cm]current page.north west) rectangle ++(3.4,-0.28);
-  \draw[sangdam,line width=0.6pt] ([xshift=2cm,yshift=2.6cm]current page.south west) -- ([xshift=-2cm,yshift=2.6cm]current page.south east);}
+\csdef{ndh@nen@toigian}{\ndh@chubia{ndhdam}{ndhdam}\colorlet{ndhchuduoi}{black!70}
+  \fill[ndhdam] ([xshift=2cm,yshift=-2cm]current page.north west) rectangle ++(3.4,-0.28);
+  \draw[ndhdam,line width=0.6pt] ([xshift=2cm,yshift=2.6cm]current page.south west) -- ([xshift=-2cm,yshift=2.6cm]current page.south east);}
 
 % ---------------- Các kiểu mở chương (cần gói titlesec, lớp report/book) ----------------
-% \sangchuong{kiểu}   Kiểu: dai, solon, ruybang, khoi, vien, toigian
-\newcommand{\sangchuong}[1]{\csuse{sang@chuong@#1}\titlespacing*{\chapter}{0pt}{-18pt}{22pt}%
-  \titleformat{\section}{\Large\bfseries\color{sangdam}}{\thesection}{0.8em}{}[{\color{sangvua}\titlerule[1pt]}]}
-\csdef{sang@chuong@dai}{\titleformat{\chapter}[display]{\normalfont}{}{0pt}{%
-  \begin{tikzpicture}\fill[sangdam] (0,0) rectangle (\linewidth,2.6);
+% \ndhchuong{kiểu}   Kiểu: dai, solon, ruybang, khoi, vien, toigian
+\newcommand{\ndhchuong}[1]{\csuse{ndh@chuong@#1}\titlespacing*{\chapter}{0pt}{-18pt}{22pt}%
+  \titleformat{\section}{\Large\bfseries\color{ndhdam}}{\thesection}{0.8em}{}[{\color{ndhvua}\titlerule[1pt]}]}
+\csdef{ndh@chuong@dai}{\titleformat{\chapter}[display]{\normalfont}{}{0pt}{%
+  \begin{tikzpicture}\fill[ndhdam] (0,0) rectangle (\linewidth,2.6);
   \node[white,anchor=west,font=\large\bfseries] at (0.5,1.9) {CHƯƠNG};
-  \node[white,anchor=east,font=\fontsize{52}{52}\selectfont\bfseries] at (\linewidth-0.5cm,1.3) {\thechapter};\end{tikzpicture}\endgraf\nobreak\vskip4pt\color{sangdam}\Huge\bfseries}}
-\csdef{sang@chuong@solon}{\titleformat{\chapter}[display]{\normalfont\raggedleft}{\color{sangvua}\fontsize{84}{84}\selectfont\bfseries\thechapter}{4pt}{\color{sangdam}\Huge\bfseries}[{\color{sangdam}\titlerule[2pt]}]}
-\csdef{sang@chuong@ruybang}{\titleformat{\chapter}[display]{\normalfont\centering}{%
-  \tikz{\fill[sangdam] (-2.6,0)--(2.6,0)--(2.2,0.45)--(2.6,0.9)--(-2.6,0.9)--(-2.2,0.45)--cycle;\node[white,font=\bfseries\large] at (0,0.45) {CHƯƠNG \thechapter};}}{10pt}{\color{sangdam}\Huge\bfseries}[\vspace{4pt}{\color{sangvua}\titlerule[1pt]}]}
-\csdef{sang@chuong@khoi}{\titleformat{\chapter}[hang]{\normalfont\huge\bfseries\color{sangdam}}{\tikz[baseline=(n.base)]\node[fill=sangdam,text=white,minimum size=1.7cm,rounded corners=4pt,font=\Huge\bfseries] (n) {\thechapter};}{14pt}{}}
-\csdef{sang@chuong@vien}{\titleformat{\chapter}[display]{\normalfont\centering}{\color{sangvua}\large\bfseries CHƯƠNG \thechapter}{6pt}{%
-  \begin{tcolorbox}[colback=sangnhat,colframe=sangdam,boxrule=1.4pt,arc=8pt,halign=center,fontupper=\huge\bfseries\color{sangdam}]}[\end{tcolorbox}]}
-\csdef{sang@chuong@toigian}{\titleformat{\chapter}[display]{\normalfont}{\color{sangvua}\bfseries\MakeUppercase{Chương \thechapter}}{2pt}{\color{sangdam}\huge\bfseries}[\vspace{6pt}{\color{sangdam}\rule{3cm}{3pt}}]}
+  \node[white,anchor=east,font=\fontsize{52}{52}\selectfont\bfseries] at (\linewidth-0.5cm,1.3) {\thechapter};\end{tikzpicture}\endgraf\nobreak\vskip4pt\color{ndhdam}\Huge\bfseries}}
+\csdef{ndh@chuong@solon}{\titleformat{\chapter}[display]{\normalfont\raggedleft}{\color{ndhvua}\fontsize{84}{84}\selectfont\bfseries\thechapter}{4pt}{\color{ndhdam}\Huge\bfseries}[{\color{ndhdam}\titlerule[2pt]}]}
+\csdef{ndh@chuong@ruybang}{\titleformat{\chapter}[display]{\normalfont\centering}{%
+  \tikz{\fill[ndhdam] (-2.6,0)--(2.6,0)--(2.2,0.45)--(2.6,0.9)--(-2.6,0.9)--(-2.2,0.45)--cycle;\node[white,font=\bfseries\large] at (0,0.45) {CHƯƠNG \thechapter};}}{10pt}{\color{ndhdam}\Huge\bfseries}[\vspace{4pt}{\color{ndhvua}\titlerule[1pt]}]}
+\csdef{ndh@chuong@khoi}{\titleformat{\chapter}[hang]{\normalfont\huge\bfseries\color{ndhdam}}{\tikz[baseline=(n.base)]\node[fill=ndhdam,text=white,minimum size=1.7cm,rounded corners=4pt,font=\Huge\bfseries] (n) {\thechapter};}{14pt}{}}
+\csdef{ndh@chuong@vien}{\titleformat{\chapter}[display]{\normalfont\centering}{\color{ndhvua}\large\bfseries CHƯƠNG \thechapter}{6pt}{%
+  \begin{tcolorbox}[colback=ndhnhat,colframe=ndhdam,boxrule=1.4pt,arc=8pt,halign=center,fontupper=\huge\bfseries\color{ndhdam}]}[\end{tcolorbox}]}
+\csdef{ndh@chuong@toigian}{\titleformat{\chapter}[display]{\normalfont}{\color{ndhvua}\bfseries\MakeUppercase{Chương \thechapter}}{2pt}{\color{ndhdam}\huge\bfseries}[\vspace{6pt}{\color{ndhdam}\rule{3cm}{3pt}}]}
 
 % ================= Tuỳ biến theo ý người soạn =================
-% \sangmaurieng{7C3AED}: một mã màu HTML, tự suy ra tông đậm và tông nhạt.
-\newcommand{\sangmaurieng}[1]{\definecolor{sangvua}{HTML}{#1}%
-  \colorlet{sangdam}{sangvua!72!black}\colorlet{sangnhat}{sangvua!8!white}\colorlet{sangphu}{sangvua!55!cyan}}
+% \ndhmaurieng{7C3AED}: một mã màu HTML, tự suy ra tông đậm và tông nhạt.
+\newcommand{\ndhmaurieng}[1]{\definecolor{ndhvua}{HTML}{#1}%
+  \colorlet{ndhdam}{ndhvua!72!black}\colorlet{ndhnhat}{ndhvua!8!white}\colorlet{ndhphu}{ndhvua!55!cyan}}
 
-% \sangkhungcau{kiểu}: đóng khung mỗi câu hỏi bằng \createbox của ex_test (gọi ở phần mở đầu).
-% Kiểu: vien, trai, nen, bong, gach. \sangkhungcau[vd]{trai} cho môi trường khác.
-\tcbset{sang@cau/.style={enhanced,breakable,before skip=7pt,after skip=7pt,left=6pt,right=6pt,top=3pt,bottom=3pt}}
-\csdef{sang@khung@vien}{\begin{tcolorbox}[sang@cau,colback=white,colframe=sangvua,boxrule=0.7pt,arc=4pt]}
-\csdef{sang@khung@trai}{\begin{tcolorbox}[sang@cau,colback=white,boxrule=0pt,frame hidden,borderline west={3pt}{0pt}{sangvua},sharp corners]}
-\csdef{sang@khung@nen}{\begin{tcolorbox}[sang@cau,colback=sangnhat,boxrule=0pt,frame hidden,arc=5pt]}
-\csdef{sang@khung@bong}{\begin{tcolorbox}[sang@cau,colback=white,colframe=sangvua!55,boxrule=0.5pt,arc=5pt,drop fuzzy shadow=sangdam!35]}
-\csdef{sang@khung@gach}{\begin{tcolorbox}[sang@cau,colback=white,boxrule=0pt,frame hidden,sharp corners,borderline south={0.5pt}{-2pt}{sangvua!70,dashed}]}
-\newcommand{\sangkhungcau}[2][ex]{%
-  \edef\sang@tam{\noexpand\createbox{#1}[\expandafter\noexpand\csname sang@khung@#2\endcsname]}\sang@tam}
+% \ndhkhungcau{kiểu}: đóng khung mỗi câu hỏi bằng \createbox của ex_test (gọi ở phần mở đầu).
+% Kiểu: vien, trai, nen, bong, gach. \ndhkhungcau[vd]{trai} cho môi trường khác.
+\tcbset{ndh@cau/.style={enhanced,breakable,before skip=7pt,after skip=7pt,left=6pt,right=6pt,top=3pt,bottom=3pt}}
+\csdef{ndh@khung@vien}{\begin{tcolorbox}[ndh@cau,colback=white,colframe=ndhvua,boxrule=0.7pt,arc=4pt]}
+\csdef{ndh@khung@trai}{\begin{tcolorbox}[ndh@cau,colback=white,boxrule=0pt,frame hidden,borderline west={3pt}{0pt}{ndhvua},sharp corners]}
+\csdef{ndh@khung@nen}{\begin{tcolorbox}[ndh@cau,colback=ndhnhat,boxrule=0pt,frame hidden,arc=5pt]}
+\csdef{ndh@khung@bong}{\begin{tcolorbox}[ndh@cau,colback=white,colframe=ndhvua!55,boxrule=0.5pt,arc=5pt,drop fuzzy shadow=ndhdam!35]}
+\csdef{ndh@khung@gach}{\begin{tcolorbox}[ndh@cau,colback=white,boxrule=0pt,frame hidden,sharp corners,borderline south={0.5pt}{-2pt}{ndhvua!70,dashed}]}
+\newcommand{\ndhkhungcau}[2][ex]{%
+  \edef\ndh@tam{\noexpand\createbox{#1}[\expandafter\noexpand\csname ndh@khung@#2\endcsname]}\ndh@tam}
 
-% \sangnhancau{kiểu}: kiểu nhãn "Câu n." — 9 kiểu trực quan + tương thích v1.0
+% \ndhnhancau{kiểu}: kiểu nhãn "Câu n." — 9 kiểu trực quan + tương thích v1.0
 % Kiểu: mau (theme), den (plain), vien (pill), viendac (solid-pill), huyhieu (badge),
 %       gachchan (underline), ruybang (ribbon), co (flag), saovang (spark), khongchan, hoa, nghieng
-\csdef{sang@nhan@mau}{\color{sangdam}\sffamily}
-\csdef{sang@nhan@khongchan}{\color{sangdam}\sffamily}
-\csdef{sang@nhan@hoa}{\color{sangdam}\scshape}
-\csdef{sang@nhan@nghieng}{\color{sangvua}\itshape}
-\csdef{sang@nhan@den}{\color{black}}
-\def\sang@kieu@nhancau{}
-\newif\ifsang@khungnoi@ex\sang@khungnoi@exfalse
-\newif\ifsang@da@caithm\sang@da@caithmfalse
-\newif\ifsang@indoc\sang@indocfalse
-\AtBeginDocument{\sang@indoctrue}
-\newcommand{\sangnhancau}[1]{\sang@dat@nhancau{#1}}
+\csdef{ndh@nhan@mau}{\color{ndhdam}\sffamily}
+\csdef{ndh@nhan@khongchan}{\color{ndhdam}\sffamily}
+\csdef{ndh@nhan@hoa}{\color{ndhdam}\scshape}
+\csdef{ndh@nhan@nghieng}{\color{ndhvua}\itshape}
+\csdef{ndh@nhan@den}{\color{black}}
+\def\ndh@kieu@nhancau{}
+\newif\ifndh@khungnoi@ex\ndh@khungnoi@exfalse
+\newif\ifndh@da@caithm\ndh@da@caithmfalse
+\newif\ifndh@indoc\ndh@indocfalse
+\AtBeginDocument{\ndh@indoctrue}
+\newcommand{\ndhnhancau}[1]{\ndh@dat@nhancau{#1}}
 
-% \sangkieuloigiai{kiểu}: tiêu đề lời giải — giua, trai, nhan, vach
-\csdef{sang@giai@giua}{\centering\color{sangvua}\sffamily Lời giải.}
-\csdef{sang@giai@trai}{\raggedright\color{sangdam}\sffamily\underline{Lời giải.}}
-\csdef{sang@giai@nhan}{\raggedright\tikz[baseline=(g.base)]\node[fill=sangdam,text=white,rounded corners=3pt,inner xsep=7pt,inner ysep=2.5pt,font=\sffamily\bfseries\small] (g) {Lời giải};}
-\csdef{sang@giai@vach}{\leavevmode\color{sangvua}\leaders\hrule height 2.6pt depth -2.1pt\hskip 0pt plus 1fill\ \sffamily Lời giải\ \leaders\hrule height 2.6pt depth -2.1pt\hskip 0pt plus 1fill\null}
-\newcommand{\sangkieuloigiai}[1]{\AtBeginDocument{\renewcommand{\loigiaiEX}{\csuse{sang@giai@#1}}}}
+% \ndhkieuloigiai{kiểu}: tiêu đề lời giải — giua, trai, nhan, vach
+\csdef{ndh@giai@giua}{\centering\color{ndhvua}\sffamily Lời giải.}
+\csdef{ndh@giai@trai}{\raggedright\color{ndhdam}\sffamily\underline{Lời giải.}}
+\csdef{ndh@giai@nhan}{\raggedright\tikz[baseline=(g.base)]\node[fill=ndhdam,text=white,rounded corners=3pt,inner xsep=7pt,inner ysep=2.5pt,font=\sffamily\bfseries\small] (g) {Lời giải};}
+\csdef{ndh@giai@vach}{\leavevmode\color{ndhvua}\leaders\hrule height 2.6pt depth -2.1pt\hskip 0pt plus 1fill\ \sffamily Lời giải\ \leaders\hrule height 2.6pt depth -2.1pt\hskip 0pt plus 1fill\null}
+\newcommand{\ndhkieuloigiai}[1]{\AtBeginDocument{\renewcommand{\loigiaiEX}{\csuse{ndh@giai@#1}}}}
 
-% \sangchimdon{CHỮ CHÌM}: chữ mờ chéo giữa mọi trang.
-\newcommand{\sangchimdon}[1]{\AddToHook{shipout/background}{%
-  \put(0.5\paperwidth,-0.5\paperheight){\hbox to 0pt{\hss\tikz\node[rotate=52,text=sangvua,opacity=0.11,font=\bfseries\sffamily] {\resizebox{0.82\paperwidth}{!}{#1}};\hss}}}}
+% \ndhchimdon{CHỮ CHÌM}: chữ mờ chéo giữa mọi trang.
+\newcommand{\ndhchimdon}[1]{\AddToHook{shipout/background}{%
+  \put(0.5\paperwidth,-0.5\paperheight){\hbox to 0pt{\hss\tikz\node[rotate=52,text=ndhvua,opacity=0.11,font=\bfseries\sffamily] {\resizebox{0.82\paperwidth}{!}{#1}};\hss}}}}
 
-% \sangvientrang{kiểu}: viền trang — don, doi, goc, dai
-\csdef{sang@vien@don}{\draw[sangvua,line width=0.9pt] (0,0) rectangle (\sang@rong,\sang@cao);}
-\csdef{sang@vien@doi}{\draw[sangdam,line width=1.3pt] (0,0) rectangle (\sang@rong,\sang@cao);
-  \draw[sangvua,line width=0.4pt] (2.2pt,2.2pt) rectangle (\sang@rong-2.2pt,\sang@cao-2.2pt);}
-\csdef{sang@vien@goc}{\foreach \x/\y/\a/\b in {0/0/1/1,\sang@rong/0/-1/1,0/\sang@cao/1/-1,\sang@rong/\sang@cao/-1/-1}
-  \draw[sangdam,line width=2.2pt] ([xshift=\a*28pt]\x,\y) -- (\x,\y) -- ([yshift=\b*28pt]\x,\y);}
-\csdef{sang@vien@dai}{\fill[sangdam] (-8pt,0) rectangle (-3pt,\sang@cao); \fill[sangvua!50] (-1.5pt,0) rectangle (0,\sang@cao);}
-\newcommand{\sangvientrang}[1]{\AddToHook{shipout/background}{%
-  \def\sang@rong{\dimexpr\paperwidth-1.1cm\relax}\def\sang@cao{\dimexpr\paperheight-1.1cm\relax}%
-  \put(0.55cm,\dimexpr-\paperheight+0.55cm\relax){\hbox to 0pt{\tikz[overlay]{\csuse{sang@vien@#1}}\hss}}}}
+% \ndhvientrang{kiểu}: viền trang — don, doi, goc, dai
+\csdef{ndh@vien@don}{\draw[ndhvua,line width=0.9pt] (0,0) rectangle (\ndh@rong,\ndh@cao);}
+\csdef{ndh@vien@doi}{\draw[ndhdam,line width=1.3pt] (0,0) rectangle (\ndh@rong,\ndh@cao);
+  \draw[ndhvua,line width=0.4pt] (2.2pt,2.2pt) rectangle (\ndh@rong-2.2pt,\ndh@cao-2.2pt);}
+\csdef{ndh@vien@goc}{\foreach \x/\y/\a/\b in {0/0/1/1,\ndh@rong/0/-1/1,0/\ndh@cao/1/-1,\ndh@rong/\ndh@cao/-1/-1}
+  \draw[ndhdam,line width=2.2pt] ([xshift=\a*28pt]\x,\y) -- (\x,\y) -- ([yshift=\b*28pt]\x,\y);}
+\csdef{ndh@vien@dai}{\fill[ndhdam] (-8pt,0) rectangle (-3pt,\ndh@cao); \fill[ndhvua!50] (-1.5pt,0) rectangle (0,\ndh@cao);}
+\newcommand{\ndhvientrang}[1]{\AddToHook{shipout/background}{%
+  \def\ndh@rong{\dimexpr\paperwidth-1.1cm\relax}\def\ndh@cao{\dimexpr\paperheight-1.1cm\relax}%
+  \put(0.55cm,\dimexpr-\paperheight+0.55cm\relax){\hbox to 0pt{\tikz[overlay]{\csuse{ndh@vien@#1}}\hss}}}}
 % ================= Bộ trình bày nổi bật =================
 \usetikzlibrary{shapes.geometric,shadings}
-\definecolor{sangvang}{HTML}{B8860B}\definecolor{sangvangsang}{HTML}{F6D365}
+\definecolor{ndhvang}{HTML}{B8860B}\definecolor{ndhvangtuoi}{HTML}{F6D365}
 
-\newcommand{\sang@thongtinngan}{\sang@thoigian\ifdefempty{\sang@ma}{}{\quad$\bullet$\quad\textbf{Mã đề \sang@ma}}}
-% Viên thuốc chữ: \sangvien{màu nền}{màu chữ}{nội dung}
-\newcommand{\sangvien}[3]{\tikz[baseline=(v.base)]\node[fill=#1,text=#2,rounded corners=7pt,inner xsep=8pt,inner ysep=3.5pt,font=\small\bfseries] (v) {#3};}
+\newcommand{\ndh@thongtinngan}{\ndh@thoigian\ifdefempty{\ndh@ma}{}{\quad$\bullet$\quad\textbf{Mã đề \ndh@ma}}}
+% Viên thuốc chữ: \ndhvien{màu nền}{màu chữ}{nội dung}
+\newcommand{\ndhvien}[3]{\tikz[baseline=(v.base)]\node[fill=#1,text=#2,rounded corners=7pt,inner xsep=8pt,inner ysep=3.5pt,font=\small\bfseries] (v) {#3};}
 
 % ---- Đầu đề: song, kimcuong, the, ruybang, hoanggia, dem, vong ----
-\csdef{sang@dau@song}{%
+\csdef{ndh@dau@song}{%
   \noindent\begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\linewidth,4.1);
     \begin{scope}
       \clip[rounded corners=12pt] (0,0) rectangle (\linewidth,4.1);
-      \shade[left color=sangdam,right color=sangvua] (0,0) rectangle (\linewidth,4.1);
-      \fill[sangphu,opacity=0.55] (0,0.55) .. controls (0.22\linewidth,1.55) and (0.42\linewidth,-0.25) .. (0.66\linewidth,0.62) .. controls (0.82\linewidth,1.2) and (0.9\linewidth,0.5) .. (\linewidth,1.0) -- (\linewidth,0) -- (0,0) -- cycle;
+      \shade[left color=ndhdam,right color=ndhvua] (0,0) rectangle (\linewidth,4.1);
+      \fill[ndhphu,opacity=0.55] (0,0.55) .. controls (0.22\linewidth,1.55) and (0.42\linewidth,-0.25) .. (0.66\linewidth,0.62) .. controls (0.82\linewidth,1.2) and (0.9\linewidth,0.5) .. (\linewidth,1.0) -- (\linewidth,0) -- (0,0) -- cycle;
       \fill[white] (0,0.22) .. controls (0.24\linewidth,0.95) and (0.46\linewidth,-0.35) .. (0.7\linewidth,0.28) .. controls (0.84\linewidth,0.66) and (0.92\linewidth,0.2) .. (\linewidth,0.46) -- (\linewidth,0) -- (0,0) -- cycle;
       \foreach \x/\y/\r in {0.92/3.5/1.05,0.985/2.5/0.55,0.05/0.9/0.35,0.12/3.7/0.22} \fill[white,opacity=0.13] (\x\linewidth,\y) circle (\r);
     \end{scope}
-    \node[white,font=\small] at (0.5\linewidth,3.62) {\sang@so\ \textbar\ \textbf{\sang@truong}};
-    \node[white,font=\Large\bfseries,text width=0.9\linewidth,align=center] at (0.5\linewidth,2.78) {\sang@ky};
-    \node[fill=white,text=sangdam,rounded corners=9pt,inner xsep=14pt,inner ysep=4pt,font=\large\bfseries] at (0.5\linewidth,1.9) {MÔN \sang@mon};
-    \node[white,font=\footnotesize] at (0.5\linewidth,1.27) {\sang@thongtinngan};
-  \end{tikzpicture}\sang@hoten}
-\csdef{sang@dau@kimcuong}{%
+    \node[white,font=\small] at (0.5\linewidth,3.62) {\ndh@so\ \textbar\ \textbf{\ndh@truong}};
+    \node[white,font=\Large\bfseries,text width=0.9\linewidth,align=center] at (0.5\linewidth,2.78) {\ndh@ky};
+    \node[fill=white,text=ndhdam,rounded corners=9pt,inner xsep=14pt,inner ysep=4pt,font=\large\bfseries] at (0.5\linewidth,1.9) {MÔN \ndh@mon};
+    \node[white,font=\footnotesize] at (0.5\linewidth,1.27) {\ndh@thongtinngan};
+  \end{tikzpicture}\ndh@hoten}
+\csdef{ndh@dau@kimcuong}{%
   \noindent\begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\linewidth,3.7);
     \begin{scope}
       \clip[rounded corners=6pt] (0,0) rectangle (\linewidth,3.7);
-      \fill[sangnhat] (0,0) rectangle (\linewidth,3.7);
-      \fill[sangdam] (0,0) -- (0.44\linewidth,0) -- (0.34\linewidth,3.7) -- (0,3.7) -- cycle;
-      \fill[sangvua] (0,0) -- (0.2\linewidth,0) -- (0,2.6) -- cycle;
-      \fill[sangphu,opacity=0.85] (0.2\linewidth,0) -- (0.44\linewidth,0) -- (0.29\linewidth,1.2) -- cycle;
+      \fill[ndhnhat] (0,0) rectangle (\linewidth,3.7);
+      \fill[ndhdam] (0,0) -- (0.44\linewidth,0) -- (0.34\linewidth,3.7) -- (0,3.7) -- cycle;
+      \fill[ndhvua] (0,0) -- (0.2\linewidth,0) -- (0,2.6) -- cycle;
+      \fill[ndhphu,opacity=0.85] (0.2\linewidth,0) -- (0.44\linewidth,0) -- (0.29\linewidth,1.2) -- cycle;
       \fill[white,opacity=0.12] (0,3.7) -- (0.34\linewidth,3.7) -- (0.12\linewidth,1.6) -- cycle;
-      \fill[sangphu] (0.455\linewidth,0) -- (0.475\linewidth,0) -- (0.375\linewidth,3.7) -- (0.355\linewidth,3.7) -- cycle;
+      \fill[ndhphu] (0.455\linewidth,0) -- (0.475\linewidth,0) -- (0.375\linewidth,3.7) -- (0.355\linewidth,3.7) -- cycle;
     \end{scope}
-    \node[white,font=\small,text width=0.31\linewidth,align=center] at (0.17\linewidth,2.35) {\sang@so\\[3pt]\bfseries\sang@truong};
-    \node[fill=white,text=sangdam,rounded corners=4pt,font=\small\bfseries,inner sep=4pt] at (0.15\linewidth,0.75) {\ifdefempty{\sang@ma}{\sang@tg}{MÃ ĐỀ \sang@ma}};
-    \node[sangdam,font=\large\bfseries,text width=0.5\linewidth,align=center] at (0.725\linewidth,2.65) {\sang@ky};
-    \node[sangvua,font=\LARGE\bfseries] at (0.72\linewidth,1.6) {MÔN: \sang@mon};
-    \node[font=\footnotesize,text width=0.52\linewidth,align=center] at (0.72\linewidth,0.65) {\sang@thoigian};
-  \end{tikzpicture}\sang@hoten}
-\csdef{sang@dau@the}{%
+    \node[white,font=\small,text width=0.31\linewidth,align=center] at (0.17\linewidth,2.35) {\ndh@so\\[3pt]\bfseries\ndh@truong};
+    \node[fill=white,text=ndhdam,rounded corners=4pt,font=\small\bfseries,inner sep=4pt] at (0.15\linewidth,0.75) {\ifdefempty{\ndh@ma}{\ndh@tg}{MÃ ĐỀ \ndh@ma}};
+    \node[ndhdam,font=\large\bfseries,text width=0.5\linewidth,align=center] at (0.725\linewidth,2.65) {\ndh@ky};
+    \node[ndhvua,font=\LARGE\bfseries] at (0.72\linewidth,1.6) {MÔN: \ndh@mon};
+    \node[font=\footnotesize,text width=0.52\linewidth,align=center] at (0.72\linewidth,0.65) {\ndh@thoigian};
+  \end{tikzpicture}\ndh@hoten}
+\csdef{ndh@dau@the}{%
   \noindent\begin{tcbraster}[raster columns=10,raster equal height,raster column skip=6pt]
-    \begin{tcolorbox}[raster multicolumn=3,enhanced,boxrule=0pt,frame hidden,colback=sangnhat,arc=9pt,halign=center,valign=center,borderline north={4pt}{0pt}{sangvua}]
-      \small\sang@so\par\smallskip\bfseries\color{sangdam}\sang@truong
+    \begin{tcolorbox}[raster multicolumn=3,enhanced,boxrule=0pt,frame hidden,colback=ndhnhat,arc=9pt,halign=center,valign=center,borderline north={4pt}{0pt}{ndhvua}]
+      \small\ndh@so\par\smallskip\bfseries\color{ndhdam}\ndh@truong
     \end{tcolorbox}
-    \begin{tcolorbox}[raster multicolumn=5,enhanced,boxrule=0pt,frame hidden,arc=9pt,halign=center,valign=center,interior style={top color=sangvua,bottom color=sangdam},colupper=white,drop fuzzy shadow=sangdam!50]
-      \bfseries\sang@ky\par\smallskip\Large\bfseries MÔN \sang@mon\par\smallskip\normalfont\footnotesize\itshape Thời gian: \sang@tg
+    \begin{tcolorbox}[raster multicolumn=5,enhanced,boxrule=0pt,frame hidden,arc=9pt,halign=center,valign=center,interior style={top color=ndhvua,bottom color=ndhdam},colupper=white,drop fuzzy shadow=ndhdam!50]
+      \bfseries\ndh@ky\par\smallskip\Large\bfseries MÔN \ndh@mon\par\smallskip\normalfont\footnotesize\itshape Thời gian: \ndh@tg
     \end{tcolorbox}
-    \begin{tcolorbox}[raster multicolumn=2,enhanced,boxrule=0pt,frame hidden,arc=9pt,halign=center,valign=center,colback=sangphu!18,borderline north={4pt}{0pt}{sangphu}]
-      \footnotesize\color{sangdam}MÃ ĐỀ\par\smallskip\Huge\bfseries\ifdefempty{\sang@ma}{--}{\sang@ma}
+    \begin{tcolorbox}[raster multicolumn=2,enhanced,boxrule=0pt,frame hidden,arc=9pt,halign=center,valign=center,colback=ndhphu!18,borderline north={4pt}{0pt}{ndhphu}]
+      \footnotesize\color{ndhdam}MÃ ĐỀ\par\smallskip\Huge\bfseries\ifdefempty{\ndh@ma}{--}{\ndh@ma}
     \end{tcolorbox}
-  \end{tcbraster}\sang@hoten}
-\csdef{sang@dau@ruybang}{%
+  \end{tcbraster}\ndh@hoten}
+\csdef{ndh@dau@ruybang}{%
   \begin{center}
-  \small\sang@so\\ \textbf{\color{sangdam}\sang@truong}\par\smallskip
+  \small\ndh@so\\ \textbf{\color{ndhdam}\ndh@truong}\par\smallskip
   \begin{tikzpicture}
-    \node[font=\large\bfseries,text=white,inner xsep=16pt,inner ysep=8pt,text width=0.66\linewidth,align=center] (t) {\sang@ky};
+    \node[font=\large\bfseries,text=white,inner xsep=16pt,inner ysep=8pt,text width=0.66\linewidth,align=center] (t) {\ndh@ky};
     \foreach \s/\side in {-1/west,1/east} {
-      \fill[sangphu!85!sangdam] ([yshift=-5pt]t.south \side) -- ++(\s*34pt,0) -- ++(-\s*11pt,12pt) -- ++(\s*11pt,12pt) -- ([yshift=19pt]t.south \side) -- cycle;
-      \fill[sangdam!70!black] (t.south \side) -- ++(\s*9pt,0) -- ([yshift=-5pt]t.south \side) -- cycle;}
-    \fill[sangdam] (t.south west) rectangle (t.north east);
+      \fill[ndhphu!85!ndhdam] ([yshift=-5pt]t.south \side) -- ++(\s*34pt,0) -- ++(-\s*11pt,12pt) -- ++(\s*11pt,12pt) -- ([yshift=19pt]t.south \side) -- cycle;
+      \fill[ndhdam!70!black] (t.south \side) -- ++(\s*9pt,0) -- ([yshift=-5pt]t.south \side) -- cycle;}
+    \fill[ndhdam] (t.south west) rectangle (t.north east);
     \draw[white,dashed,line width=0.5pt] ([shift={(3pt,3pt)}]t.south west) rectangle ([shift={(-3pt,-3pt)}]t.north east);
-    \node[font=\large\bfseries,text=white,inner xsep=16pt,inner ysep=8pt,text width=0.66\linewidth,align=center] at (t) {\sang@ky};
+    \node[font=\large\bfseries,text=white,inner xsep=16pt,inner ysep=8pt,text width=0.66\linewidth,align=center] at (t) {\ndh@ky};
   \end{tikzpicture}\par\smallskip
-  \sangvien{sangvua}{white}{MÔN \sang@mon}\ \sangvien{sangnhat}{sangdam}{\sang@tg}\ifdefempty{\sang@ma}{}{\ \sangvien{sangphu}{white}{Mã đề \sang@ma}}
-  \end{center}\sang@hoten}
-\csdef{sang@dau@hoanggia}{%
+  \ndhvien{ndhvua}{white}{MÔN \ndh@mon}\ \ndhvien{ndhnhat}{ndhdam}{\ndh@tg}\ifdefempty{\ndh@ma}{}{\ \ndhvien{ndhphu}{white}{Mã đề \ndh@ma}}
+  \end{center}\ndh@hoten}
+\csdef{ndh@dau@hoanggia}{%
   \noindent\begin{tikzpicture}
-    \node[text width=\linewidth-46pt,inner xsep=21pt,inner ysep=14pt,align=center] (a) {\small\color{white}\sang@so\\ \textbf{\color{sangvangsang}\sang@truong}\\[5pt]{\LARGE\bfseries\color{white}\sang@ky}\\[4pt]{\large\bfseries\color{sangvangsang}MÔN: \sang@mon}\\[2pt]{\footnotesize\color{white}\sang@thongtinngan}};
-    \begin{pgfonlayer}{sangnen}
-      \shade[top color=sangdam,bottom color=sangdam!65!black] (a.south west) rectangle (a.north east);
-      \draw[sangvang,line width=2pt] ([shift={(4pt,4pt)}]a.south west) rectangle ([shift={(-4pt,-4pt)}]a.north east);
-      \draw[sangvangsang,line width=0.5pt] ([shift={(8pt,8pt)}]a.south west) rectangle ([shift={(-8pt,-8pt)}]a.north east);
+    \node[text width=\linewidth-46pt,inner xsep=21pt,inner ysep=14pt,align=center] (a) {\small\color{white}\ndh@so\\ \textbf{\color{ndhvangtuoi}\ndh@truong}\\[5pt]{\LARGE\bfseries\color{white}\ndh@ky}\\[4pt]{\large\bfseries\color{ndhvangtuoi}MÔN: \ndh@mon}\\[2pt]{\footnotesize\color{white}\ndh@thongtinngan}};
+    \begin{pgfonlayer}{ndhnen}
+      \shade[top color=ndhdam,bottom color=ndhdam!65!black] (a.south west) rectangle (a.north east);
+      \draw[ndhvang,line width=2pt] ([shift={(4pt,4pt)}]a.south west) rectangle ([shift={(-4pt,-4pt)}]a.north east);
+      \draw[ndhvangtuoi,line width=0.5pt] ([shift={(8pt,8pt)}]a.south west) rectangle ([shift={(-8pt,-8pt)}]a.north east);
       \foreach \c/\sx/\sy in {south west/1/1,south east/-1/1,north west/1/-1,north east/-1/-1} {
         \begin{scope}[shift={(a.\c)},xscale=\sx,yscale=\sy]
-          \fill[sangvangsang] (4pt,4pt) -- (26pt,4pt) .. controls (14pt,9pt) and (9pt,14pt) .. (4pt,26pt) -- cycle;
-          \fill[sangvang] (13pt,13pt) circle (2.2pt);
+          \fill[ndhvangtuoi] (4pt,4pt) -- (26pt,4pt) .. controls (14pt,9pt) and (9pt,14pt) .. (4pt,26pt) -- cycle;
+          \fill[ndhvang] (13pt,13pt) circle (2.2pt);
         \end{scope}}
     \end{pgfonlayer}
-  \end{tikzpicture}\sang@hoten}
-\pgfdeclarelayer{sangnen}\pgfsetlayers{sangnen,main}
-\csdef{sang@dau@dem}{%
-  \noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=10pt,colback=black!88!sangdam,colupper=white,left=14pt,right=14pt,top=9pt,bottom=9pt,
+  \end{tikzpicture}\ndh@hoten}
+\pgfdeclarelayer{ndhnen}\pgfsetlayers{ndhnen,main}
+\csdef{ndh@dau@dem}{%
+  \noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=10pt,colback=black!88!ndhdam,colupper=white,left=14pt,right=14pt,top=9pt,bottom=9pt,
     overlay={\begin{scope}\clip[rounded corners=10pt] (frame.south west) rectangle (frame.north east);
-      \shade[left color=sangphu,right color=sangvua] (frame.south west) rectangle ([yshift=5pt]frame.south east);
-      \foreach \r in {0.7,1.25,1.8,2.35} \draw[sangphu,line width=0.8pt,opacity=0.35] (frame.north east) circle (\r);\end{scope}}]
-    {\footnotesize\color{white!75}\sang@so\ $\bullet$ \textbf{\sang@truong}}\par\smallskip
-    {\LARGE\bfseries\color{white}\sang@ky}\par\smallskip
-    \sangvien{sangphu}{black}{MÔN \sang@mon}\ \sangvien{white!14!black}{white}{\sang@tg}\ifdefempty{\sang@ma}{}{\ \sangvien{sangvua}{white}{Mã đề \sang@ma}}
-  \end{tcolorbox}\sang@hoten}
-\csdef{sang@dau@vong}{%
+      \shade[left color=ndhphu,right color=ndhvua] (frame.south west) rectangle ([yshift=5pt]frame.south east);
+      \foreach \r in {0.7,1.25,1.8,2.35} \draw[ndhphu,line width=0.8pt,opacity=0.35] (frame.north east) circle (\r);\end{scope}}]
+    {\footnotesize\color{white!75}\ndh@so\ $\bullet$ \textbf{\ndh@truong}}\par\smallskip
+    {\LARGE\bfseries\color{white}\ndh@ky}\par\smallskip
+    \ndhvien{ndhphu}{black}{MÔN \ndh@mon}\ \ndhvien{white!14!black}{white}{\ndh@tg}\ifdefempty{\ndh@ma}{}{\ \ndhvien{ndhvua}{white}{Mã đề \ndh@ma}}
+  \end{tcolorbox}\ndh@hoten}
+\csdef{ndh@dau@vong}{%
   \noindent\begin{minipage}[c]{0.2\linewidth}\centering
     \begin{tikzpicture}
-      \fill[sangphu!35] (0,0) circle (1.5);
-      \draw[sangvua,line width=3.2pt] (100:1.5) arc[start angle=100,end angle=395,radius=1.5];
-      \shade[ball color=sangdam] (0,0) circle (1.12);
-      \node[white,font=\bfseries,align=center] at (0,0) {\footnotesize\sang@tat\\[-1pt]\ifdefempty{\sang@ma}{\small ĐỀ}{\Large\sang@ma}};
+      \fill[ndhphu!35] (0,0) circle (1.5);
+      \draw[ndhvua,line width=3.2pt] (100:1.5) arc[start angle=100,end angle=395,radius=1.5];
+      \shade[ball color=ndhdam] (0,0) circle (1.12);
+      \node[white,font=\bfseries,align=center] at (0,0) {\footnotesize\ndh@tat\\[-1pt]\ifdefempty{\ndh@ma}{\small ĐỀ}{\Large\ndh@ma}};
     \end{tikzpicture}
   \end{minipage}\hfill
   \begin{minipage}[c]{0.77\linewidth}
-    {\small\sang@so\ --- \textbf{\sang@truong}}\par\smallskip
-    {\LARGE\bfseries\color{sangdam}\sang@ky}\par\smallskip
-    \noindent\tikz{\shade[left color=sangvua,right color=sangphu,rounded corners=2pt] (0,0) rectangle (\linewidth,0.14);}\par\smallskip
-    {\large\bfseries\color{sangvua}MÔN: \sang@mon}\hfill{\small\sang@thoigian}
-  \end{minipage}\par\smallskip\sang@hoten}
+    {\small\ndh@so\ --- \textbf{\ndh@truong}}\par\smallskip
+    {\LARGE\bfseries\color{ndhdam}\ndh@ky}\par\smallskip
+    \noindent\tikz{\shade[left color=ndhvua,right color=ndhphu,rounded corners=2pt] (0,0) rectangle (\linewidth,0.14);}\par\smallskip
+    {\large\bfseries\color{ndhvua}MÔN: \ndh@mon}\hfill{\small\ndh@thoigian}
+  \end{minipage}\par\smallskip\ndh@hoten}
 
 % ---- Khung câu có nhãn "Câu n" gắn trên khung: huyhieu, the, so, vien2 ----
-\tcbset{sang@caud/.style={enhanced,breakable,before skip=11pt,after skip=8pt,left=7pt,right=7pt,top=7pt,bottom=4pt,fonttitle=\bfseries\sffamily\small}}
-\csdef{sang@khung@huyhieu}{\begin{tcolorbox}[sang@caud,colback=white,colframe=sangvua!70,boxrule=0.8pt,arc=6pt,coltitle=white,
+\tcbset{ndh@caud/.style={enhanced,breakable,before skip=11pt,after skip=8pt,left=7pt,right=7pt,top=7pt,bottom=4pt,fonttitle=\bfseries\sffamily\small}}
+\csdef{ndh@khung@huyhieu}{\begin{tcolorbox}[ndh@caud,colback=white,colframe=ndhvua!70,boxrule=0.8pt,arc=6pt,coltitle=white,
   attach boxed title to top left={xshift=9pt,yshift*=-\tcboxedtitleheight/2},
-  boxed title style={arc=7pt,boxrule=0pt,left=5pt,right=5pt,interior style={left color=sangdam,right color=sangvua}}]}
-\csdef{sang@khung@thenoi}{\begin{tcolorbox}[sang@caud,colback=white,colframe=sangnhat!70!sangvua,boxrule=0.6pt,arc=7pt,coltitle=white,toptitle=2.5pt,bottomtitle=2.5pt,
-  title style={left color=sangdam,right color=sangvua},drop fuzzy shadow=sangdam!30]}
-\csdef{sang@khung@tab}{\begin{tcolorbox}[sang@caud,colback=sangnhat!60!white,colframe=sangvua,boxrule=0pt,toprule=2pt,arc=0pt,outer arc=0pt,coltitle=white,top=6pt,
-  attach boxed title to top left={yshift=-0.5pt},boxed title style={sharp corners=downhill,arc=7pt,boxrule=0pt,colback=sangvua,left=7pt,right=9pt}]}
-\csdef{sang@khung@neon}{\begin{tcolorbox}[sang@caud,colback=white,boxrule=0pt,frame hidden,sharp corners,coltitle=black,
-  borderline west={4pt}{0pt}{sangphu},borderline south={0.5pt}{0pt}{sangphu!60},
-  attach boxed title to top left={xshift=4pt,yshift*=-\tcboxedtitleheight/2},boxed title style={sharp corners,boxrule=0pt,colback=sangphu!35,left=5pt,right=5pt}]}
-% \sangkhungnoi{kiểu}: huyhieu, thenoi, tab, neon  (\sangkhungnoi[bt]{tab}{Bài} cho môi trường khác)
-\NewDocumentCommand{\sangkhungnoi}{O{ex} m O{Câu}}{%
-  \ifstrequal{#1}{ex}{\sang@khungnoi@extrue}{}%
-  \edef\sang@tam{\noexpand\createbox[#3]{#1}[\expandafter\noexpand\csname sang@khung@#2\endcsname]}\sang@tam}
+  boxed title style={arc=7pt,boxrule=0pt,left=5pt,right=5pt,interior style={left color=ndhdam,right color=ndhvua}}]}
+\csdef{ndh@khung@thenoi}{\begin{tcolorbox}[ndh@caud,colback=white,colframe=ndhnhat!70!ndhvua,boxrule=0.6pt,arc=7pt,coltitle=white,toptitle=2.5pt,bottomtitle=2.5pt,
+  title style={left color=ndhdam,right color=ndhvua},drop fuzzy shadow=ndhdam!30]}
+\csdef{ndh@khung@tab}{\begin{tcolorbox}[ndh@caud,colback=ndhnhat!60!white,colframe=ndhvua,boxrule=0pt,toprule=2pt,arc=0pt,outer arc=0pt,coltitle=white,top=6pt,
+  attach boxed title to top left={yshift=-0.5pt},boxed title style={sharp corners=downhill,arc=7pt,boxrule=0pt,colback=ndhvua,left=7pt,right=9pt}]}
+\csdef{ndh@khung@neon}{\begin{tcolorbox}[ndh@caud,colback=white,boxrule=0pt,frame hidden,sharp corners,coltitle=black,
+  borderline west={4pt}{0pt}{ndhphu},borderline south={0.5pt}{0pt}{ndhphu!60},
+  attach boxed title to top left={xshift=4pt,yshift*=-\tcboxedtitleheight/2},boxed title style={sharp corners,boxrule=0pt,colback=ndhphu!35,left=5pt,right=5pt}]}
+% \ndhkhungnoi{kiểu}: huyhieu, thenoi, tab, neon  (\ndhkhungnoi[bt]{tab}{Bài} cho môi trường khác)
+\NewDocumentCommand{\ndhkhungnoi}{O{ex} m O{Câu}}{%
+  \ifstrequal{#1}{ex}{\ndh@khungnoi@extrue}{}%
+  \edef\ndh@tam{\noexpand\createbox[#3]{#1}[\expandafter\noexpand\csname ndh@khung@#2\endcsname]}\ndh@tam}
 
-% ---- Tiêu đề phần: \sangkieuphan{kiểu}  vien, dai, the ----
-\csdef{sang@phan@vien}#1#2#3{\par\medskip\noindent\sangvien{sangdam}{white}{PHẦN #1}\ \textbf{\color{sangdam}#2} #3\par\nobreak\vskip2pt
-  \noindent\tikz{\shade[left color=sangvua,right color=white] (0,0) rectangle (\linewidth,0.07);}\par\smallskip}
-\csdef{sang@phan@dai}#1#2#3{\par\medskip\noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=5pt,interior style={left color=sangdam,right color=sangvua},colupper=white,left=9pt,top=4pt,bottom=4pt]
+% ---- Tiêu đề phần: \ndhkieuphan{kiểu}  vien, dai, the ----
+\csdef{ndh@phan@vien}#1#2#3{\par\medskip\noindent\ndhvien{ndhdam}{white}{PHẦN #1}\ \textbf{\color{ndhdam}#2} #3\par\nobreak\vskip2pt
+  \noindent\tikz{\shade[left color=ndhvua,right color=white] (0,0) rectangle (\linewidth,0.07);}\par\smallskip}
+\csdef{ndh@phan@dai}#1#2#3{\par\medskip\noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=5pt,interior style={left color=ndhdam,right color=ndhvua},colupper=white,left=9pt,top=4pt,bottom=4pt]
   \textbf{PHẦN #1. #2} #3\end{tcolorbox}}
-\csdef{sang@phan@the}#1#2#3{\par\medskip\noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=3pt,colback=sangnhat,borderline west={5pt}{0pt}{sangphu},left=11pt,top=4pt,bottom=4pt]
-  \textbf{\color{sangdam}PHẦN #1. #2} #3\end{tcolorbox}}
-\newcommand{\sangkieuphan}[1]{\renewcommand{\sangphan}{\csuse{sang@phan@#1}}}
+\csdef{ndh@phan@the}#1#2#3{\par\medskip\noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=3pt,colback=ndhnhat,borderline west={5pt}{0pt}{ndhphu},left=11pt,top=4pt,bottom=4pt]
+  \textbf{\color{ndhdam}PHẦN #1. #2} #3\end{tcolorbox}}
+\newcommand{\ndhkieuphan}[1]{\renewcommand{\ndhphan}{\csuse{ndh@phan@#1}}}
 
-% ---- Chân trang nổi: \sangchannoi{mã đề} ----
-\newcommand{\sangchannoi}[1]{%
+% ---- Chân trang nổi: \ndhchannoi{mã đề} ----
+\newcommand{\ndhchannoi}[1]{%
   \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}%
-  \fancyfoot[C]{\begin{tikzpicture}\shade[left color=white,right color=sangvua] (0,-0.03) rectangle (0.43\linewidth,0.03);
-    \shade[left color=sangvua,right color=white] (0.57\linewidth,-0.03) rectangle (\linewidth,0.03);
-    \node[fill=sangdam,text=white,rounded corners=8pt,font=\small\bfseries,inner xsep=9pt] at (0.5\linewidth,0) {\thepage/\pageref*{LastPage}};
-    \ifstrempty{#1}{}{\node[anchor=north east,text=sangdam,font=\footnotesize\bfseries] at (\linewidth,-0.1) {Mã đề #1};}\end{tikzpicture}}}
+  \fancyfoot[C]{\begin{tikzpicture}\shade[left color=white,right color=ndhvua] (0,-0.03) rectangle (0.43\linewidth,0.03);
+    \shade[left color=ndhvua,right color=white] (0.57\linewidth,-0.03) rectangle (\linewidth,0.03);
+    \node[fill=ndhdam,text=white,rounded corners=8pt,font=\small\bfseries,inner xsep=9pt] at (0.5\linewidth,0) {\thepage/\pageref*{LastPage}};
+    \ifstrempty{#1}{}{\node[anchor=north east,text=ndhdam,font=\footnotesize\bfseries] at (\linewidth,-0.1) {Mã đề #1};}\end{tikzpicture}}}
 
 % ---- Viền trang trang trí: song, luc, cham ----
-\csdef{sang@vien@song}{\begin{scope}[shift={(-0.55cm,-0.55cm)}]
-  \fill[sangvua,opacity=0.9] (0,\paperheight) -- (0,\paperheight-1.5cm) .. controls (2cm,\paperheight-0.2cm) and (4cm,\paperheight-1.1cm) .. (7cm,\paperheight) -- cycle;
-  \fill[sangphu,opacity=0.55] (0,\paperheight) -- (0,\paperheight-2.2cm) .. controls (1.4cm,\paperheight-0.5cm) and (3cm,\paperheight-0.9cm) .. (4.4cm,\paperheight) -- cycle;
-  \fill[sangvua,opacity=0.9] (\paperwidth,0) -- (\paperwidth,1.5cm) .. controls (\paperwidth-2cm,0.2cm) and (\paperwidth-4cm,1.1cm) .. (\paperwidth-7cm,0) -- cycle;
-  \fill[sangphu,opacity=0.55] (\paperwidth,0) -- (\paperwidth,2.2cm) .. controls (\paperwidth-1.4cm,0.5cm) and (\paperwidth-3cm,0.9cm) .. (\paperwidth-4.4cm,0) -- cycle;\end{scope}}
-\csdef{sang@vien@luc}{\begin{scope}[shift={(-0.55cm,-0.55cm)}]
+\csdef{ndh@vien@song}{\begin{scope}[shift={(-0.55cm,-0.55cm)}]
+  \fill[ndhvua,opacity=0.9] (0,\paperheight) -- (0,\paperheight-1.5cm) .. controls (2cm,\paperheight-0.2cm) and (4cm,\paperheight-1.1cm) .. (7cm,\paperheight) -- cycle;
+  \fill[ndhphu,opacity=0.55] (0,\paperheight) -- (0,\paperheight-2.2cm) .. controls (1.4cm,\paperheight-0.5cm) and (3cm,\paperheight-0.9cm) .. (4.4cm,\paperheight) -- cycle;
+  \fill[ndhvua,opacity=0.9] (\paperwidth,0) -- (\paperwidth,1.5cm) .. controls (\paperwidth-2cm,0.2cm) and (\paperwidth-4cm,1.1cm) .. (\paperwidth-7cm,0) -- cycle;
+  \fill[ndhphu,opacity=0.55] (\paperwidth,0) -- (\paperwidth,2.2cm) .. controls (\paperwidth-1.4cm,0.5cm) and (\paperwidth-3cm,0.9cm) .. (\paperwidth-4.4cm,0) -- cycle;\end{scope}}
+\csdef{ndh@vien@luc}{\begin{scope}[shift={(-0.55cm,-0.55cm)}]
   \foreach \x/\y/\o in {0.35/0.5/0.9,0.9/0.5/0.45,0.62/0.98/0.6,0.35/1.46/0.25,1.45/0.5/0.2}
-    {\node[regular polygon,regular polygon sides=6,minimum size=0.6cm,fill=sangvua,opacity=\o] at (\x cm,\paperheight-\y cm) {};
-     \node[regular polygon,regular polygon sides=6,minimum size=0.6cm,fill=sangphu,opacity=\o] at (\paperwidth-\x cm,\y cm) {};}\end{scope}}
+    {\node[regular polygon,regular polygon sides=6,minimum size=0.6cm,fill=ndhvua,opacity=\o] at (\x cm,\paperheight-\y cm) {};
+     \node[regular polygon,regular polygon sides=6,minimum size=0.6cm,fill=ndhphu,opacity=\o] at (\paperwidth-\x cm,\y cm) {};}\end{scope}}
 
-% ---- Tiêu đề chuyên đề kiểu nổi: \sangtieudenoi{nhãn}{Tiêu đề} ----
-\newcommand{\sangtieudenoi}[2]{%
-  \par\noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=14pt,interior style={left color=sangdam,right color=sangvua},colupper=white,halign=center,top=12pt,bottom=12pt,drop fuzzy shadow=sangdam!45,
+% ---- Tiêu đề chuyên đề kiểu nổi: \ndhtieudenoi{nhãn}{Tiêu đề} ----
+\newcommand{\ndhtieudenoi}[2]{%
+  \par\noindent\begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,arc=14pt,interior style={left color=ndhdam,right color=ndhvua},colupper=white,halign=center,top=12pt,bottom=12pt,drop fuzzy shadow=ndhdam!45,
     overlay={\begin{scope}\clip[rounded corners=14pt] (frame.south west) rectangle (frame.north east);
-      \fill[sangphu,opacity=0.75] ([xshift=-3.2cm]frame.south east) -- (frame.south east) -- ([yshift=1.7cm]frame.south east) -- cycle;
+      \fill[ndhphu,opacity=0.75] ([xshift=-3.2cm]frame.south east) -- (frame.south east) -- ([yshift=1.7cm]frame.south east) -- cycle;
       \foreach \x/\y/\r in {0.8/0.2/0.75,1.7/-0.1/0.35} \fill[white,opacity=0.12] ([xshift=\x cm,yshift=-\y cm]frame.north west) circle (\r);\end{scope}}]
     {\small\bfseries\MakeUppercase{#1}}\par\medskip{\LARGE\bfseries #2}
   \end{tcolorbox}\medskip}
 
 % ---- Hộp sư phạm nổi ----
-\tcbset{sang@hopnoi/.style={enhanced,breakable,colback=white,boxrule=0.7pt,arc=7pt,before skip=11pt,after skip=9pt,top=9pt,fonttitle=\bfseries,coltitle=white,
+\tcbset{ndh@hopnoi/.style={enhanced,breakable,colback=white,boxrule=0.7pt,arc=7pt,before skip=11pt,after skip=9pt,top=9pt,fonttitle=\bfseries,coltitle=white,
   attach boxed title to top left={xshift=10pt,yshift*=-\tcboxedtitleheight/2},drop fuzzy shadow=black!25}}
-\newtcolorbox{sanglythuyet}[1][Kiến thức trọng tâm]{sang@hopnoi,colframe=sangvua,boxed title style={arc=7pt,boxrule=0pt,interior style={left color=sangdam,right color=sangvua}},title={#1}}
-\newcounter{sangdangso}
-\newtcolorbox{sangdang}[1][]{sang@hopnoi,colframe=sangphu,colback=sangphu!6,before title={\stepcounter{sangdangso}},boxed title style={arc=7pt,boxrule=0pt,interior style={left color=sangvua,right color=sangphu}},title={Dạng \thesangdangso\ifstrempty{#1}{}{: #1}}}
-\newtcolorbox{sangluuy}[1][Lưu ý]{sang@hopnoi,colframe=orange!85!black,colback=orange!5,boxed title style={arc=7pt,boxrule=0pt,colback=orange!85!black},title={#1}}
+\newtcolorbox{ndhlythuyet}[1][Kiến thức trọng tâm]{ndh@hopnoi,colframe=ndhvua,boxed title style={arc=7pt,boxrule=0pt,interior style={left color=ndhdam,right color=ndhvua}},title={#1}}
+\newcounter{ndhdangso}
+\newtcolorbox{ndhdang}[1][]{ndh@hopnoi,colframe=ndhphu,colback=ndhphu!6,before title={\stepcounter{ndhdangso}},boxed title style={arc=7pt,boxrule=0pt,interior style={left color=ndhvua,right color=ndhphu}},title={Dạng \thendhdangso\ifstrempty{#1}{}{: #1}}}
+\newtcolorbox{ndhluuy}[1][Lưu ý]{ndh@hopnoi,colframe=orange!85!black,colback=orange!5,boxed title style={arc=7pt,boxrule=0pt,colback=orange!85!black},title={#1}}
 
 % ---- Bìa nổi: kimcuong, songlon, luc, neon, hoanghon ----
-\csdef{sang@nen@kimcuong}{\sang@chubia{white}{sangdam}
-  \fill[sangdam] (current page.north west) rectangle ([yshift=-17cm]current page.north east);
+\csdef{ndh@nen@kimcuong}{\ndh@chubia{white}{ndhdam}
+  \fill[ndhdam] (current page.north west) rectangle ([yshift=-17cm]current page.north east);
   \begin{scope}[shift={(current page.north west)}]
-    \fill[sangvua] (0,-17) -- (7,-12.5) -- (11,-17) -- cycle; \fill[sangphu] (7,-12.5) -- (11,-17) -- (14.5,-13.8) -- cycle;
-    \fill[sangvua!70!sangdam] (11,-17) -- (14.5,-13.8) -- (21,-17) -- cycle; \fill[sangphu!60!sangvua] (14.5,-13.8) -- (21,-9.5) -- (21,-17) -- cycle;
+    \fill[ndhvua] (0,-17) -- (7,-12.5) -- (11,-17) -- cycle; \fill[ndhphu] (7,-12.5) -- (11,-17) -- (14.5,-13.8) -- cycle;
+    \fill[ndhvua!70!ndhdam] (11,-17) -- (14.5,-13.8) -- (21,-17) -- cycle; \fill[ndhphu!60!ndhvua] (14.5,-13.8) -- (21,-9.5) -- (21,-17) -- cycle;
     \fill[white,opacity=0.07] (0,0) -- (9,0) -- (0,-9) -- cycle; \fill[white,opacity=0.10] (21,0) -- (12,0) -- (21,-6.5) -- cycle;
-    \fill[sangphu] (0,-17.25) -- (7,-12.75) -- (11,-17.25) -- (14.5,-14.05) -- (21,-17.25) -- (21,-17) -- (14.5,-13.8) -- (11,-17) -- (7,-12.5) -- (0,-17) -- cycle;
+    \fill[ndhphu] (0,-17.25) -- (7,-12.75) -- (11,-17.25) -- (14.5,-14.05) -- (21,-17.25) -- (21,-17) -- (14.5,-13.8) -- (11,-17) -- (7,-12.5) -- (0,-17) -- cycle;
   \end{scope}}
-\csdef{sang@nen@songlon}{\sang@chubia{white}{sangdam}
-  \shade[top color=sangdam,bottom color=sangvua] ([yshift=-17.5cm]current page.north west) rectangle (current page.north east);
+\csdef{ndh@nen@songlon}{\ndh@chubia{white}{ndhdam}
+  \shade[top color=ndhdam,bottom color=ndhvua] ([yshift=-17.5cm]current page.north west) rectangle (current page.north east);
   \begin{scope}[shift={([yshift=-17.5cm]current page.north west)}]
-    \fill[sangphu,opacity=0.5] (0,3.4) .. controls (5,6.2) and (10,0.6) .. (15,2.6) .. controls (18,3.8) and (20,2.2) .. (22,3) -- (22,0) -- (0,0) -- cycle;
+    \fill[ndhphu,opacity=0.5] (0,3.4) .. controls (5,6.2) and (10,0.6) .. (15,2.6) .. controls (18,3.8) and (20,2.2) .. (22,3) -- (22,0) -- (0,0) -- cycle;
     \fill[white,opacity=0.35] (0,1.9) .. controls (6,4.6) and (11,-0.8) .. (16,1.5) .. controls (18.6,2.7) and (20.5,1.2) .. (22,1.9) -- (22,0) -- (0,0) -- cycle;
     \fill[white] (0,0.7) .. controls (6,3) and (12,-1.6) .. (17,0.6) .. controls (19.4,1.6) and (21,0.4) .. (22,0.9) -- (22,-0.1) -- (0,-0.1) -- cycle;
   \end{scope}
   \foreach \x/\y/\r in {2/3/1.3,18.5/5.5/2.2,17/2.2/0.7,3.4/11/0.45} \fill[white,opacity=0.10] ([xshift=\x cm,yshift=-\y cm]current page.north west) circle (\r);}
-\csdef{sang@nen@luc}{\sang@chubia{sangdam}{white}
-  \fill[sangnhat] (current page.south west) rectangle (current page.north east);
-  \fill[sangdam] (current page.south west) rectangle ([yshift=7.6cm]current page.south east);
-  \fill[sangphu] ([yshift=7.6cm]current page.south west) rectangle ([yshift=7.9cm]current page.south east);
-  \foreach \x/\y/\c/\o in {2/2/sangvua/0.95,4.1/2/sangphu/0.8,3.05/3.8/sangdam/0.9,19/2.4/sangvua/0.5,17/1.2/sangphu/0.35,18/4.1/sangvua/0.2,16.9/22/sangvua/0.25,18.9/20.8/sangphu/0.5,19/23.4/sangdam/0.16}
+\csdef{ndh@nen@luc}{\ndh@chubia{ndhdam}{white}
+  \fill[ndhnhat] (current page.south west) rectangle (current page.north east);
+  \fill[ndhdam] (current page.south west) rectangle ([yshift=7.6cm]current page.south east);
+  \fill[ndhphu] ([yshift=7.6cm]current page.south west) rectangle ([yshift=7.9cm]current page.south east);
+  \foreach \x/\y/\c/\o in {2/2/ndhvua/0.95,4.1/2/ndhphu/0.8,3.05/3.8/ndhdam/0.9,19/2.4/ndhvua/0.5,17/1.2/ndhphu/0.35,18/4.1/ndhvua/0.2,16.9/22/ndhvua/0.25,18.9/20.8/ndhphu/0.5,19/23.4/ndhdam/0.16}
     \node[regular polygon,regular polygon sides=6,minimum size=2.35cm,fill=\c,opacity=\o] at ([xshift=\x cm,yshift=\y cm]current page.south west) {};}
-\csdef{sang@nen@neon}{\sang@chubia{white}{white}
-  \fill[black!90!sangdam] (current page.south west) rectangle (current page.north east);
-  \foreach \r/\o in {3/0.55,4.6/0.4,6.2/0.28,7.8/0.18,9.4/0.1} {\draw[sangphu,line width=1.6pt,opacity=\o] ([xshift=1cm,yshift=1cm]current page.south west) circle (\r);\draw[sangvua,line width=1.6pt,opacity=\o] ([xshift=-1cm,yshift=-1cm]current page.north east) circle (\r);}
-  \shade[left color=sangphu,right color=sangvua] ([xshift=5cm,yshift=-13cm]current page.north west) rectangle ([xshift=-5cm,yshift=-13.18cm]current page.north east);
-  \node[sangphu,opacity=0.5,font=\Large] at ([xshift=4cm,yshift=-18cm]current page.north west) {$\displaystyle\int_a^b f(x)\,\mathrm{d}x$};
-  \node[sangvua!60!white,opacity=0.5,font=\Large] at ([xshift=-4.4cm,yshift=-16.4cm]current page.north east) {$\mathrm{e}^{i\pi}+1=0$};
-  \node[sangphu,opacity=0.4,font=\large] at ([xshift=-5cm,yshift=-20.4cm]current page.north east) {$S=4\pi R^2$};}
-\csdef{sang@nen@hoanghon}{\sang@chubia{white}{white}
-  \shade[top color=sangdam,bottom color=sangphu] (current page.south west) rectangle (current page.north east);
-  \fill[sangvangsang,opacity=0.85] ([yshift=-16.4cm]current page.north) circle (2.7);
+\csdef{ndh@nen@neon}{\ndh@chubia{white}{white}
+  \fill[black!90!ndhdam] (current page.south west) rectangle (current page.north east);
+  \foreach \r/\o in {3/0.55,4.6/0.4,6.2/0.28,7.8/0.18,9.4/0.1} {\draw[ndhphu,line width=1.6pt,opacity=\o] ([xshift=1cm,yshift=1cm]current page.south west) circle (\r);\draw[ndhvua,line width=1.6pt,opacity=\o] ([xshift=-1cm,yshift=-1cm]current page.north east) circle (\r);}
+  \shade[left color=ndhphu,right color=ndhvua] ([xshift=5cm,yshift=-13cm]current page.north west) rectangle ([xshift=-5cm,yshift=-13.18cm]current page.north east);
+  \node[ndhphu,opacity=0.5,font=\Large] at ([xshift=4cm,yshift=-18cm]current page.north west) {$\displaystyle\int_a^b f(x)\,\mathrm{d}x$};
+  \node[ndhvua!60!white,opacity=0.5,font=\Large] at ([xshift=-4.4cm,yshift=-16.4cm]current page.north east) {$\mathrm{e}^{i\pi}+1=0$};
+  \node[ndhphu,opacity=0.4,font=\large] at ([xshift=-5cm,yshift=-20.4cm]current page.north east) {$S=4\pi R^2$};}
+\csdef{ndh@nen@hoanghon}{\ndh@chubia{white}{white}
+  \shade[top color=ndhdam,bottom color=ndhphu] (current page.south west) rectangle (current page.north east);
+  \fill[ndhvangtuoi,opacity=0.85] ([yshift=-16.4cm]current page.north) circle (2.7);
   \begin{scope}[shift={(current page.south west)}]
-    \fill[sangvua,opacity=0.75] (0,9.6) -- (4.6,13.4) -- (8.4,10) -- (12.6,14) -- (17,9.8) -- (21,12.2) -- (22,0) -- (0,0) -- cycle;
-    \fill[sangdam!80!black] (0,7.2) -- (6,10.6) -- (10.5,7.4) -- (15.2,10.4) -- (22,6.8) -- (22,0) -- (0,0) -- cycle;
+    \fill[ndhvua,opacity=0.75] (0,9.6) -- (4.6,13.4) -- (8.4,10) -- (12.6,14) -- (17,9.8) -- (21,12.2) -- (22,0) -- (0,0) -- cycle;
+    \fill[ndhdam!80!black] (0,7.2) -- (6,10.6) -- (10.5,7.4) -- (15.2,10.4) -- (22,6.8) -- (22,0) -- (0,0) -- cycle;
   \end{scope}}
 
 % ---- Mở chương nổi: song, the ----
-\csdef{sang@chuong@song}{\titleformat{\chapter}[display]{\normalfont}{}{0pt}{%
+\csdef{ndh@chuong@song}{\titleformat{\chapter}[display]{\normalfont}{}{0pt}{%
   \begin{tikzpicture}\begin{scope}\clip[rounded corners=10pt] (0,0) rectangle (\linewidth,3);
-  \shade[left color=sangdam,right color=sangvua] (0,0) rectangle (\linewidth,3);
-  \fill[sangphu,opacity=0.6] (0,0.5) .. controls (0.3\linewidth,1.6) and (0.55\linewidth,-0.4) .. (\linewidth,1.1) -- (\linewidth,0) -- (0,0) -- cycle;\end{scope}
+  \shade[left color=ndhdam,right color=ndhvua] (0,0) rectangle (\linewidth,3);
+  \fill[ndhphu,opacity=0.6] (0,0.5) .. controls (0.3\linewidth,1.6) and (0.55\linewidth,-0.4) .. (\linewidth,1.1) -- (\linewidth,0) -- (0,0) -- cycle;\end{scope}
   \node[white,anchor=west,font=\large\bfseries] at (0.6,2.2) {CHƯƠNG};
-  \node[white,anchor=east,font=\fontsize{60}{60}\selectfont\bfseries] at (\linewidth-0.6cm,1.6) {\thechapter};\end{tikzpicture}\endgraf\nobreak\vskip6pt\color{sangdam}\Huge\bfseries}}
-\csdef{sang@chuong@the}{\titleformat{\chapter}[display]{\normalfont\centering}{%
-  \begin{tikzpicture}\node[regular polygon,regular polygon sides=6,minimum size=2.5cm,fill=sangphu] at (0.12,-0.12) {};
-  \node[regular polygon,regular polygon sides=6,minimum size=2.5cm,fill=sangdam,text=white,font=\Huge\bfseries] {\thechapter};\end{tikzpicture}}{6pt}{\color{sangdam}\Huge\bfseries}[\vspace{7pt}\tikz{\shade[left color=sangphu,right color=sangvua,rounded corners=2pt] (0,0) rectangle (4.5,0.16);}]}
+  \node[white,anchor=east,font=\fontsize{60}{60}\selectfont\bfseries] at (\linewidth-0.6cm,1.6) {\thechapter};\end{tikzpicture}\endgraf\nobreak\vskip6pt\color{ndhdam}\Huge\bfseries}}
+\csdef{ndh@chuong@the}{\titleformat{\chapter}[display]{\normalfont\centering}{%
+  \begin{tikzpicture}\node[regular polygon,regular polygon sides=6,minimum size=2.5cm,fill=ndhphu] at (0.12,-0.12) {};
+  \node[regular polygon,regular polygon sides=6,minimum size=2.5cm,fill=ndhdam,text=white,font=\Huge\bfseries] {\thechapter};\end{tikzpicture}}{6pt}{\color{ndhdam}\Huge\bfseries}[\vspace{7pt}\tikz{\shade[left color=ndhphu,right color=ndhvua,rounded corners=2pt] (0,0) rectangle (4.5,0.16);}]}
 
-% ================= Thiết kế đề thi trực quan (S.Tex v1.2) =================
+% ================= Thiết kế đề thi trực quan (NDH tex v1.2) =================
 % Bảo vệ các nút TikZ của nhãn A-D, nhãn Câu, bảng Đ/S khỏi every node fill=tcbcolback của \createbox.
 \makeatletter
-\tikzset{sang@reset/.style={every node/.style={fill=none,draw=none,opacity=1,inner sep=0pt,outer sep=0pt}}}
+\tikzset{ndh@reset/.style={every node/.style={fill=none,draw=none,opacity=1,inner sep=0pt,outer sep=0pt}}}
 
-% Nếu ex_test đang ở trong tcolorbox (\sangkhungcau / \sangkhungnoi), bảng \choiceTFt không được mở longtable.
+% Nếu ex_test đang ở trong tcolorbox (\ndhkhungcau / \ndhkhungnoi), bảng \choiceTFt không được mở longtable.
 \AtBeginDocument{%
   \@ifpackageloaded{ex_test}{%
     \ifdef{\ifInMulticol}{%
@@ -548,100 +548,100 @@
   }{}%
 }
 
-% ---------------- 1. Chín kiểu Nhãn Câu (\sangnhancau) ----------------
-\newcommand{\sang@chuanhoa@nhancau}[1]{%
-  \def\sang@kieu@nhancau{#1}%
-  \ifstrequal{#1}{theme}{\def\sang@kieu@nhancau{mau}}{}%
-  \ifstrequal{#1}{plain}{\def\sang@kieu@nhancau{den}}{}%
-  \ifstrequal{#1}{pill}{\def\sang@kieu@nhancau{vien}}{}%
-  \ifstrequal{#1}{solid-pill}{\def\sang@kieu@nhancau{viendac}}{}%
-  \ifstrequal{#1}{badge}{\def\sang@kieu@nhancau{huyhieu}}{}%
-  \ifstrequal{#1}{underline}{\def\sang@kieu@nhancau{gachchan}}{}%
-  \ifstrequal{#1}{ribbon}{\def\sang@kieu@nhancau{ruybang}}{}%
-  \ifstrequal{#1}{flag}{\def\sang@kieu@nhancau{co}}{}%
-  \ifstrequal{#1}{spark}{\def\sang@kieu@nhancau{saovang}}{}%
+% ---------------- 1. Chín kiểu Nhãn Câu (\ndhnhancau) ----------------
+\newcommand{\ndh@chuanhoa@nhancau}[1]{%
+  \def\ndh@kieu@nhancau{#1}%
+  \ifstrequal{#1}{theme}{\def\ndh@kieu@nhancau{mau}}{}%
+  \ifstrequal{#1}{plain}{\def\ndh@kieu@nhancau{den}}{}%
+  \ifstrequal{#1}{pill}{\def\ndh@kieu@nhancau{vien}}{}%
+  \ifstrequal{#1}{solid-pill}{\def\ndh@kieu@nhancau{viendac}}{}%
+  \ifstrequal{#1}{badge}{\def\ndh@kieu@nhancau{huyhieu}}{}%
+  \ifstrequal{#1}{underline}{\def\ndh@kieu@nhancau{gachchan}}{}%
+  \ifstrequal{#1}{ribbon}{\def\ndh@kieu@nhancau{ruybang}}{}%
+  \ifstrequal{#1}{flag}{\def\ndh@kieu@nhancau{co}}{}%
+  \ifstrequal{#1}{spark}{\def\ndh@kieu@nhancau{saovang}}{}%
 }
 
-% \sang@ve@nhancau{Câu 1}{.}
-\newcommand{\sang@ve@nhancau}[2]{%
-  \ifcsdef{sang@nhancau@ve@\sang@kieu@nhancau}%
-    {\csuse{sang@nhancau@ve@\sang@kieu@nhancau}{#1}{#2}}%
-    {{\bfseries\color{sangdam}\sffamily #1#2}}%
+% \ndh@ve@nhancau{Câu 1}{.}
+\newcommand{\ndh@ve@nhancau}[2]{%
+  \ifcsdef{ndh@nhancau@ve@\ndh@kieu@nhancau}%
+    {\csuse{ndh@nhancau@ve@\ndh@kieu@nhancau}{#1}{#2}}%
+    {{\bfseries\color{ndhdam}\sffamily #1#2}}%
 }
-\csdef{sang@nhancau@ve@den}#1#2{{\bfseries\color{black}#1#2}}
-\csdef{sang@nhancau@ve@mau}#1#2{{\bfseries\sffamily\color{sangdam}#1#2}}
-\csdef{sang@nhancau@ve@khongchan}#1#2{{\bfseries\sffamily\color{sangdam}#1#2}}
-\csdef{sang@nhancau@ve@hoa}#1#2{{\bfseries\scshape\color{sangdam}#1#2}}
-\csdef{sang@nhancau@ve@nghieng}#1#2{{\bfseries\itshape\color{sangvua}#1#2}}
-\csdef{sang@nhancau@ve@vien}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]\node[fill=sangnhat,draw=sangvua,line width=0.65pt,rounded corners=5.5pt,inner xsep=5.5pt,inner ysep=2pt,text=sangdam,font=\bfseries\sffamily\small] (n) {#1#2};}
-\csdef{sang@nhancau@ve@viendac}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]\node[fill=sangdam,rounded corners=5.5pt,inner xsep=6pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\small] (n) {#1#2};}
-\csdef{sang@nhancau@ve@huyhieu}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]{%
-    \node[fill=sangnhat,draw=sangvua!55,line width=0.45pt,rounded corners=2.5pt,inner xsep=6pt,inner ysep=2.1pt,text=sangdam,font=\bfseries\sffamily\small] (n) {\hspace{2.2pt}#1#2};
-    \fill[sangdam] ([xshift=0.3pt]n.south west) rectangle ([xshift=2.8pt]n.north west);}}
-\csdef{sang@nhancau@ve@gachchan}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]{%
-    \node[inner xsep=1pt,inner ysep=1.6pt,text=sangdam,font=\bfseries\sffamily] (n) {#1#2};
-    \fill[sangvua,rounded corners=0.6pt] (n.south west) rectangle ([yshift=-1.5pt]n.south east);}}
-\csdef{sang@nhancau@ve@ruybang}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]{%
+\csdef{ndh@nhancau@ve@den}#1#2{{\bfseries\color{black}#1#2}}
+\csdef{ndh@nhancau@ve@mau}#1#2{{\bfseries\sffamily\color{ndhdam}#1#2}}
+\csdef{ndh@nhancau@ve@khongchan}#1#2{{\bfseries\sffamily\color{ndhdam}#1#2}}
+\csdef{ndh@nhancau@ve@hoa}#1#2{{\bfseries\scshape\color{ndhdam}#1#2}}
+\csdef{ndh@nhancau@ve@nghieng}#1#2{{\bfseries\itshape\color{ndhvua}#1#2}}
+\csdef{ndh@nhancau@ve@vien}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]\node[fill=ndhnhat,draw=ndhvua,line width=0.65pt,rounded corners=5.5pt,inner xsep=5.5pt,inner ysep=2pt,text=ndhdam,font=\bfseries\sffamily\small] (n) {#1#2};}
+\csdef{ndh@nhancau@ve@viendac}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]\node[fill=ndhdam,rounded corners=5.5pt,inner xsep=6pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\small] (n) {#1#2};}
+\csdef{ndh@nhancau@ve@huyhieu}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]{%
+    \node[fill=ndhnhat,draw=ndhvua!55,line width=0.45pt,rounded corners=2.5pt,inner xsep=6pt,inner ysep=2.1pt,text=ndhdam,font=\bfseries\sffamily\small] (n) {\hspace{2.2pt}#1#2};
+    \fill[ndhdam] ([xshift=0.3pt]n.south west) rectangle ([xshift=2.8pt]n.north west);}}
+\csdef{ndh@nhancau@ve@gachchan}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]{%
+    \node[inner xsep=1pt,inner ysep=1.6pt,text=ndhdam,font=\bfseries\sffamily] (n) {#1#2};
+    \fill[ndhvua,rounded corners=0.6pt] (n.south west) rectangle ([yshift=-1.5pt]n.south east);}}
+\csdef{ndh@nhancau@ve@ruybang}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]{%
     \node[opacity=0,inner xsep=6pt,inner ysep=2.2pt,font=\bfseries\sffamily\small] (n) {#1\hspace{3pt}};
-    \fill[sangdam] (n.south west)--(n.north west)--([xshift=-3.6pt]n.north east)--(n.east)--([xshift=-3.6pt]n.south east)--cycle;
+    \fill[ndhdam] (n.south west)--(n.north west)--([xshift=-3.6pt]n.north east)--(n.east)--([xshift=-3.6pt]n.south east)--cycle;
     \node[inner xsep=5.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\small,anchor=west] at (n.west) {#1};}}
-\csdef{sang@nhancau@ve@co}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]{%
+\csdef{ndh@nhancau@ve@co}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]{%
     \node[opacity=0,inner xsep=6pt,inner ysep=2.2pt,font=\bfseries\sffamily\small] (n) {#1\hspace{4pt}};
-    \fill[sangdam] (n.south west)--(n.north west)--(n.north east)--([xshift=-3.6pt]n.east)--(n.south east)--cycle;
+    \fill[ndhdam] (n.south west)--(n.north west)--(n.north east)--([xshift=-3.6pt]n.east)--(n.south east)--cycle;
     \node[inner xsep=5.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\small,anchor=west] at (n.west) {#1};}}
-\csdef{sang@nhancau@ve@saovang}#1#2{%
-  \tikz[sang@reset,baseline=(n.base)]{%
-    \node[fill=sangdam,rounded corners=3.5pt,inner xsep=5.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\small] (n) {\hspace{9pt}#1};
-    \node[star,star points=5,star point ratio=2.25,fill=sangvangsang,minimum size=7.2pt,inner sep=0pt,anchor=west] at ([xshift=3.4pt]n.west) {};}}
+\csdef{ndh@nhancau@ve@saovang}#1#2{%
+  \tikz[ndh@reset,baseline=(n.base)]{%
+    \node[fill=ndhdam,rounded corners=3.5pt,inner xsep=5.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\small] (n) {\hspace{9pt}#1};
+    \node[star,star points=5,star point ratio=2.25,fill=ndhvangtuoi,minimum size=7.2pt,inner sep=0pt,anchor=west] at ([xshift=3.4pt]n.west) {};}}
 
-\newif\ifsang@co@ntheorem\sang@co@ntheoremfalse
-\@ifpackageloaded{ntheorem}{\sang@co@ntheoremtrue}{}
-\ifsang@co@ntheorem
-\newtheoremstyle{sangimmini}
-  {\item[\hskip\labelsep \sang@ve@nhancau{##1\ ##2}{\theorem@separator}]%
+\newif\ifndh@co@ntheorem\ndh@co@ntheoremfalse
+\@ifpackageloaded{ntheorem}{\ndh@co@ntheoremtrue}{}
+\ifndh@co@ntheorem
+\newtheoremstyle{ndhimmini}
+  {\item[\hskip\labelsep \ndh@ve@nhancau{##1\ ##2}{\theorem@separator}]%
     \def\thindent{%
-      \setbox0\vbox{\hbox{\leavevmode\unskip\sang@ve@nhancau{##1\ ##2}{\theorem@separator}\ignorespaces}}%
+      \setbox0\vbox{\hbox{\leavevmode\unskip\ndh@ve@nhancau{##1\ ##2}{\theorem@separator}\ignorespaces}}%
       \hspace*{\wd0}}%
     \gdef\labelthm{##1}%
-    \gdef\labelthmfull{\mbox{\sang@ve@nhancau{##1\ ##2}{\theorem@separator}\,\ }}%
+    \gdef\labelthmfull{\mbox{\ndh@ve@nhancau{##1\ ##2}{\theorem@separator}\,\ }}%
   }%
   {%
     \ifnum\exbreak=0\relax
       \ifnum\explain=0\relax
-        \setbox1=\vbox{\hbox{\sang@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}\ignorespaces}}%
+        \setbox1=\vbox{\hbox{\ndh@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}\ignorespaces}}%
         \ifdim\wd1>0.6\linewidth\relax
-          \item\parbox{\linewidth}{\sang@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}}%
+          \item\parbox{\linewidth}{\ndh@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}}%
           \def\hfillenum{}\def\thindent{}\gdef\labelthmfull{}%
         \else
-          \item[\hskip\labelsep \sang@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}]%
+          \item[\hskip\labelsep \ndh@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}]%
           \def\hfillenum{\hfill}%
           \def\thindent{%
-            \setbox0\vbox{\hbox{\leavevmode\unskip\sang@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}\ignorespaces}}%
+            \setbox0\vbox{\hbox{\leavevmode\unskip\ndh@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}\ignorespaces}}%
             \hspace*{\wd0}}%
-          \gdef\labelthmfull{\mbox{\sang@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}\,\ }}%
+          \gdef\labelthmfull{\mbox{\ndh@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}\,\ }}%
         \fi
         \gdef\labelex{}%
       \else
-        \item[\hskip\labelsep \sang@ve@nhancau{##1\ ##2}{\theorem@separator}]%
+        \item[\hskip\labelsep \ndh@ve@nhancau{##1\ ##2}{\theorem@separator}]%
         \def\hfillenum{\hfill}%
         \def\thindent{%
-          \setbox0\vbox{\hbox{\leavevmode\unskip\sang@ve@nhancau{##1\ ##2}{\theorem@separator}\ignorespaces}}%
+          \setbox0\vbox{\hbox{\leavevmode\unskip\ndh@ve@nhancau{##1\ ##2}{\theorem@separator}\ignorespaces}}%
           \hspace*{\wd0}}%
-        \gdef\labelthmfull{\mbox{\sang@ve@nhancau{##1\ ##2}{\theorem@separator}\,\ }}%
+        \gdef\labelthmfull{\mbox{\ndh@ve@nhancau{##1\ ##2}{\theorem@separator}\,\ }}%
         \gdef\labelex{\begin{flushright}\vspace*{-5pt}\textit{\color{red}\textbf{(##3)}}\vspace*{-5pt}\end{flushright}}%
       \fi
     \else
       \ifnum\explain=0\relax
-        \item\parbox{\linewidth}{\sang@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}}%
+        \item\parbox{\linewidth}{\ndh@ve@nhancau{##1\ ##2\ (##3)}{\theorem@separator}}%
         \gdef\labelex{}%
       \else
-        \item[\hskip\labelsep \sang@ve@nhancau{##1\ ##2}{\theorem@separator}]%
+        \item[\hskip\labelsep \ndh@ve@nhancau{##1\ ##2}{\theorem@separator}]%
         \gdef\labelex{\begin{flushright}\vspace*{-5pt}\textit{\color{red}\textbf{(##3)}}\vspace*{-5pt}\end{flushright}}%
       \fi
     \fi
@@ -649,184 +649,184 @@
   }
 \fi
 
-\newcommand{\sang@kichhoat@nhancau}{%
+\newcommand{\ndh@kichhoat@nhancau}{%
   \@ifpackageloaded{ex_test}{%
-    \ifsang@co@ntheorem
-      \ifsang@khungnoi@ex\else
-        \ifsang@da@caithm\else
-          \sang@da@caithmtrue
-          \theoremstyle{sangimmini}\theoremseparator{.}\theorembodyfont{\rm}%
+    \ifndh@co@ntheorem
+      \ifndh@khungnoi@ex\else
+        \ifndh@da@caithm\else
+          \ndh@da@caithmtrue
+          \theoremstyle{ndhimmini}\theoremseparator{.}\theorembodyfont{\rm}%
           \renewtheorem{ex}{\nameex}%
           \ifdef{\printex}{\renewtheorem{printex}{\nameprintex}}{}%
         \fi
       \fi
     \else
-      \ifcsdef{sang@nhan@\sang@kieu@nhancau}{%
-        \renewcommand{\nameex}{\csuse{sang@nhan@\sang@kieu@nhancau}Câu}%
-      }{\renewcommand{\nameex}{\color{sangdam}\sffamily Câu}}%
+      \ifcsdef{ndh@nhan@\ndh@kieu@nhancau}{%
+        \renewcommand{\nameex}{\csuse{ndh@nhan@\ndh@kieu@nhancau}Câu}%
+      }{\renewcommand{\nameex}{\color{ndhdam}\sffamily Câu}}%
     \fi
   }{}%
 }
-\newcommand{\sang@dat@nhancau}[1]{%
-  \sang@chuanhoa@nhancau{#1}%
-  \ifsang@indoc \sang@kichhoat@nhancau \else \AtBeginDocument{\sang@kichhoat@nhancau}\fi
+\newcommand{\ndh@dat@nhancau}[1]{%
+  \ndh@chuanhoa@nhancau{#1}%
+  \ifndh@indoc \ndh@kichhoat@nhancau \else \AtBeginDocument{\ndh@kichhoat@nhancau}\fi
 }
 
-% ---------------- 2. Mười sáu kiểu Nhãn phương án A-D (\sangnhanpa) ----------------
+% ---------------- 2. Mười sáu kiểu Nhãn phương án A-D (\ndhnhanpa) ----------------
 % Kiểu: thuong (plain), theomau (theme), ngoac (paren), tron (circle), trondac (solid-circle),
 %       trondoi (double-circle), vuong (square), vuongbo (rounded-square), vuongdac (solid-square),
 %       thoi (diamond), thoidac (solid-diamond), lucgiac (hexagon), lucgiacdac (solid-hexagon),
 %       ngugiac (pentagon), ngugiacdac (solid-pentagon), tamgiac (triangle), tamgiacdac (solid-triangle),
 %       vien (pill), saovang (star)
-\def\sang@kieu@pa{}
-\newif\ifsang@pa@hooked\sang@pa@hookedfalse
+\def\ndh@kieu@pa{}
+\newif\ifndh@pa@hooked\ndh@pa@hookedfalse
 
-\newcommand{\sang@chuanhoa@pa}[1]{%
-  \def\sang@kieu@pa{#1}%
-  \ifstrequal{#1}{plain}{\def\sang@kieu@pa{thuong}}{}%
-  \ifstrequal{#1}{theme}{\def\sang@kieu@pa{theomau}}{}%
-  \ifstrequal{#1}{paren}{\def\sang@kieu@pa{ngoac}}{}%
-  \ifstrequal{#1}{circle}{\def\sang@kieu@pa{tron}}{}%
-  \ifstrequal{#1}{solid-circle}{\def\sang@kieu@pa{trondac}}{}%
-  \ifstrequal{#1}{double-circle}{\def\sang@kieu@pa{trondoi}}{}%
-  \ifstrequal{#1}{square}{\def\sang@kieu@pa{vuong}}{}%
-  \ifstrequal{#1}{rounded-square}{\def\sang@kieu@pa{vuongbo}}{}%
-  \ifstrequal{#1}{solid-square}{\def\sang@kieu@pa{vuongdac}}{}%
-  \ifstrequal{#1}{diamond}{\def\sang@kieu@pa{thoi}}{}%
-  \ifstrequal{#1}{solid-diamond}{\def\sang@kieu@pa{thoidac}}{}%
-  \ifstrequal{#1}{hexagon}{\def\sang@kieu@pa{lucgiac}}{}%
-  \ifstrequal{#1}{solid-hexagon}{\def\sang@kieu@pa{lucgiacdac}}{}%
-  \ifstrequal{#1}{pentagon}{\def\sang@kieu@pa{ngugiac}}{}%
-  \ifstrequal{#1}{solid-pentagon}{\def\sang@kieu@pa{ngugiacdac}}{}%
-  \ifstrequal{#1}{triangle}{\def\sang@kieu@pa{tamgiac}}{}%
-  \ifstrequal{#1}{solid-triangle}{\def\sang@kieu@pa{tamgiacdac}}{}%
-  \ifstrequal{#1}{pill}{\def\sang@kieu@pa{vien}}{}%
-  \ifstrequal{#1}{star}{\def\sang@kieu@pa{saovang}}{}%
+\newcommand{\ndh@chuanhoa@pa}[1]{%
+  \def\ndh@kieu@pa{#1}%
+  \ifstrequal{#1}{plain}{\def\ndh@kieu@pa{thuong}}{}%
+  \ifstrequal{#1}{theme}{\def\ndh@kieu@pa{theomau}}{}%
+  \ifstrequal{#1}{paren}{\def\ndh@kieu@pa{ngoac}}{}%
+  \ifstrequal{#1}{circle}{\def\ndh@kieu@pa{tron}}{}%
+  \ifstrequal{#1}{solid-circle}{\def\ndh@kieu@pa{trondac}}{}%
+  \ifstrequal{#1}{double-circle}{\def\ndh@kieu@pa{trondoi}}{}%
+  \ifstrequal{#1}{square}{\def\ndh@kieu@pa{vuong}}{}%
+  \ifstrequal{#1}{rounded-square}{\def\ndh@kieu@pa{vuongbo}}{}%
+  \ifstrequal{#1}{solid-square}{\def\ndh@kieu@pa{vuongdac}}{}%
+  \ifstrequal{#1}{diamond}{\def\ndh@kieu@pa{thoi}}{}%
+  \ifstrequal{#1}{solid-diamond}{\def\ndh@kieu@pa{thoidac}}{}%
+  \ifstrequal{#1}{hexagon}{\def\ndh@kieu@pa{lucgiac}}{}%
+  \ifstrequal{#1}{solid-hexagon}{\def\ndh@kieu@pa{lucgiacdac}}{}%
+  \ifstrequal{#1}{pentagon}{\def\ndh@kieu@pa{ngugiac}}{}%
+  \ifstrequal{#1}{solid-pentagon}{\def\ndh@kieu@pa{ngugiacdac}}{}%
+  \ifstrequal{#1}{triangle}{\def\ndh@kieu@pa{tamgiac}}{}%
+  \ifstrequal{#1}{solid-triangle}{\def\ndh@kieu@pa{tamgiacdac}}{}%
+  \ifstrequal{#1}{pill}{\def\ndh@kieu@pa{vien}}{}%
+  \ifstrequal{#1}{star}{\def\ndh@kieu@pa{saovang}}{}%
 }
 
 % #1 = 0 (thường) hoặc 1 (đáp án đúng khi bật color/solcolor), #2 = A/B/C/D
-\newcommand{\sang@render@pa}[2]{%
+\newcommand{\ndh@render@pa}[2]{%
   \ifnum#1=1\relax
-    \colorlet{sang@pa@vi}{red!80!black}%
-    \colorlet{sang@pa@nen}{yellow!45}%
-    \colorlet{sang@pa@dac}{red!82!black}%
-    \colorlet{sang@pa@chu}{red!82!black}%
+    \colorlet{ndh@pa@vi}{red!80!black}%
+    \colorlet{ndh@pa@nen}{yellow!45}%
+    \colorlet{ndh@pa@dac}{red!82!black}%
+    \colorlet{ndh@pa@chu}{red!82!black}%
   \else
-    \colorlet{sang@pa@vi}{sangdam}%
-    \colorlet{sang@pa@nen}{white}%
-    \colorlet{sang@pa@dac}{sangdam}%
-    \colorlet{sang@pa@chu}{sangdam}%
+    \colorlet{ndh@pa@vi}{ndhdam}%
+    \colorlet{ndh@pa@nen}{white}%
+    \colorlet{ndh@pa@dac}{ndhdam}%
+    \colorlet{ndh@pa@chu}{ndhdam}%
   \fi
-  \ifcsdef{sang@pa@ve@\sang@kieu@pa}%
-    {\csuse{sang@pa@ve@\sang@kieu@pa}{#1}{#2}}%
+  \ifcsdef{ndh@pa@ve@\ndh@kieu@pa}%
+    {\csuse{ndh@pa@ve@\ndh@kieu@pa}{#1}{#2}}%
     {\ifnum#1=1\relax\squareEX{\bfseries #2}\else\textbf{#2.}\fi}%
 }
 
-\csdef{sang@pa@ve@thuong}#1#2{\ifnum#1=1\relax\squareEX{\bfseries #2}\else\textbf{#2.}\fi}
-\csdef{sang@pa@ve@theomau}#1#2{\ifnum#1=1\relax\squareEX{\bfseries #2}\else{\color{sangdam}\bfseries #2.}\fi}
-\csdef{sang@pa@ve@ngoac}#1#2{\ifnum#1=1\relax\squareEX{\bfseries #2}\else{\color{sangdam}\bfseries #2)}\fi}
-\csdef{sang@pa@ve@tron}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \filldraw[fill=sang@pa@nen,draw=sang@pa@vi,line width=0.7pt] (0,0) circle (0.64em);
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@trondac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \fill[sang@pa@dac] (0,0) circle (0.66em);
+\csdef{ndh@pa@ve@thuong}#1#2{\ifnum#1=1\relax\squareEX{\bfseries #2}\else\textbf{#2.}\fi}
+\csdef{ndh@pa@ve@theomau}#1#2{\ifnum#1=1\relax\squareEX{\bfseries #2}\else{\color{ndhdam}\bfseries #2.}\fi}
+\csdef{ndh@pa@ve@ngoac}#1#2{\ifnum#1=1\relax\squareEX{\bfseries #2}\else{\color{ndhdam}\bfseries #2)}\fi}
+\csdef{ndh@pa@ve@tron}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \filldraw[fill=ndh@pa@nen,draw=ndh@pa@vi,line width=0.7pt] (0,0) circle (0.64em);
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@trondac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \fill[ndh@pa@dac] (0,0) circle (0.66em);
     \node[text=white,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@trondoi}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \filldraw[fill=sang@pa@nen,draw=sang@pa@vi,line width=0.7pt] (0,0) circle (0.70em);
-    \draw[sang@pa@vi!65,line width=0.45pt] (0,0) circle (0.54em);
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@vuong}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \filldraw[fill=sang@pa@nen,draw=sang@pa@vi,line width=0.7pt] (-0.62em,-0.62em) rectangle (0.62em,0.62em);
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@vuongbo}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \ifnum#1=0\relax\colorlet{sang@pa@nen}{sangnhat}\colorlet{sang@pa@vi}{sangvua}\fi
-    \filldraw[fill=sang@pa@nen,draw=sang@pa@vi,line width=0.65pt,rounded corners=2.4pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@vuongdac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \fill[sang@pa@dac,rounded corners=2.4pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);
+\csdef{ndh@pa@ve@trondoi}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \filldraw[fill=ndh@pa@nen,draw=ndh@pa@vi,line width=0.7pt] (0,0) circle (0.70em);
+    \draw[ndh@pa@vi!65,line width=0.45pt] (0,0) circle (0.54em);
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@vuong}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \filldraw[fill=ndh@pa@nen,draw=ndh@pa@vi,line width=0.7pt] (-0.62em,-0.62em) rectangle (0.62em,0.62em);
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@vuongbo}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \ifnum#1=0\relax\colorlet{ndh@pa@nen}{ndhnhat}\colorlet{ndh@pa@vi}{ndhvua}\fi
+    \filldraw[fill=ndh@pa@nen,draw=ndh@pa@vi,line width=0.65pt,rounded corners=2.4pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@vuongdac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \fill[ndh@pa@dac,rounded corners=2.4pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);
     \node[text=white,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@vien}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \ifnum#1=0\relax\colorlet{sang@pa@nen}{sangnhat}\colorlet{sang@pa@vi}{sangvua}\fi
-    \filldraw[fill=sang@pa@nen,draw=sang@pa@vi,line width=0.65pt,rounded corners=5pt] (-0.78em,-0.58em) rectangle (0.78em,0.58em);
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@thoi}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[diamond,draw=sang@pa@vi,fill=sang@pa@nen,line width=0.68pt,minimum size=1.44em] at (0,0) {};
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@thoidac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[diamond,fill=sang@pa@dac,minimum size=1.46em] at (0,0) {};
+\csdef{ndh@pa@ve@vien}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \ifnum#1=0\relax\colorlet{ndh@pa@nen}{ndhnhat}\colorlet{ndh@pa@vi}{ndhvua}\fi
+    \filldraw[fill=ndh@pa@nen,draw=ndh@pa@vi,line width=0.65pt,rounded corners=5pt] (-0.78em,-0.58em) rectangle (0.78em,0.58em);
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\footnotesize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@thoi}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[diamond,draw=ndh@pa@vi,fill=ndh@pa@nen,line width=0.68pt,minimum size=1.44em] at (0,0) {};
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@thoidac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[diamond,fill=ndh@pa@dac,minimum size=1.46em] at (0,0) {};
     \node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@lucgiac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[regular polygon,regular polygon sides=6,draw=sang@pa@vi,fill=sang@pa@nen,line width=0.68pt,minimum size=1.42em] at (0,0) {};
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@lucgiacdac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[regular polygon,regular polygon sides=6,fill=sang@pa@dac,minimum size=1.44em] at (0,0) {};
+\csdef{ndh@pa@ve@lucgiac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[regular polygon,regular polygon sides=6,draw=ndh@pa@vi,fill=ndh@pa@nen,line width=0.68pt,minimum size=1.42em] at (0,0) {};
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
+\csdef{ndh@pa@ve@lucgiacdac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[regular polygon,regular polygon sides=6,fill=ndh@pa@dac,minimum size=1.44em] at (0,0) {};
     \node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {#2};}}
-\csdef{sang@pa@ve@ngugiac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[regular polygon,regular polygon sides=5,draw=sang@pa@vi,fill=sang@pa@nen,line width=0.68pt,minimum size=1.46em] at (0,0) {};
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,-0.04ex) {#2};}}
-\csdef{sang@pa@ve@ngugiacdac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[regular polygon,regular polygon sides=5,fill=sang@pa@dac,minimum size=1.48em] at (0,0) {};
+\csdef{ndh@pa@ve@ngugiac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[regular polygon,regular polygon sides=5,draw=ndh@pa@vi,fill=ndh@pa@nen,line width=0.68pt,minimum size=1.46em] at (0,0) {};
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,-0.04ex) {#2};}}
+\csdef{ndh@pa@ve@ngugiacdac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[regular polygon,regular polygon sides=5,fill=ndh@pa@dac,minimum size=1.48em] at (0,0) {};
     \node[text=white,font=\bfseries\sffamily\scriptsize] at (0,-0.04ex) {#2};}}
-\csdef{sang@pa@ve@tamgiac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[regular polygon,regular polygon sides=3,draw=sang@pa@vi,fill=sang@pa@nen,line width=0.68pt,minimum size=1.68em] at (0,0.08ex) {};
-    \node[text=sang@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,-0.16ex) {#2};}}
-\csdef{sang@pa@ve@tamgiacdac}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \node[regular polygon,regular polygon sides=3,fill=sang@pa@dac,minimum size=1.70em] at (0,0.08ex) {};
+\csdef{ndh@pa@ve@tamgiac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[regular polygon,regular polygon sides=3,draw=ndh@pa@vi,fill=ndh@pa@nen,line width=0.68pt,minimum size=1.68em] at (0,0.08ex) {};
+    \node[text=ndh@pa@chu,font=\bfseries\sffamily\scriptsize] at (0,-0.16ex) {#2};}}
+\csdef{ndh@pa@ve@tamgiacdac}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \node[regular polygon,regular polygon sides=3,fill=ndh@pa@dac,minimum size=1.70em] at (0,0.08ex) {};
     \node[text=white,font=\bfseries\sffamily\scriptsize] at (0,-0.16ex) {#2};}}
-\csdef{sang@pa@ve@saovang}#1#2{%
-  \tikz[sang@reset,baseline=-0.58ex]{%
-    \fill[sang@pa@dac,rounded corners=2.6pt] (-0.66em,-0.62em) rectangle (0.66em,0.62em);
-    \node[star,star points=5,star point ratio=2.2,fill=sangvangsang,minimum size=4.6pt] at (0.44em,0.42em) {};
+\csdef{ndh@pa@ve@saovang}#1#2{%
+  \tikz[ndh@reset,baseline=-0.58ex]{%
+    \fill[ndh@pa@dac,rounded corners=2.6pt] (-0.66em,-0.62em) rectangle (0.66em,0.62em);
+    \node[star,star points=5,star point ratio=2.2,fill=ndhvangtuoi,minimum size=4.6pt] at (0.44em,0.42em) {};
     \node[text=white,font=\bfseries\sffamily\footnotesize] at (-0.04em,-0.02em) {#2};}}
 
-\newcommand{\sang@capnhat@pa}{%
+\newcommand{\ndh@capnhat@pa}{%
   \@ifpackageloaded{ex_test}{%
-    \ifdefempty{\sang@kieu@pa}{}{%
-      \settowidth{\widthalphaF}{\sang@render@pa{0}{A}}%
-      \settowidth{\widthalphaT}{\sang@render@pa{1}{A}}%
+    \ifdefempty{\ndh@kieu@pa}{}{%
+      \settowidth{\widthalphaF}{\ndh@render@pa{0}{A}}%
+      \settowidth{\widthalphaT}{\ndh@render@pa{1}{A}}%
       \setlength{\widthalpha}{\widthalphaF}%
       \ifdim\widthalpha<\widthalphaT\setlength{\widthalpha}{\widthalphaT}\fi
       \ifdim\widthalpha<1.1em\setlength{\widthalpha}{1.1em}\fi
-      \renewcommand{\FalseEX}{\stepcounter{dapan}\sang@render@pa{0}{\Alph{dapan}}\ignorespaces}%
+      \renewcommand{\FalseEX}{\stepcounter{dapan}\ndh@render@pa{0}{\Alph{dapan}}\ignorespaces}%
       \if@extest@showcolor
-        \renewcommand{\TrueEX}{\stepcounter{dapan}\sang@render@pa{1}{\Alph{dapan}}\ignorespaces}%
+        \renewcommand{\TrueEX}{\stepcounter{dapan}\ndh@render@pa{1}{\Alph{dapan}}\ignorespaces}%
       \else
         \renewcommand{\TrueEX}{\FalseEX}%
       \fi
     }%
   }{}%
 }
-\newcommand{\sang@moc@pa}{%
+\newcommand{\ndh@moc@pa}{%
   \@ifpackageloaded{ex_test}{%
-    \ifsang@pa@hooked\else
-      \sang@pa@hookedtrue
-      \appto\exedethi{\sang@capnhat@pa}%
-      \appto\execolor{\sang@capnhat@pa}%
+    \ifndh@pa@hooked\else
+      \ndh@pa@hookedtrue
+      \appto\exedethi{\ndh@capnhat@pa}%
+      \appto\execolor{\ndh@capnhat@pa}%
     \fi
-    \sang@capnhat@pa
+    \ndh@capnhat@pa
   }{}%
 }
-\newcommand{\sangnhanpa}[1]{%
-  \sang@chuanhoa@pa{#1}%
-  \ifsang@indoc \sang@moc@pa \else \AtBeginDocument{\sang@moc@pa}\fi
+\newcommand{\ndhnhanpa}[1]{%
+  \ndh@chuanhoa@pa{#1}%
+  \ifndh@indoc \ndh@moc@pa \else \AtBeginDocument{\ndh@moc@pa}\fi
 }
 
-% ---------------- 3. Mười tám kiểu Trắc nghiệm Đúng/Sai (\sangkieuds) ----------------
+% ---------------- 3. Mười tám kiểu Trắc nghiệm Đúng/Sai (\ndhkieuds) ----------------
 % Kiểu: otach (cells), vongtron (circles), bang (table/t), danhsach (list/0),
 %       vien (pill), hiendai (modern), toigian (minimal), danhdau (bookmark),
 %       thumuc (folder), thoi (diamond), chuyensac (gradient), tich (checklist),
@@ -834,85 +834,85 @@
 %       phieuomr (omr), ruybang (ribbon), huyhieu (badge),
 %       bangoroi (cells4), bangoroidam (cells4bold), bangoroixanhdo (cells4gr), bangoroimau (cells4rainbow),
 %       cùng bang1 (1t), bang2 (2t) tương thích ex_test.
-\def\sang@kieu@ds{}
-\newif\ifsang@ds@saved\sang@ds@savedfalse
-\newif\ifsang@ds@true\sang@ds@truefalse
-\newsavebox{\sang@box@dslbl}
-\newsavebox{\sang@box@dsctrl}
-\newsavebox{\sang@box@dsbody}
-\newlength{\sang@w@dsbody}
-\newdimen\sang@h@dsrow
-\newdimen\sang@h@dsmid
-\newdimen\sang@w@oroia
-\newdimen\sang@w@oroib
-\newdimen\sang@w@oroic
-\newdimen\sang@x@oroib
-\newdimen\sang@x@oroibr
-\newdimen\sang@x@oroic
-\newdimen\sang@x@oroicr
-\newdimen\sang@x@oroid
-\newdimen\sang@x@oroidr
-\newdimen\sang@m@oroia
-\newdimen\sang@m@oroib
-\newdimen\sang@m@oroic
-\newdimen\sang@m@oroid
-\newdimen\sang@x@oroibl
-\newcount\sang@cnt@ds
+\def\ndh@kieu@ds{}
+\newif\ifndh@ds@saved\ndh@ds@savedfalse
+\newif\ifndh@ds@true\ndh@ds@truefalse
+\newsavebox{\ndh@box@dslbl}
+\newsavebox{\ndh@box@dsctrl}
+\newsavebox{\ndh@box@dsbody}
+\newlength{\ndh@w@dsbody}
+\newdimen\ndh@h@dsrow
+\newdimen\ndh@h@dsmid
+\newdimen\ndh@w@oroia
+\newdimen\ndh@w@oroib
+\newdimen\ndh@w@oroic
+\newdimen\ndh@x@oroib
+\newdimen\ndh@x@oroibr
+\newdimen\ndh@x@oroic
+\newdimen\ndh@x@oroicr
+\newdimen\ndh@x@oroid
+\newdimen\ndh@x@oroidr
+\newdimen\ndh@m@oroia
+\newdimen\ndh@m@oroib
+\newdimen\ndh@m@oroic
+\newdimen\ndh@m@oroid
+\newdimen\ndh@x@oroibl
+\newcount\ndh@cnt@ds
 
-\newcommand{\sang@luugoc@ds}{%
+\newcommand{\ndh@luugoc@ds}{%
   \@ifpackageloaded{ex_test}{%
-    \ifsang@ds@saved\else
-      \sang@ds@savedtrue
-      \NewCommandCopy\sang@orig@choiceTF\choiceTF
-      \NewCommandCopy\sang@orig@choiceTFt\choiceTFt
+    \ifndh@ds@saved\else
+      \ndh@ds@savedtrue
+      \NewCommandCopy\ndh@orig@choiceTF\choiceTF
+      \NewCommandCopy\ndh@orig@choiceTFt\choiceTFt
     \fi
   }{}%
 }
 
-\newcommand{\sang@chuanhoa@ds}[1]{%
-  \def\sang@kieu@ds{#1}%
-  \ifstrequal{#1}{cells}{\def\sang@kieu@ds{otach}}{}%
-  \ifstrequal{#1}{circles}{\def\sang@kieu@ds{vongtron}}{}%
-  \ifstrequal{#1}{table}{\def\sang@kieu@ds{bang}}{}%
-  \ifstrequal{#1}{t}{\def\sang@kieu@ds{bang}}{}%
-  \ifstrequal{#1}{1t}{\def\sang@kieu@ds{bang1}}{}%
-  \ifstrequal{#1}{2t}{\def\sang@kieu@ds{bang2}}{}%
-  \ifstrequal{#1}{list}{\def\sang@kieu@ds{danhsach}}{}%
-  \ifstrequal{#1}{0}{\def\sang@kieu@ds{danhsach}}{}%
-  \ifstrequal{#1}{pill}{\def\sang@kieu@ds{vien}}{}%
-  \ifstrequal{#1}{modern}{\def\sang@kieu@ds{hiendai}}{}%
-  \ifstrequal{#1}{minimal}{\def\sang@kieu@ds{toigian}}{}%
-  \ifstrequal{#1}{bookmark}{\def\sang@kieu@ds{danhdau}}{}%
-  \ifstrequal{#1}{folder}{\def\sang@kieu@ds{thumuc}}{}%
-  \ifstrequal{#1}{diamond}{\def\sang@kieu@ds{thoi}}{}%
-  \ifstrequal{#1}{gradient}{\def\sang@kieu@ds{chuyensac}}{}%
-  \ifstrequal{#1}{checklist}{\def\sang@kieu@ds{tich}}{}%
-  \ifstrequal{#1}{greenred}{\def\sang@kieu@ds{xanhdo}}{}%
-  \ifstrequal{#1}{hexagon}{\def\sang@kieu@ds{lucgiac}}{}%
-  \ifstrequal{#1}{doubleframe}{\def\sang@kieu@ds{khungdoi}}{}%
-  \ifstrequal{#1}{omr}{\def\sang@kieu@ds{phieuomr}}{}%
-  \ifstrequal{#1}{ribbon}{\def\sang@kieu@ds{ruybang}}{}%
-  \ifstrequal{#1}{badge}{\def\sang@kieu@ds{huyhieu}}{}%
-  \ifstrequal{#1}{cells4}{\def\sang@kieu@ds{bangoroi}}{}%
-  \ifstrequal{#1}{oroi}{\def\sang@kieu@ds{bangoroi}}{}%
-  \ifstrequal{#1}{cells4bold}{\def\sang@kieu@ds{bangoroidam}}{}%
-  \ifstrequal{#1}{cells4gr}{\def\sang@kieu@ds{bangoroixanhdo}}{}%
-  \ifstrequal{#1}{cells4rainbow}{\def\sang@kieu@ds{bangoroimau}}{}%
-  \ifstrequal{#1}{dasac}{\def\sang@kieu@ds{bangoroimau}}{}%
+\newcommand{\ndh@chuanhoa@ds}[1]{%
+  \def\ndh@kieu@ds{#1}%
+  \ifstrequal{#1}{cells}{\def\ndh@kieu@ds{otach}}{}%
+  \ifstrequal{#1}{circles}{\def\ndh@kieu@ds{vongtron}}{}%
+  \ifstrequal{#1}{table}{\def\ndh@kieu@ds{bang}}{}%
+  \ifstrequal{#1}{t}{\def\ndh@kieu@ds{bang}}{}%
+  \ifstrequal{#1}{1t}{\def\ndh@kieu@ds{bang1}}{}%
+  \ifstrequal{#1}{2t}{\def\ndh@kieu@ds{bang2}}{}%
+  \ifstrequal{#1}{list}{\def\ndh@kieu@ds{danhsach}}{}%
+  \ifstrequal{#1}{0}{\def\ndh@kieu@ds{danhsach}}{}%
+  \ifstrequal{#1}{pill}{\def\ndh@kieu@ds{vien}}{}%
+  \ifstrequal{#1}{modern}{\def\ndh@kieu@ds{hiendai}}{}%
+  \ifstrequal{#1}{minimal}{\def\ndh@kieu@ds{toigian}}{}%
+  \ifstrequal{#1}{bookmark}{\def\ndh@kieu@ds{danhdau}}{}%
+  \ifstrequal{#1}{folder}{\def\ndh@kieu@ds{thumuc}}{}%
+  \ifstrequal{#1}{diamond}{\def\ndh@kieu@ds{thoi}}{}%
+  \ifstrequal{#1}{gradient}{\def\ndh@kieu@ds{chuyensac}}{}%
+  \ifstrequal{#1}{checklist}{\def\ndh@kieu@ds{tich}}{}%
+  \ifstrequal{#1}{greenred}{\def\ndh@kieu@ds{xanhdo}}{}%
+  \ifstrequal{#1}{hexagon}{\def\ndh@kieu@ds{lucgiac}}{}%
+  \ifstrequal{#1}{doubleframe}{\def\ndh@kieu@ds{khungdoi}}{}%
+  \ifstrequal{#1}{omr}{\def\ndh@kieu@ds{phieuomr}}{}%
+  \ifstrequal{#1}{ribbon}{\def\ndh@kieu@ds{ruybang}}{}%
+  \ifstrequal{#1}{badge}{\def\ndh@kieu@ds{huyhieu}}{}%
+  \ifstrequal{#1}{cells4}{\def\ndh@kieu@ds{bangoroi}}{}%
+  \ifstrequal{#1}{oroi}{\def\ndh@kieu@ds{bangoroi}}{}%
+  \ifstrequal{#1}{cells4bold}{\def\ndh@kieu@ds{bangoroidam}}{}%
+  \ifstrequal{#1}{cells4gr}{\def\ndh@kieu@ds{bangoroixanhdo}}{}%
+  \ifstrequal{#1}{cells4rainbow}{\def\ndh@kieu@ds{bangoroimau}}{}%
+  \ifstrequal{#1}{dasac}{\def\ndh@kieu@ds{bangoroimau}}{}%
 }
 
 % Tách \True đầu mệnh đề an toàn tuyệt đối (không làm mất cặp ngoặc ngoài, không bung lệnh bên trong)
-\newcommand{\sang@tach@ds}[1]{%
-  \sang@ds@truefalse
-  \sang@thamdo@true #1\sang@nil}
-\def\sang@thamdo@true{\@ifnextchar\True{\sang@ds@truetrue\sang@bo@true}{\sang@giu@ds\empty}}
-\long\def\sang@bo@true\True{\sang@giu@ds\ignorespaces}
-\long\def\sang@giu@ds#1\sang@nil{\def\sang@ds@noidung{#1}}
+\newcommand{\ndh@tach@ds}[1]{%
+  \ndh@ds@truefalse
+  \ndh@thamdo@true #1\ndh@nil}
+\def\ndh@thamdo@true{\@ifnextchar\True{\ndh@ds@truetrue\ndh@bo@true}{\ndh@giu@ds\empty}}
+\long\def\ndh@bo@true\True{\ndh@giu@ds\ignorespaces}
+\long\def\ndh@giu@ds#1\ndh@nil{\def\ndh@ds@noidung{#1}}
 
 % Ghi nhận đáp án đúng chuẩn ex_test (\Opensolutionfile{ans}, \keyEX, itemchoice \addclause)
-\newcommand{\sang@ghidapan@ds}{%
+\newcommand{\ndh@ghidapan@ds}{%
   \stepcounter{dapan}%
-  \ifsang@ds@true
+  \ifndh@ds@true
     \xdef\saveFileAns{\saveFileAns\string\circT{\DapAnTF}}%
     \ifnum\value{dapan}=1\relax \xdef\keyEX{\DapAnTF)\ đúng}%
     \else \xdef\keyEX{\keyEX\ \big|\ \DapAnTF)\ đúng}\fi
@@ -923,11 +923,11 @@
     \else \xdef\keyEX{\keyEX\ \big|\ \DapAnTF)\ sai}\fi
     \ifnum\addanswers=1\relax\gandaTFaddanswers{\usebox{\itemchF}}\fi
   \fi
-  \ifnum\addquestions=1\relax\expandafter\gandeTFaddanswers\expandafter{\sang@ds@noidung}\fi
+  \ifnum\addquestions=1\relax\expandafter\gandeTFaddanswers\expandafter{\ndh@ds@noidung}\fi
 }
 
 \ExplSyntaxOn
-\cs_new_protected:Npn \sang_check_endpunct:N #1
+\cs_new_protected:Npn \ndh_check_endpunct:N #1
   {
     \tl_set_eq:NN \l_tmpa_tl #1
     \tl_trim_spaces:N \l_tmpa_tl
@@ -948,470 +948,470 @@
         { : } { \xdef\dotEX{} }
       }
   }
-\cs_set_eq:NN \sang@kiemtracham \sang_check_endpunct:N
+\cs_set_eq:NN \ndh@kiemtracham \ndh_check_endpunct:N
 \ExplSyntaxOff
-\newcommand{\sang@in@noidungds}{%
+\newcommand{\ndh@in@noidungds}{%
   \xdef\dotEX{\sdotEX}%
-  \sang@kiemtracham\sang@ds@noidung
+  \ndh@kiemtracham\ndh@ds@noidung
   \begingroup
     \renewenvironment{center}{\xdef\dotEX{}\par\centering}{\leavevmode\unskip\par}%
-    \leavevmode\if@extest@showcolor\ifsang@ds@true\colorEX\fi\fi
-    \sang@ds@noidung\unskip\dotEX\strut
+    \leavevmode\if@extest@showcolor\ifndh@ds@true\colorEX\fi\fi
+    \ndh@ds@noidung\unskip\dotEX\strut
   \endgroup
   \xdef\dotEX{\sdotEX}%
 }
 
 % Cờ trạng thái ô Đúng / ô Sai khi bật chế độ hiện đáp án (\if@extest@hasanykey)
 % #1 = 1 (nút Đúng) hoặc 0 (nút Sai)
-\newif\ifsang@nut@chon
-\newcommand{\sang@xet@nut}[1]{%
-  \sang@nut@chonfalse
+\newif\ifndh@nut@chon
+\newcommand{\ndh@xet@nut}[1]{%
+  \ndh@nut@chonfalse
   \if@extest@hasanykey
-    \ifnum#1=1\relax \ifsang@ds@true\sang@nut@chontrue\fi
-    \else \ifsang@ds@true\else\sang@nut@chontrue\fi\fi
+    \ifnum#1=1\relax \ifndh@ds@true\ndh@nut@chontrue\fi
+    \else \ifndh@ds@true\else\ndh@nut@chontrue\fi\fi
   \fi
 }
 
 % Các bộ nút chọn Đúng / Sai bên phải
-\newcommand{\sang@nut@otach}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!80!black,draw=red!80!black,line width=0.55pt,rounded corners=3pt,inner xsep=5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Đúng};%
+\newcommand{\ndh@nut@otach}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!80!black,draw=red!80!black,line width=0.55pt,rounded corners=3pt,inner xsep=5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Đúng};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=white,draw=sangvua!65,line width=0.55pt,rounded corners=3pt,inner xsep=5pt,inner ysep=2.2pt,text=sangdam!85!black,font=\bfseries\sffamily\scriptsize] {Đúng};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=white,draw=ndhvua!65,line width=0.55pt,rounded corners=3pt,inner xsep=5pt,inner ysep=2.2pt,text=ndhdam!85!black,font=\bfseries\sffamily\scriptsize] {Đúng};%
   \fi
   \hspace{3.5pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!80!black,draw=red!80!black,line width=0.55pt,rounded corners=3pt,inner xsep=6.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Sai};%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!80!black,draw=red!80!black,line width=0.55pt,rounded corners=3pt,inner xsep=6.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Sai};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=white,draw=sangvua!65,line width=0.55pt,rounded corners=3pt,inner xsep=6.5pt,inner ysep=2.2pt,text=sangdam!70!black,font=\bfseries\sffamily\scriptsize] {Sai};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=white,draw=ndhvua!65,line width=0.55pt,rounded corners=3pt,inner xsep=6.5pt,inner ysep=2.2pt,text=ndhdam!70!black,font=\bfseries\sffamily\scriptsize] {Sai};%
   \fi
 }
-\newcommand{\sang@nut@vongtron}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\fill[red!80!black] (0,0) circle (0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+\newcommand{\ndh@nut@vongtron}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\fill[red!80!black] (0,0) circle (0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=sangdam!75,line width=0.6pt] (0,0) circle (0.64em);\node[text=sangdam,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=ndhdam!75,line width=0.6pt] (0,0) circle (0.64em);\node[text=ndhdam,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \fi
   \hspace{4pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\fill[red!80!black] (0,0) circle (0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\fill[red!80!black] (0,0) circle (0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=sangdam!65,line width=0.6pt] (0,0) circle (0.64em);\node[text=sangdam!75!black,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=ndhdam!65,line width=0.6pt] (0,0) circle (0.64em);\node[text=ndhdam!75!black,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \fi
 }
-\newcommand{\sang@nut@vien}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=5.5pt,inner xsep=5.5pt,inner ysep=2pt,text=white,font=\bfseries\sffamily\scriptsize] {Đ};%
+\newcommand{\ndh@nut@vien}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=5.5pt,inner xsep=5.5pt,inner ysep=2pt,text=white,font=\bfseries\sffamily\scriptsize] {Đ};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=sangnhat,draw=sangvua!65,line width=0.55pt,rounded corners=5.5pt,inner xsep=5.5pt,inner ysep=2pt,text=sangdam,font=\bfseries\sffamily\scriptsize] {Đ};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhnhat,draw=ndhvua!65,line width=0.55pt,rounded corners=5.5pt,inner xsep=5.5pt,inner ysep=2pt,text=ndhdam,font=\bfseries\sffamily\scriptsize] {Đ};%
   \fi
   \hspace{3pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=5.5pt,inner xsep=5.8pt,inner ysep=2pt,text=white,font=\bfseries\sffamily\scriptsize] {S};%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=5.5pt,inner xsep=5.8pt,inner ysep=2pt,text=white,font=\bfseries\sffamily\scriptsize] {S};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=sangnhat,draw=sangvua!65,line width=0.55pt,rounded corners=5.5pt,inner xsep=5.8pt,inner ysep=2pt,text=sangdam!80!black,font=\bfseries\sffamily\scriptsize] {S};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhnhat,draw=ndhvua!65,line width=0.55pt,rounded corners=5.5pt,inner xsep=5.8pt,inner ysep=2pt,text=ndhdam!80!black,font=\bfseries\sffamily\scriptsize] {S};%
   \fi
 }
-\newcommand{\sang@nut@toigian}{%
+\newcommand{\ndh@nut@toigian}{%
   {\sffamily\footnotesize
-  \sang@xet@nut{1}\ifsang@nut@chon{\bfseries\color{red!80!black}[Đ]}\else{\color{sangdam!70!black}Đ}\fi
-  \ {\color{sangvua!55}/}\ %
-  \sang@xet@nut{0}\ifsang@nut@chon{\bfseries\color{red!80!black}[S]}\else{\color{sangdam!70!black}S}\fi}%
+  \ndh@xet@nut{1}\ifndh@nut@chon{\bfseries\color{red!80!black}[Đ]}\else{\color{ndhdam!70!black}Đ}\fi
+  \ {\color{ndhvua!55}/}\ %
+  \ndh@xet@nut{0}\ifndh@nut@chon{\bfseries\color{red!80!black}[S]}\else{\color{ndhdam!70!black}S}\fi}%
 }
-\newcommand{\sang@nut@thoi}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\node[diamond,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {Đ};}%
+\newcommand{\ndh@nut@thoi}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[diamond,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {Đ};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\node[diamond,fill=white,draw=sangdam!75,line width=0.55pt,minimum size=1.42em] at (0,0) {};\node[text=sangdam,font=\bfseries\sffamily\tiny] at (0,0) {Đ};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[diamond,fill=white,draw=ndhdam!75,line width=0.55pt,minimum size=1.42em] at (0,0) {};\node[text=ndhdam,font=\bfseries\sffamily\tiny] at (0,0) {Đ};}%
   \fi
   \hspace{3pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\node[diamond,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {S};}%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[diamond,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {S};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\node[diamond,fill=white,draw=sangdam!65,line width=0.55pt,minimum size=1.42em] at (0,0) {};\node[text=sangdam!75!black,font=\bfseries\sffamily\tiny] at (0,0) {S};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[diamond,fill=white,draw=ndhdam!65,line width=0.55pt,minimum size=1.42em] at (0,0) {};\node[text=ndhdam!75!black,font=\bfseries\sffamily\tiny] at (0,0) {S};}%
   \fi
 }
-\newcommand{\sang@ove@tich}[2]{% #1=1 nếu tích, #2=nhãn
-  \tikz[sang@reset,baseline=-0.45ex]{%
+\newcommand{\ndh@ove@tich}[2]{% #1=1 nếu tích, #2=nhãn
+  \tikz[ndh@reset,baseline=-0.45ex]{%
     \ifnum#1=1\relax
       \filldraw[fill=yellow!35,draw=red!80!black,line width=0.65pt,rounded corners=1.4pt] (0,-0.35em) rectangle (0.82em,0.47em);
       \draw[red!82!black,line width=1.05pt,line cap=round,line join=round] (0.16em,0.05em)--(0.36em,-0.16em)--(0.68em,0.28em);
     \else
-      \filldraw[fill=white,draw=sangdam!70,line width=0.55pt,rounded corners=1.4pt] (0,-0.35em) rectangle (0.82em,0.47em);
+      \filldraw[fill=white,draw=ndhdam!70,line width=0.55pt,rounded corners=1.4pt] (0,-0.35em) rectangle (0.82em,0.47em);
     \fi}%
   \hspace{2.2pt}{\sffamily\scriptsize #2}%
 }
-\newcommand{\sang@nut@tich}{%
-  \sang@xet@nut{1}\ifsang@nut@chon\sang@ove@tich{1}{\textbf{\color{red!80!black}Đúng}}\else\sang@ove@tich{0}{Đúng}\fi
+\newcommand{\ndh@nut@tich}{%
+  \ndh@xet@nut{1}\ifndh@nut@chon\ndh@ove@tich{1}{\textbf{\color{red!80!black}Đúng}}\else\ndh@ove@tich{0}{Đúng}\fi
   \hspace{6pt}%
-  \sang@xet@nut{0}\ifsang@nut@chon\sang@ove@tich{1}{\textbf{\color{red!80!black}Sai}}\else\sang@ove@tich{0}{Sai}\fi
+  \ndh@xet@nut{0}\ifndh@nut@chon\ndh@ove@tich{1}{\textbf{\color{red!80!black}Sai}}\else\ndh@ove@tich{0}{Sai}\fi
 }
-\newcommand{\sang@nut@haiocot}{% 2 ô cột cố định cho thumuc / chuyensac
-  \makebox[2.4em][c]{\sang@xet@nut{1}\ifsang@nut@chon{\bfseries\sffamily\color{red!80!black}X}\else{\color{sangvua!45}\rule{0.55em}{0.55em}}\fi}%
-  {\color{sangvua!35}\vrule width 0.5pt}%
-  \makebox[2.4em][c]{\sang@xet@nut{0}\ifsang@nut@chon{\bfseries\sffamily\color{red!80!black}X}\else{\color{sangvua!45}\rule{0.55em}{0.55em}}\fi}%
+\newcommand{\ndh@nut@haiocot}{% 2 ô cột cố định cho thumuc / chuyensac
+  \makebox[2.4em][c]{\ndh@xet@nut{1}\ifndh@nut@chon{\bfseries\sffamily\color{red!80!black}X}\else{\color{ndhvua!45}\rule{0.55em}{0.55em}}\fi}%
+  {\color{ndhvua!35}\vrule width 0.5pt}%
+  \makebox[2.4em][c]{\ndh@xet@nut{0}\ifndh@nut@chon{\bfseries\sffamily\color{red!80!black}X}\else{\color{ndhvua!45}\rule{0.55em}{0.55em}}\fi}%
 }
 
 % Dựng 1 dòng mệnh đề ngang chuẩn (không bao giờ tràn lề trong multicols / immini / tcolorbox)
 % #1 = hộp nhãn trái, #2 = hộp điều khiển phải
-\newcommand{\sang@dong@ds}[2]{%
-  \sbox{\sang@box@dslbl}{#1}%
-  \sbox{\sang@box@dsctrl}{#2}%
-  \setlength{\sang@w@dsbody}{\dimexpr\linewidth-\wd\sang@box@dslbl-\wd\sang@box@dsctrl-1.2em\relax}%
-  \ifdim\sang@w@dsbody<3em\setlength{\sang@w@dsbody}{3em}\fi
-  \noindent\usebox{\sang@box@dslbl}\hspace{0.55em}%
-  \begin{minipage}[t]{\sang@w@dsbody}\sang@in@noidungds\end{minipage}%
-  \hfill\usebox{\sang@box@dsctrl}\par
+\newcommand{\ndh@dong@ds}[2]{%
+  \sbox{\ndh@box@dslbl}{#1}%
+  \sbox{\ndh@box@dsctrl}{#2}%
+  \setlength{\ndh@w@dsbody}{\dimexpr\linewidth-\wd\ndh@box@dslbl-\wd\ndh@box@dsctrl-1.2em\relax}%
+  \ifdim\ndh@w@dsbody<3em\setlength{\ndh@w@dsbody}{3em}\fi
+  \noindent\usebox{\ndh@box@dslbl}\hspace{0.55em}%
+  \begin{minipage}[t]{\ndh@w@dsbody}\ndh@in@noidungds\end{minipage}%
+  \hfill\usebox{\ndh@box@dsctrl}\par
 }
 
-% Vẽ từng mệnh đề theo kiểu \sang@kieu@ds
-\newcommand{\sang@ve@motds}[1]{%
-  \sang@tach@ds{#1}%
-  \sang@ghidapan@ds
-  \global\advance\sang@cnt@ds by 1\relax
-  \csuse{sang@ds@item@\sang@kieu@ds}%
+% Vẽ từng mệnh đề theo kiểu \ndh@kieu@ds
+\newcommand{\ndh@ve@motds}[1]{%
+  \ndh@tach@ds{#1}%
+  \ndh@ghidapan@ds
+  \global\advance\ndh@cnt@ds by 1\relax
+  \csuse{ndh@ds@item@\ndh@kieu@ds}%
 }
 
-\csdef{sang@ds@item@otach}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3pt}\fi
-  \begin{tcolorbox}[enhanced,boxrule=0.45pt,colframe=sangvua!45,colback=white,arc=4pt,left=5pt,right=5pt,top=2.8pt,bottom=2.8pt,before skip=0pt,after skip=0pt]
-    \sang@dong@ds
-      {\tikz[sang@reset,baseline=-0.55ex]\node[fill=sangdam,rounded corners=3pt,minimum width=1.35em,minimum height=1.32em,text=white,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
-      {\sang@nut@otach}%
+\csdef{ndh@ds@item@otach}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3pt}\fi
+  \begin{tcolorbox}[enhanced,boxrule=0.45pt,colframe=ndhvua!45,colback=white,arc=4pt,left=5pt,right=5pt,top=2.8pt,bottom=2.8pt,before skip=0pt,after skip=0pt]
+    \ndh@dong@ds
+      {\tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhdam,rounded corners=3pt,minimum width=1.35em,minimum height=1.32em,text=white,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
+      {\ndh@nut@otach}%
   \end{tcolorbox}}
 
-\csdef{sang@ds@item@vongtron}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \sang@dong@ds
-    {\makebox[1.4em][l]{\bfseries\sffamily\color{sangdam}\DapAnTF)}}
-    {\sang@nut@vongtron}}
+\csdef{ndh@ds@item@vongtron}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \ndh@dong@ds
+    {\makebox[1.4em][l]{\bfseries\sffamily\color{ndhdam}\DapAnTF)}}
+    {\ndh@nut@vongtron}}
 
-\csdef{sang@ds@item@vien}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \sang@dong@ds
-    {\tikz[sang@reset,baseline=-0.55ex]\node[fill=sangnhat,draw=sangvua,line width=0.6pt,rounded corners=6pt,inner xsep=5.5pt,inner ysep=2pt,text=sangdam,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
-    {\sang@nut@vien}}
+\csdef{ndh@ds@item@vien}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \ndh@dong@ds
+    {\tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhnhat,draw=ndhvua,line width=0.6pt,rounded corners=6pt,inner xsep=5.5pt,inner ysep=2pt,text=ndhdam,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
+    {\ndh@nut@vien}}
 
-\csdef{sang@ds@item@hiendai}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \begin{tcolorbox}[enhanced,boxrule=0.55pt,colframe=sangvua!50,
-    colback=\ifodd\sang@cnt@ds white\else sangnhat!45!white\fi,
+\csdef{ndh@ds@item@hiendai}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \begin{tcolorbox}[enhanced,boxrule=0.55pt,colframe=ndhvua!50,
+    colback=\ifodd\ndh@cnt@ds white\else ndhnhat!45!white\fi,
     arc=5pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=0pt,after skip=0pt]
-    \sang@dong@ds
-      {\tikz[sang@reset,baseline=-0.55ex]{\fill[sangnhat] (0,0) circle (0.64em);\draw[sangvua,line width=0.55pt] (0,0) circle (0.64em);\node[text=sangdam,font=\bfseries\sffamily\footnotesize] at (0,0) {\DapAnTF};}}
-      {\sang@nut@otach}%
+    \ndh@dong@ds
+      {\tikz[ndh@reset,baseline=-0.55ex]{\fill[ndhnhat] (0,0) circle (0.64em);\draw[ndhvua,line width=0.55pt] (0,0) circle (0.64em);\node[text=ndhdam,font=\bfseries\sffamily\footnotesize] at (0,0) {\DapAnTF};}}
+      {\ndh@nut@otach}%
   \end{tcolorbox}}
 
-\csdef{sang@ds@item@toigian}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{2pt}\noindent{\color{sangvua!30}\hrule height 0.45pt}\vspace{3pt}\fi
-  \sang@dong@ds
-    {\makebox[1.35em][l]{\bfseries\color{sangdam}\DapAnTF.}}
-    {\sang@nut@toigian}}
+\csdef{ndh@ds@item@toigian}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{2pt}\noindent{\color{ndhvua!30}\hrule height 0.45pt}\vspace{3pt}\fi
+  \ndh@dong@ds
+    {\makebox[1.35em][l]{\bfseries\color{ndhdam}\DapAnTF.}}
+    {\ndh@nut@toigian}}
 
-\csdef{sang@ds@item@danhdau}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3pt}\fi
+\csdef{ndh@ds@item@danhdau}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3pt}\fi
   \begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,sharp corners,rounded corners=east,arc=3.5pt,
-    colback=sangnhat!55!white,borderline west={2.8pt}{0pt}{sangdam},
+    colback=ndhnhat!55!white,borderline west={2.8pt}{0pt}{ndhdam},
     left=7pt,right=5pt,top=2.6pt,bottom=2.6pt,before skip=0pt,after skip=0pt]
-    \sang@dong@ds
-      {\makebox[1.35em][l]{\bfseries\sffamily\color{sangdam}\DapAnTF)}}
-      {\sang@nut@vongtron}%
+    \ndh@dong@ds
+      {\makebox[1.35em][l]{\bfseries\sffamily\color{ndhdam}\DapAnTF)}}
+      {\ndh@nut@vongtron}%
   \end{tcolorbox}}
 
-\csdef{sang@ds@item@thumuc}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{2pt}\noindent{\color{sangvua!30}\hrule height 0.45pt}\vspace{2.8pt}\fi
-  \sang@dong@ds
-    {\makebox[1.4em][l]{\bfseries\sffamily\color{sangdam}\DapAnTF)}}
-    {\sang@xet@nut{1}\makebox[2.4em][c]{\ifsang@nut@chon{\bfseries\sffamily\color{red!80!black}Đ}\else{\sffamily\scriptsize\color{sangdam!60}Đ}\fi}%
-     {\color{sangvua!35}\vrule width 0.45pt}%
-     \sang@xet@nut{0}\makebox[2.4em][c]{\ifsang@nut@chon{\bfseries\sffamily\color{red!80!black}S}\else{\sffamily\scriptsize\color{sangdam!60}S}\fi}}}
+\csdef{ndh@ds@item@thumuc}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{2pt}\noindent{\color{ndhvua!30}\hrule height 0.45pt}\vspace{2.8pt}\fi
+  \ndh@dong@ds
+    {\makebox[1.4em][l]{\bfseries\sffamily\color{ndhdam}\DapAnTF)}}
+    {\ndh@xet@nut{1}\makebox[2.4em][c]{\ifndh@nut@chon{\bfseries\sffamily\color{red!80!black}Đ}\else{\sffamily\scriptsize\color{ndhdam!60}Đ}\fi}%
+     {\color{ndhvua!35}\vrule width 0.45pt}%
+     \ndh@xet@nut{0}\makebox[2.4em][c]{\ifndh@nut@chon{\bfseries\sffamily\color{red!80!black}S}\else{\sffamily\scriptsize\color{ndhdam!60}S}\fi}}}
 
-\csdef{sang@ds@item@thoi}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \sang@dong@ds
-    {\tikz[sang@reset,baseline=-0.55ex]{\node[diamond,fill=sangnhat,draw=sangdam,line width=0.6pt,minimum size=1.45em] at (0,0) {};\node[text=sangdam,font=\bfseries\sffamily\scriptsize] at (0,0) {\DapAnTF};}}
-    {\sang@nut@thoi}}
+\csdef{ndh@ds@item@thoi}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \ndh@dong@ds
+    {\tikz[ndh@reset,baseline=-0.55ex]{\node[diamond,fill=ndhnhat,draw=ndhdam,line width=0.6pt,minimum size=1.45em] at (0,0) {};\node[text=ndhdam,font=\bfseries\sffamily\scriptsize] at (0,0) {\DapAnTF};}}
+    {\ndh@nut@thoi}}
 
-\csdef{sang@ds@item@chuyensac}{%
+\csdef{ndh@ds@item@chuyensac}{%
   \begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,sharp corners,
-    colback=\ifodd\sang@cnt@ds white\else sangnhat!60!white\fi,
-    borderline south={0.45pt}{0pt}{sangvua!35},
+    colback=\ifodd\ndh@cnt@ds white\else ndhnhat!60!white\fi,
+    borderline south={0.45pt}{0pt}{ndhvua!35},
     left=6pt,right=4pt,top=2.6pt,bottom=2.6pt,before skip=0pt,after skip=0pt]
-    \sang@dong@ds
-      {\makebox[1.4em][l]{\bfseries\sffamily\color{sangdam}\DapAnTF)}}
-      {\sang@xet@nut{1}\makebox[1.15cm][c]{\ifsang@nut@chon\tikz[sang@reset,baseline=-0.5ex]{\fill[red!80!black] (0,0) circle (0.56em);\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {X};}\else{\sffamily\scriptsize\color{black!35}$\circ$}\fi}%
-       {\color{sangvua!35}\vrule width 0.45pt}%
-       \sang@xet@nut{0}\makebox[1.15cm][c]{\ifsang@nut@chon\tikz[sang@reset,baseline=-0.5ex]{\fill[red!80!black] (0,0) circle (0.56em);\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {X};}\else{\sffamily\scriptsize\color{black!35}$\circ$}\fi}}%
+    \ndh@dong@ds
+      {\makebox[1.4em][l]{\bfseries\sffamily\color{ndhdam}\DapAnTF)}}
+      {\ndh@xet@nut{1}\makebox[1.15cm][c]{\ifndh@nut@chon\tikz[ndh@reset,baseline=-0.5ex]{\fill[red!80!black] (0,0) circle (0.56em);\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {X};}\else{\sffamily\scriptsize\color{black!35}$\circ$}\fi}%
+       {\color{ndhvua!35}\vrule width 0.45pt}%
+       \ndh@xet@nut{0}\makebox[1.15cm][c]{\ifndh@nut@chon\tikz[ndh@reset,baseline=-0.5ex]{\fill[red!80!black] (0,0) circle (0.56em);\node[text=white,font=\bfseries\sffamily\tiny] at (0,0) {X};}\else{\sffamily\scriptsize\color{black!35}$\circ$}\fi}}%
   \end{tcolorbox}}
 
-\csdef{sang@ds@item@tich}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \sang@dong@ds
-    {\makebox[1.4em][l]{\bfseries\sffamily\color{sangdam}\DapAnTF)}}
-    {\sang@nut@tich}}
+\csdef{ndh@ds@item@tich}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \ndh@dong@ds
+    {\makebox[1.4em][l]{\bfseries\sffamily\color{ndhdam}\DapAnTF)}}
+    {\ndh@nut@tich}}
 
-% 6 kiểu Đúng/Sai cao cấp mới (S.Tex v1.3): xanhdo, lucgiac, khungdoi, phieuomr, ruybang, huyhieu
-\newcommand{\sang@nut@xanhdo}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=green!55!black,draw=green!55!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Đúng};%
+% 6 kiểu Đúng/Sai cao cấp mới (NDH tex v1.3): xanhdo, lucgiac, khungdoi, phieuomr, ruybang, huyhieu
+\newcommand{\ndh@nut@xanhdo}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=green!55!black,draw=green!55!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Đúng};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=green!6!white,draw=green!50!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=5pt,inner ysep=2.2pt,text=green!48!black,font=\bfseries\sffamily\scriptsize] {Đúng};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=green!6!white,draw=green!50!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=5pt,inner ysep=2.2pt,text=green!48!black,font=\bfseries\sffamily\scriptsize] {Đúng};%
   \fi
   \hspace{3.5pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!78!black,draw=red!78!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=6.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Sai};%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!78!black,draw=red!78!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=6.5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] {Sai};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!5!white,draw=red!65!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=6.5pt,inner ysep=2.2pt,text=red!70!black,font=\bfseries\sffamily\scriptsize] {Sai};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!5!white,draw=red!65!black,line width=0.55pt,rounded corners=3.5pt,inner xsep=6.5pt,inner ysep=2.2pt,text=red!70!black,font=\bfseries\sffamily\scriptsize] {Sai};%
   \fi
 }
-\newcommand{\sang@nut@lucgiac}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+\newcommand{\ndh@nut@lucgiac}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=white,draw=sangdam!80,line width=0.6pt,minimum size=1.42em] at (0,0) {};\node[text=sangdam,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=white,draw=ndhdam!80,line width=0.6pt,minimum size=1.42em] at (0,0) {};\node[text=ndhdam,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \fi
   \hspace{3.5pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=red!80!black,minimum size=1.42em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=white,draw=sangdam!65,line width=0.6pt,minimum size=1.42em] at (0,0) {};\node[text=sangdam!80!black,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=white,draw=ndhdam!65,line width=0.6pt,minimum size=1.42em] at (0,0) {};\node[text=ndhdam!80!black,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \fi
 }
-\newcommand{\sang@nut@vuongdoi}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\fill[red!80!black,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+\newcommand{\ndh@nut@vuongdoi}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\fill[red!80!black,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=sangdam!80,line width=0.65pt,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\draw[sangvua!55,line width=0.35pt] (-0.49em,-0.49em) rectangle (0.49em,0.49em);\node[text=sangdam,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=ndhdam!80,line width=0.65pt,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\draw[ndhvua!55,line width=0.35pt] (-0.49em,-0.49em) rectangle (0.49em,0.49em);\node[text=ndhdam,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \fi
   \hspace{3.5pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\fill[red!80!black,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\fill[red!80!black,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=sangdam!70,line width=0.65pt,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\draw[sangvua!45,line width=0.35pt] (-0.49em,-0.49em) rectangle (0.49em,0.49em);\node[text=sangdam!80!black,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=ndhdam!70,line width=0.65pt,rounded corners=1.5pt] (-0.64em,-0.64em) rectangle (0.64em,0.64em);\draw[ndhvua!45,line width=0.35pt] (-0.49em,-0.49em) rectangle (0.49em,0.49em);\node[text=ndhdam!80!black,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \fi
 }
-\newcommand{\sang@nut@phieuomr}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\fill[red!82!black] (0,0) circle (0.68em);\draw[red!82!black,line width=0.9pt] (0,0) circle (0.68em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+\newcommand{\ndh@nut@phieuomr}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\fill[red!82!black] (0,0) circle (0.68em);\draw[red!82!black,line width=0.9pt] (0,0) circle (0.68em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=black!75,line width=0.95pt] (0,0) circle (0.68em);\node[text=black!75,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=black!75,line width=0.95pt] (0,0) circle (0.68em);\node[text=black!75,font=\bfseries\sffamily\scriptsize] at (0,0) {Đ};}%
   \fi
   \hspace{5pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]{\fill[red!82!black] (0,0) circle (0.68em);\draw[red!82!black,line width=0.9pt] (0,0) circle (0.68em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]{\fill[red!82!black] (0,0) circle (0.68em);\draw[red!82!black,line width=0.9pt] (0,0) circle (0.68em);\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=black!75,line width=0.95pt] (0,0) circle (0.68em);\node[text=black!75,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
+    \tikz[ndh@reset,baseline=-0.55ex]{\filldraw[fill=white,draw=black!75,line width=0.95pt] (0,0) circle (0.68em);\node[text=black!75,font=\bfseries\sffamily\scriptsize] at (0,0) {S};}%
   \fi
 }
-\newcommand{\sang@nut@huyhieu}{%
-  \sang@xet@nut{1}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=white,font=\bfseries\sffamily\scriptsize] {Đ};%
+\newcommand{\ndh@nut@huyhieu}{%
+  \ndh@xet@nut{1}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=white,font=\bfseries\sffamily\scriptsize] {Đ};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=sangdam,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=white,font=\bfseries\sffamily\scriptsize] {Đ};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhdam,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=white,font=\bfseries\sffamily\scriptsize] {Đ};%
   \fi
   \hspace{3pt}%
-  \sang@xet@nut{0}%
-  \ifsang@nut@chon
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=white,font=\bfseries\sffamily\scriptsize] {S};%
+  \ndh@xet@nut{0}%
+  \ifndh@nut@chon
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=red!80!black,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=white,font=\bfseries\sffamily\scriptsize] {S};%
   \else
-    \tikz[sang@reset,baseline=-0.55ex]\node[fill=sangvua!22!white,draw=sangvua!75,line width=0.55pt,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=sangdam,font=\bfseries\sffamily\scriptsize] {S};%
+    \tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhvua!22!white,draw=ndhvua!75,line width=0.55pt,rounded corners=3pt,minimum width=1.65em,minimum height=1.35em,text=ndhdam,font=\bfseries\sffamily\scriptsize] {S};%
   \fi
 }
 
-\csdef{sang@ds@item@xanhdo}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3pt}\fi
-  \begin{tcolorbox}[enhanced,boxrule=0.5pt,colframe=sangvua!40,colback=white,arc=5pt,left=6pt,right=5pt,top=2.8pt,bottom=2.8pt,before skip=0pt,after skip=0pt]
-    \sang@dong@ds
-      {\tikz[sang@reset,baseline=-0.55ex]\node[fill=sangnhat,draw=sangdam!65,line width=0.55pt,rounded corners=3pt,minimum width=1.38em,minimum height=1.32em,text=sangdam,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
-      {\sang@nut@xanhdo}%
+\csdef{ndh@ds@item@xanhdo}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3pt}\fi
+  \begin{tcolorbox}[enhanced,boxrule=0.5pt,colframe=ndhvua!40,colback=white,arc=5pt,left=6pt,right=5pt,top=2.8pt,bottom=2.8pt,before skip=0pt,after skip=0pt]
+    \ndh@dong@ds
+      {\tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhnhat,draw=ndhdam!65,line width=0.55pt,rounded corners=3pt,minimum width=1.38em,minimum height=1.32em,text=ndhdam,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
+      {\ndh@nut@xanhdo}%
   \end{tcolorbox}}
 
-\csdef{sang@ds@item@lucgiac}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \sang@dong@ds
-    {\tikz[sang@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=sangdam,minimum size=1.45em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {\DapAnTF};}}
-    {\sang@nut@lucgiac}}
+\csdef{ndh@ds@item@lucgiac}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \ndh@dong@ds
+    {\tikz[ndh@reset,baseline=-0.55ex]{\node[regular polygon,regular polygon sides=6,fill=ndhdam,minimum size=1.45em] at (0,0) {};\node[text=white,font=\bfseries\sffamily\scriptsize] at (0,0) {\DapAnTF};}}
+    {\ndh@nut@lucgiac}}
 
-\csdef{sang@ds@item@khungdoi}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{2.5pt}\noindent{\color{sangvua!35}\hrule height 0.45pt}\vspace{2.8pt}\fi
-  \sang@dong@ds
-    {\makebox[1.45em][l]{\bfseries\color{sangdam}\DapAnTF)}}
-    {\sang@nut@vuongdoi}}
+\csdef{ndh@ds@item@khungdoi}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{2.5pt}\noindent{\color{ndhvua!35}\hrule height 0.45pt}\vspace{2.8pt}\fi
+  \ndh@dong@ds
+    {\makebox[1.45em][l]{\bfseries\color{ndhdam}\DapAnTF)}}
+    {\ndh@nut@vuongdoi}}
 
-\csdef{sang@ds@item@phieuomr}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{2.5pt}\fi
-  \begin{tcolorbox}[enhanced,boxrule=0.45pt,colframe=black!22,colback=\ifodd\sang@cnt@ds white\else black!3\fi,arc=3pt,left=5pt,right=6pt,top=2.8pt,bottom=2.8pt,before skip=0pt,after skip=0pt]
-    \sang@dong@ds
-      {\tikz[sang@reset,baseline=-0.55ex]\node[fill=black!80,rounded corners=2.5pt,minimum width=1.35em,minimum height=1.3em,text=white,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
-      {\sang@nut@phieuomr}%
+\csdef{ndh@ds@item@phieuomr}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{2.5pt}\fi
+  \begin{tcolorbox}[enhanced,boxrule=0.45pt,colframe=black!22,colback=\ifodd\ndh@cnt@ds white\else black!3\fi,arc=3pt,left=5pt,right=6pt,top=2.8pt,bottom=2.8pt,before skip=0pt,after skip=0pt]
+    \ndh@dong@ds
+      {\tikz[ndh@reset,baseline=-0.55ex]\node[fill=black!80,rounded corners=2.5pt,minimum width=1.35em,minimum height=1.3em,text=white,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
+      {\ndh@nut@phieuomr}%
   \end{tcolorbox}}
 
-\csdef{sang@ds@item@ruybang}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{3.5pt}\fi
-  \sang@dong@ds
-    {\tikz[sang@reset,baseline=-0.55ex]{%
+\csdef{ndh@ds@item@ruybang}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{3.5pt}\fi
+  \ndh@dong@ds
+    {\tikz[ndh@reset,baseline=-0.55ex]{%
       \node[opacity=0,inner xsep=5pt,inner ysep=2pt,font=\bfseries\sffamily\footnotesize] (n) {\DapAnTF\hspace{2.5pt}};%
-      \fill[sangdam] (n.south west)--(n.north west)--([xshift=-3.2pt]n.north east)--(n.east)--([xshift=-3.2pt]n.south east)--cycle;%
+      \fill[ndhdam] (n.south west)--(n.north west)--([xshift=-3.2pt]n.north east)--(n.east)--([xshift=-3.2pt]n.south east)--cycle;%
       \node[inner xsep=4.8pt,inner ysep=2pt,text=white,font=\bfseries\sffamily\footnotesize,anchor=west] at (n.west) {\DapAnTF};}}
-    {\sang@nut@otach}}
+    {\ndh@nut@otach}}
 
-\csdef{sang@ds@item@huyhieu}{%
-  \ifnum\sang@cnt@ds>1\relax\vspace{2.5pt}\noindent{\color{sangvua!28}\hrule height 0.4pt}\vspace{2.8pt}\fi
-  \sang@dong@ds
-    {\tikz[sang@reset,baseline=-0.55ex]\node[fill=sangnhat,draw=sangvua!75,line width=0.5pt,rounded corners=3pt,inner xsep=4.5pt,inner ysep=1.8pt,text=sangdam,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
-    {\sang@nut@huyhieu}}
+\csdef{ndh@ds@item@huyhieu}{%
+  \ifnum\ndh@cnt@ds>1\relax\vspace{2.5pt}\noindent{\color{ndhvua!28}\hrule height 0.4pt}\vspace{2.8pt}\fi
+  \ndh@dong@ds
+    {\tikz[ndh@reset,baseline=-0.55ex]\node[fill=ndhnhat,draw=ndhvua!75,line width=0.5pt,rounded corners=3pt,inner xsep=4.5pt,inner ysep=1.8pt,text=ndhdam,font=\bfseries\sffamily\footnotesize] {\DapAnTF};}
+    {\ndh@nut@huyhieu}}
 
 % ===== Bảng 4 cột ô rời bo góc (Ý | Phát biểu | Đúng | Sai) — 4 phiên bản phối màu =====
-\newcommand{\sang@oroi@calc}{%
+\newcommand{\ndh@oroi@calc}{%
   \ifdim\linewidth<9cm\relax
-    \sang@w@oroia=0.68cm\relax \sang@w@oroic=1.02cm\relax
+    \ndh@w@oroia=0.68cm\relax \ndh@w@oroic=1.02cm\relax
   \else
-    \sang@w@oroia=0.94cm\relax \sang@w@oroic=1.46cm\relax
+    \ndh@w@oroia=0.94cm\relax \ndh@w@oroic=1.46cm\relax
   \fi
-  \sang@w@oroib=\dimexpr\linewidth-\sang@w@oroia-2\sang@w@oroic-8.2pt\relax
-  \ifdim\sang@w@oroib<3cm\relax \sang@w@oroib=3cm\relax\fi
-  \sang@x@oroib=\dimexpr\sang@w@oroia+2.4pt\relax
-  \sang@x@oroibr=\dimexpr\sang@x@oroib+\sang@w@oroib\relax
-  \sang@x@oroic=\dimexpr\sang@x@oroibr+2.4pt\relax
-  \sang@x@oroicr=\dimexpr\sang@x@oroic+\sang@w@oroic\relax
-  \sang@x@oroid=\dimexpr\sang@x@oroicr+2.4pt\relax
-  \sang@x@oroidr=\dimexpr\sang@x@oroid+\sang@w@oroic\relax
-  \sang@m@oroia=0.5\sang@w@oroia
-  \sang@m@oroib=\dimexpr\sang@x@oroib+0.5\sang@w@oroib\relax
-  \sang@m@oroic=\dimexpr\sang@x@oroic+0.5\sang@w@oroic\relax
-  \sang@m@oroid=\dimexpr\sang@x@oroid+0.5\sang@w@oroic\relax
-  \sang@x@oroibl=\dimexpr\sang@x@oroib+6pt\relax
+  \ndh@w@oroib=\dimexpr\linewidth-\ndh@w@oroia-2\ndh@w@oroic-8.2pt\relax
+  \ifdim\ndh@w@oroib<3cm\relax \ndh@w@oroib=3cm\relax\fi
+  \ndh@x@oroib=\dimexpr\ndh@w@oroia+2.4pt\relax
+  \ndh@x@oroibr=\dimexpr\ndh@x@oroib+\ndh@w@oroib\relax
+  \ndh@x@oroic=\dimexpr\ndh@x@oroibr+2.4pt\relax
+  \ndh@x@oroicr=\dimexpr\ndh@x@oroic+\ndh@w@oroic\relax
+  \ndh@x@oroid=\dimexpr\ndh@x@oroicr+2.4pt\relax
+  \ndh@x@oroidr=\dimexpr\ndh@x@oroid+\ndh@w@oroic\relax
+  \ndh@m@oroia=0.5\ndh@w@oroia
+  \ndh@m@oroib=\dimexpr\ndh@x@oroib+0.5\ndh@w@oroib\relax
+  \ndh@m@oroic=\dimexpr\ndh@x@oroic+0.5\ndh@w@oroic\relax
+  \ndh@m@oroid=\dimexpr\ndh@x@oroid+0.5\ndh@w@oroic\relax
+  \ndh@x@oroibl=\dimexpr\ndh@x@oroib+6pt\relax
 }
-\newcommand{\sang@oroi@vehead}{%
-  \sang@oroi@calc
-  \sang@h@dsrow=0.66cm\relax \sang@h@dsmid=0.33cm\relax
-  \noindent\begin{tikzpicture}[sang@reset]
-    \filldraw[fill=\sang@or@afill,draw=\sang@or@adraw,line width=0.68pt,rounded corners=3pt] (0,0) rectangle (\sang@w@oroia,\sang@h@dsrow);
-    \filldraw[fill=\sang@or@bfill,draw=\sang@or@bdraw,line width=0.68pt,rounded corners=3pt] (\sang@x@oroib,0) rectangle (\sang@x@oroibr,\sang@h@dsrow);
-    \filldraw[fill=\sang@or@cfill,draw=\sang@or@cdraw,line width=0.68pt,rounded corners=3pt] (\sang@x@oroic,0) rectangle (\sang@x@oroicr,\sang@h@dsrow);
-    \filldraw[fill=\sang@or@dfill,draw=\sang@or@ddraw,line width=0.68pt,rounded corners=3pt] (\sang@x@oroid,0) rectangle (\sang@x@oroidr,\sang@h@dsrow);
-    \node[text=\sang@or@atxt,font=\bfseries\small] at (\sang@m@oroia,\sang@h@dsmid) {Ý};
-    \node[text=\sang@or@btxt,font=\bfseries\small] at (\sang@m@oroib,\sang@h@dsmid) {Phát biểu};
-    \node[text=\sang@or@ctxt,font=\bfseries\small] at (\sang@m@oroic,\sang@h@dsmid) {Đúng};
-    \node[text=\sang@or@dtxt,font=\bfseries\small] at (\sang@m@oroid,\sang@h@dsmid) {Sai};
+\newcommand{\ndh@oroi@vehead}{%
+  \ndh@oroi@calc
+  \ndh@h@dsrow=0.66cm\relax \ndh@h@dsmid=0.33cm\relax
+  \noindent\begin{tikzpicture}[ndh@reset]
+    \filldraw[fill=\ndh@or@afill,draw=\ndh@or@adraw,line width=0.68pt,rounded corners=3pt] (0,0) rectangle (\ndh@w@oroia,\ndh@h@dsrow);
+    \filldraw[fill=\ndh@or@bfill,draw=\ndh@or@bdraw,line width=0.68pt,rounded corners=3pt] (\ndh@x@oroib,0) rectangle (\ndh@x@oroibr,\ndh@h@dsrow);
+    \filldraw[fill=\ndh@or@cfill,draw=\ndh@or@cdraw,line width=0.68pt,rounded corners=3pt] (\ndh@x@oroic,0) rectangle (\ndh@x@oroicr,\ndh@h@dsrow);
+    \filldraw[fill=\ndh@or@dfill,draw=\ndh@or@ddraw,line width=0.68pt,rounded corners=3pt] (\ndh@x@oroid,0) rectangle (\ndh@x@oroidr,\ndh@h@dsrow);
+    \node[text=\ndh@or@atxt,font=\bfseries\small] at (\ndh@m@oroia,\ndh@h@dsmid) {Ý};
+    \node[text=\ndh@or@btxt,font=\bfseries\small] at (\ndh@m@oroib,\ndh@h@dsmid) {Phát biểu};
+    \node[text=\ndh@or@ctxt,font=\bfseries\small] at (\ndh@m@oroic,\ndh@h@dsmid) {Đúng};
+    \node[text=\ndh@or@dtxt,font=\bfseries\small] at (\ndh@m@oroid,\ndh@h@dsmid) {Sai};
   \end{tikzpicture}%
 }
-\newcommand{\sang@oroi@verow}{%
-  \sang@oroi@calc
-  \setbox\sang@box@dsbody=\hbox{\begin{minipage}{\dimexpr\sang@w@oroib-12pt\relax}\raggedright\sang@in@noidungds\end{minipage}}%
-  \sang@h@dsrow=\dimexpr\ht\sang@box@dsbody+\dp\sang@box@dsbody+8.5pt\relax
-  \ifdim\sang@h@dsrow<0.68cm\relax \sang@h@dsrow=0.68cm\relax\fi
-  \sang@h@dsmid=0.5\sang@h@dsrow
-  \par\ifnum\sang@cnt@ds=1\relax\nopagebreak[4]\fi\nointerlineskip\vspace{2.4pt}%
-  \noindent\begin{tikzpicture}[sang@reset]
-    \filldraw[fill=\sang@or@afill,draw=\sang@or@adraw,line width=0.62pt,rounded corners=3pt] (0,0) rectangle (\sang@w@oroia,\sang@h@dsrow);
-    \filldraw[fill=\sang@or@bfill,draw=\sang@or@bdraw,line width=0.62pt,rounded corners=3pt] (\sang@x@oroib,0) rectangle (\sang@x@oroibr,\sang@h@dsrow);
-    \filldraw[fill=\sang@or@cfill,draw=\sang@or@cdraw,line width=0.62pt,rounded corners=3pt] (\sang@x@oroic,0) rectangle (\sang@x@oroicr,\sang@h@dsrow);
-    \filldraw[fill=\sang@or@dfill,draw=\sang@or@ddraw,line width=0.62pt,rounded corners=3pt] (\sang@x@oroid,0) rectangle (\sang@x@oroidr,\sang@h@dsrow);
-    \node[text=\sang@or@atxt,font=\bfseries] at (\sang@m@oroia,\sang@h@dsmid) {\DapAnTF};
-    \node[anchor=west,inner sep=0pt] at (\sang@x@oroibl,\sang@h@dsmid) {\usebox{\sang@box@dsbody}};
-    \sang@xet@nut{1}\ifsang@nut@chon
-      \node[text=\sang@or@tmark,font=\bfseries\sffamily] at (\sang@m@oroic,\sang@h@dsmid) {\sang@or@tsym};
+\newcommand{\ndh@oroi@verow}{%
+  \ndh@oroi@calc
+  \setbox\ndh@box@dsbody=\hbox{\begin{minipage}{\dimexpr\ndh@w@oroib-12pt\relax}\raggedright\ndh@in@noidungds\end{minipage}}%
+  \ndh@h@dsrow=\dimexpr\ht\ndh@box@dsbody+\dp\ndh@box@dsbody+8.5pt\relax
+  \ifdim\ndh@h@dsrow<0.68cm\relax \ndh@h@dsrow=0.68cm\relax\fi
+  \ndh@h@dsmid=0.5\ndh@h@dsrow
+  \par\ifnum\ndh@cnt@ds=1\relax\nopagebreak[4]\fi\nointerlineskip\vspace{2.4pt}%
+  \noindent\begin{tikzpicture}[ndh@reset]
+    \filldraw[fill=\ndh@or@afill,draw=\ndh@or@adraw,line width=0.62pt,rounded corners=3pt] (0,0) rectangle (\ndh@w@oroia,\ndh@h@dsrow);
+    \filldraw[fill=\ndh@or@bfill,draw=\ndh@or@bdraw,line width=0.62pt,rounded corners=3pt] (\ndh@x@oroib,0) rectangle (\ndh@x@oroibr,\ndh@h@dsrow);
+    \filldraw[fill=\ndh@or@cfill,draw=\ndh@or@cdraw,line width=0.62pt,rounded corners=3pt] (\ndh@x@oroic,0) rectangle (\ndh@x@oroicr,\ndh@h@dsrow);
+    \filldraw[fill=\ndh@or@dfill,draw=\ndh@or@ddraw,line width=0.62pt,rounded corners=3pt] (\ndh@x@oroid,0) rectangle (\ndh@x@oroidr,\ndh@h@dsrow);
+    \node[text=\ndh@or@atxt,font=\bfseries] at (\ndh@m@oroia,\ndh@h@dsmid) {\DapAnTF};
+    \node[anchor=west,inner sep=0pt] at (\ndh@x@oroibl,\ndh@h@dsmid) {\usebox{\ndh@box@dsbody}};
+    \ndh@xet@nut{1}\ifndh@nut@chon
+      \node[text=\ndh@or@tmark,font=\bfseries\sffamily] at (\ndh@m@oroic,\ndh@h@dsmid) {\ndh@or@tsym};
     \fi
-    \sang@xet@nut{0}\ifsang@nut@chon
-      \node[text=\sang@or@fmark,font=\bfseries\sffamily] at (\sang@m@oroid,\sang@h@dsmid) {\sang@or@fsym};
+    \ndh@xet@nut{0}\ifndh@nut@chon
+      \node[text=\ndh@or@fmark,font=\bfseries\sffamily] at (\ndh@m@oroid,\ndh@h@dsmid) {\ndh@or@fsym};
     \fi
   \end{tikzpicture}%
 }
 
-\csdef{sang@ds@item@bangoroi}{%
-  \def\sang@or@afill{white}\def\sang@or@adraw{sangvua!72}\def\sang@or@atxt{black}%
-  \def\sang@or@bfill{white}\def\sang@or@bdraw{sangvua!72}%
-  \def\sang@or@cfill{white}\def\sang@or@cdraw{sangvua!72}\def\sang@or@tmark{red!80!black}\def\sang@or@tsym{X}%
-  \def\sang@or@dfill{white}\def\sang@or@ddraw{sangvua!72}\def\sang@or@fmark{red!80!black}\def\sang@or@fsym{X}%
-  \sang@oroi@verow}
+\csdef{ndh@ds@item@bangoroi}{%
+  \def\ndh@or@afill{white}\def\ndh@or@adraw{ndhvua!72}\def\ndh@or@atxt{black}%
+  \def\ndh@or@bfill{white}\def\ndh@or@bdraw{ndhvua!72}%
+  \def\ndh@or@cfill{white}\def\ndh@or@cdraw{ndhvua!72}\def\ndh@or@tmark{red!80!black}\def\ndh@or@tsym{X}%
+  \def\ndh@or@dfill{white}\def\ndh@or@ddraw{ndhvua!72}\def\ndh@or@fmark{red!80!black}\def\ndh@or@fsym{X}%
+  \ndh@oroi@verow}
 
-\csdef{sang@ds@item@bangoroidam}{%
-  \ifodd\sang@cnt@ds
-    \def\sang@or@afill{sangnhat!85!white}\def\sang@or@bfill{white}\def\sang@or@cfill{white}\def\sang@or@dfill{white}%
+\csdef{ndh@ds@item@bangoroidam}{%
+  \ifodd\ndh@cnt@ds
+    \def\ndh@or@afill{ndhnhat!85!white}\def\ndh@or@bfill{white}\def\ndh@or@cfill{white}\def\ndh@or@dfill{white}%
   \else
-    \def\sang@or@afill{sangnhat}\def\sang@or@bfill{sangnhat!45!white}\def\sang@or@cfill{sangnhat!45!white}\def\sang@or@dfill{sangnhat!45!white}%
+    \def\ndh@or@afill{ndhnhat}\def\ndh@or@bfill{ndhnhat!45!white}\def\ndh@or@cfill{ndhnhat!45!white}\def\ndh@or@dfill{ndhnhat!45!white}%
   \fi
-  \def\sang@or@adraw{sangvua!78}\def\sang@or@atxt{sangdam}%
-  \def\sang@or@bdraw{sangvua!68}%
-  \def\sang@or@cdraw{sangvua!68}\def\sang@or@tmark{red!80!black}\def\sang@or@tsym{X}%
-  \def\sang@or@ddraw{sangvua!68}\def\sang@or@fmark{red!80!black}\def\sang@or@fsym{X}%
-  \sang@oroi@verow}
+  \def\ndh@or@adraw{ndhvua!78}\def\ndh@or@atxt{ndhdam}%
+  \def\ndh@or@bdraw{ndhvua!68}%
+  \def\ndh@or@cdraw{ndhvua!68}\def\ndh@or@tmark{red!80!black}\def\ndh@or@tsym{X}%
+  \def\ndh@or@ddraw{ndhvua!68}\def\ndh@or@fmark{red!80!black}\def\ndh@or@fsym{X}%
+  \ndh@oroi@verow}
 
-\csdef{sang@ds@item@bangoroixanhdo}{%
-  \def\sang@or@afill{sangnhat!55!white}\def\sang@or@adraw{sangvua!75}\def\sang@or@atxt{sangdam}%
-  \def\sang@or@bfill{white}\def\sang@or@bdraw{sangvua!65}%
-  \sang@xet@nut{1}\ifsang@nut@chon
-    \def\sang@or@cfill{green!55!black}\def\sang@or@cdraw{green!55!black}\def\sang@or@tmark{white}\def\sang@or@tsym{Đ}%
+\csdef{ndh@ds@item@bangoroixanhdo}{%
+  \def\ndh@or@afill{ndhnhat!55!white}\def\ndh@or@adraw{ndhvua!75}\def\ndh@or@atxt{ndhdam}%
+  \def\ndh@or@bfill{white}\def\ndh@or@bdraw{ndhvua!65}%
+  \ndh@xet@nut{1}\ifndh@nut@chon
+    \def\ndh@or@cfill{green!55!black}\def\ndh@or@cdraw{green!55!black}\def\ndh@or@tmark{white}\def\ndh@or@tsym{Đ}%
   \else
-    \def\sang@or@cfill{green!4!white}\def\sang@or@cdraw{green!48!black!70}\def\sang@or@tmark{green!50!black}\def\sang@or@tsym{X}%
+    \def\ndh@or@cfill{green!4!white}\def\ndh@or@cdraw{green!48!black!70}\def\ndh@or@tmark{green!50!black}\def\ndh@or@tsym{X}%
   \fi
-  \sang@xet@nut{0}\ifsang@nut@chon
-    \def\sang@or@dfill{red!78!black}\def\sang@or@ddraw{red!78!black}\def\sang@or@fmark{white}\def\sang@or@fsym{S}%
+  \ndh@xet@nut{0}\ifndh@nut@chon
+    \def\ndh@or@dfill{red!78!black}\def\ndh@or@ddraw{red!78!black}\def\ndh@or@fmark{white}\def\ndh@or@fsym{S}%
   \else
-    \def\sang@or@dfill{red!4!white}\def\sang@or@ddraw{red!60!black!65}\def\sang@or@fmark{red!75!black}\def\sang@or@fsym{X}%
+    \def\ndh@or@dfill{red!4!white}\def\ndh@or@ddraw{red!60!black!65}\def\ndh@or@fmark{red!75!black}\def\ndh@or@fsym{X}%
   \fi
-  \sang@oroi@verow}
+  \ndh@oroi@verow}
 
-\csdef{sang@ds@item@bangoroimau}{%
-  \ifcase\sang@cnt@ds\or
-    \def\sang@or@afill{blue!11!white}\def\sang@or@adraw{blue!58!black!75}\def\sang@or@atxt{blue!62!black}\def\sang@or@bdraw{blue!42!black!55}%
+\csdef{ndh@ds@item@bangoroimau}{%
+  \ifcase\ndh@cnt@ds\or
+    \def\ndh@or@afill{blue!11!white}\def\ndh@or@adraw{blue!58!black!75}\def\ndh@or@atxt{blue!62!black}\def\ndh@or@bdraw{blue!42!black!55}%
   \or
-    \def\sang@or@afill{teal!12!white}\def\sang@or@adraw{teal!58!black!75}\def\sang@or@atxt{teal!60!black}\def\sang@or@bdraw{teal!45!black!55}%
+    \def\ndh@or@afill{teal!12!white}\def\ndh@or@adraw{teal!58!black!75}\def\ndh@or@atxt{teal!60!black}\def\ndh@or@bdraw{teal!45!black!55}%
   \or
-    \def\sang@or@afill{violet!11!white}\def\sang@or@adraw{violet!58!black!75}\def\sang@or@atxt{violet!62!black}\def\sang@or@bdraw{violet!42!black!55}%
+    \def\ndh@or@afill{violet!11!white}\def\ndh@or@adraw{violet!58!black!75}\def\ndh@or@atxt{violet!62!black}\def\ndh@or@bdraw{violet!42!black!55}%
   \else
-    \def\sang@or@afill{orange!14!white}\def\sang@or@adraw{orange!68!black!75}\def\sang@or@atxt{orange!70!black}\def\sang@or@bdraw{orange!55!black!55}%
+    \def\ndh@or@afill{orange!14!white}\def\ndh@or@adraw{orange!68!black!75}\def\ndh@or@atxt{orange!70!black}\def\ndh@or@bdraw{orange!55!black!55}%
   \fi
-  \def\sang@or@bfill{white}%
-  \sang@xet@nut{1}\ifsang@nut@chon
-    \def\sang@or@cfill{green!55!black}\def\sang@or@cdraw{green!55!black}\def\sang@or@tmark{white}\def\sang@or@tsym{Đ}%
+  \def\ndh@or@bfill{white}%
+  \ndh@xet@nut{1}\ifndh@nut@chon
+    \def\ndh@or@cfill{green!55!black}\def\ndh@or@cdraw{green!55!black}\def\ndh@or@tmark{white}\def\ndh@or@tsym{Đ}%
   \else
-    \def\sang@or@cfill{green!5!white}\def\sang@or@cdraw{green!50!black!65}\def\sang@or@tmark{green!55!black}\def\sang@or@tsym{X}%
+    \def\ndh@or@cfill{green!5!white}\def\ndh@or@cdraw{green!50!black!65}\def\ndh@or@tmark{green!55!black}\def\ndh@or@tsym{X}%
   \fi
-  \sang@xet@nut{0}\ifsang@nut@chon
-    \def\sang@or@dfill{red!78!black}\def\sang@or@ddraw{red!78!black}\def\sang@or@fmark{white}\def\sang@or@fsym{S}%
+  \ndh@xet@nut{0}\ifndh@nut@chon
+    \def\ndh@or@dfill{red!78!black}\def\ndh@or@ddraw{red!78!black}\def\ndh@or@fmark{white}\def\ndh@or@fsym{S}%
   \else
-    \def\sang@or@dfill{red!5!white}\def\sang@or@ddraw{red!60!black!60}\def\sang@or@fmark{red!78!black}\def\sang@or@fsym{X}%
+    \def\ndh@or@dfill{red!5!white}\def\ndh@or@ddraw{red!60!black!60}\def\ndh@or@fmark{red!78!black}\def\ndh@or@fsym{X}%
   \fi
-  \sang@oroi@verow}
+  \ndh@oroi@verow}
 
 % Khung bao ngoài cho otach, thumuc, chuyensac, khungdoi, huyhieu
-\newcommand{\sang@ds@batdau}{%
+\newcommand{\ndh@ds@batdau}{%
   \par\smallskip\nopagebreak[4]
-  \ifdefstring{\sang@kieu@ds}{otach}{%
-    \begin{tcolorbox}[enhanced,breakable,boxrule=0.55pt,colframe=sangvua!45,colback=sangnhat!55!white,arc=6pt,left=5pt,right=5pt,top=4.5pt,bottom=4.5pt,before skip=2pt,after skip=3pt]%
+  \ifdefstring{\ndh@kieu@ds}{otach}{%
+    \begin{tcolorbox}[enhanced,breakable,boxrule=0.55pt,colframe=ndhvua!45,colback=ndhnhat!55!white,arc=6pt,left=5pt,right=5pt,top=4.5pt,bottom=4.5pt,before skip=2pt,after skip=3pt]%
   }{}%
-  \ifdefstring{\sang@kieu@ds}{thumuc}{%
-    \begin{tcolorbox}[enhanced,breakable,boxrule=0.65pt,colframe=sangdam!75,colback=white,arc=4pt,outer arc=4pt,
+  \ifdefstring{\ndh@kieu@ds}{thumuc}{%
+    \begin{tcolorbox}[enhanced,breakable,boxrule=0.65pt,colframe=ndhdam!75,colback=white,arc=4pt,outer arc=4pt,
       left=6pt,right=4pt,top=6pt,bottom=4pt,before skip=7pt,after skip=4pt,
       fonttitle=\bfseries\sffamily\scriptsize,coltitle=white,
       title={MỆNH ĐỀ XÉT ĐÚNG / SAI},
       attach boxed title to top left={xshift=6pt,yshift=-0.5pt},
-      boxed title style={sharp corners=downhill,arc=4pt,boxrule=0pt,colback=sangdam,left=6pt,right=7pt,top=2pt,bottom=2pt}]%
+      boxed title style={sharp corners=downhill,arc=4pt,boxrule=0pt,colback=ndhdam,left=6pt,right=7pt,top=2pt,bottom=2pt}]%
   }{}%
-  \ifdefstring{\sang@kieu@ds}{chuyensac}{%
-    \begin{tcolorbox}[enhanced,breakable,boxrule=0.65pt,colframe=sangdam!75,colback=white,arc=4.5pt,
+  \ifdefstring{\ndh@kieu@ds}{chuyensac}{%
+    \begin{tcolorbox}[enhanced,breakable,boxrule=0.65pt,colframe=ndhdam!75,colback=white,arc=4.5pt,
       left=0pt,right=0pt,top=0pt,bottom=1pt,before skip=3pt,after skip=4pt]%
     \begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,sharp corners=downhill,arc=4pt,
-      interior style={left color=sangdam,right color=sangvua},colupper=white,
+      interior style={left color=ndhdam,right color=ndhvua},colupper=white,
       left=6pt,right=4pt,top=3pt,bottom=3pt,before skip=0pt,after skip=0pt]
       \noindent{\bfseries\sffamily\footnotesize Phát biểu}\hfill
       \makebox[1.15cm][c]{\bfseries\sffamily\footnotesize Đúng}%
@@ -1419,284 +1419,284 @@
       \makebox[1.15cm][c]{\bfseries\sffamily\footnotesize Sai}\par
     \end{tcolorbox}%
   }{}%
-  \ifdefstring{\sang@kieu@ds}{khungdoi}{%
-    \begin{tcolorbox}[enhanced,breakable,boxrule=0.85pt,colframe=sangdam,colback=white,arc=2pt,
-      borderline={0.35pt}{2pt}{sangvua!75},
+  \ifdefstring{\ndh@kieu@ds}{khungdoi}{%
+    \begin{tcolorbox}[enhanced,breakable,boxrule=0.85pt,colframe=ndhdam,colback=white,arc=2pt,
+      borderline={0.35pt}{2pt}{ndhvua!75},
       left=7pt,right=6pt,top=5.5pt,bottom=5.5pt,before skip=3pt,after skip=4pt]%
   }{}%
-  \ifdefstring{\sang@kieu@ds}{huyhieu}{%
-    \begin{tcolorbox}[enhanced,breakable,boxrule=0.6pt,colframe=sangvua!65,colback=white,arc=5pt,
+  \ifdefstring{\ndh@kieu@ds}{huyhieu}{%
+    \begin{tcolorbox}[enhanced,breakable,boxrule=0.6pt,colframe=ndhvua!65,colback=white,arc=5pt,
       left=6pt,right=6pt,top=5pt,bottom=4.5pt,before skip=3pt,after skip=4pt,
-      borderline north={2.4pt}{0pt}{sangdam}]%
+      borderline north={2.4pt}{0pt}{ndhdam}]%
   }{}%
-  \ifdefstring{\sang@kieu@ds}{bangoroi}{%
-    \def\sang@or@afill{sangnhat!88!sangvua!18}\def\sang@or@adraw{sangvua!78}\def\sang@or@atxt{sangdam}%
-    \def\sang@or@bfill{sangnhat!88!sangvua!18}\def\sang@or@bdraw{sangvua!78}\def\sang@or@btxt{sangdam}%
-    \def\sang@or@cfill{sangnhat!88!sangvua!18}\def\sang@or@cdraw{sangvua!78}\def\sang@or@ctxt{sangdam}%
-    \def\sang@or@dfill{sangnhat!88!sangvua!18}\def\sang@or@ddraw{sangvua!78}\def\sang@or@dtxt{sangdam}%
-    \sang@oroi@vehead
+  \ifdefstring{\ndh@kieu@ds}{bangoroi}{%
+    \def\ndh@or@afill{ndhnhat!88!ndhvua!18}\def\ndh@or@adraw{ndhvua!78}\def\ndh@or@atxt{ndhdam}%
+    \def\ndh@or@bfill{ndhnhat!88!ndhvua!18}\def\ndh@or@bdraw{ndhvua!78}\def\ndh@or@btxt{ndhdam}%
+    \def\ndh@or@cfill{ndhnhat!88!ndhvua!18}\def\ndh@or@cdraw{ndhvua!78}\def\ndh@or@ctxt{ndhdam}%
+    \def\ndh@or@dfill{ndhnhat!88!ndhvua!18}\def\ndh@or@ddraw{ndhvua!78}\def\ndh@or@dtxt{ndhdam}%
+    \ndh@oroi@vehead
   }{}%
-  \ifdefstring{\sang@kieu@ds}{bangoroidam}{%
-    \def\sang@or@afill{sangdam}\def\sang@or@adraw{sangdam}\def\sang@or@atxt{white}%
-    \def\sang@or@bfill{sangdam}\def\sang@or@bdraw{sangdam}\def\sang@or@btxt{white}%
-    \def\sang@or@cfill{sangdam}\def\sang@or@cdraw{sangdam}\def\sang@or@ctxt{white}%
-    \def\sang@or@dfill{sangdam}\def\sang@or@ddraw{sangdam}\def\sang@or@dtxt{white}%
-    \sang@oroi@vehead
+  \ifdefstring{\ndh@kieu@ds}{bangoroidam}{%
+    \def\ndh@or@afill{ndhdam}\def\ndh@or@adraw{ndhdam}\def\ndh@or@atxt{white}%
+    \def\ndh@or@bfill{ndhdam}\def\ndh@or@bdraw{ndhdam}\def\ndh@or@btxt{white}%
+    \def\ndh@or@cfill{ndhdam}\def\ndh@or@cdraw{ndhdam}\def\ndh@or@ctxt{white}%
+    \def\ndh@or@dfill{ndhdam}\def\ndh@or@ddraw{ndhdam}\def\ndh@or@dtxt{white}%
+    \ndh@oroi@vehead
   }{}%
-  \ifdefstring{\sang@kieu@ds}{bangoroixanhdo}{%
-    \def\sang@or@afill{sangnhat}\def\sang@or@adraw{sangvua!78}\def\sang@or@atxt{sangdam}%
-    \def\sang@or@bfill{sangnhat}\def\sang@or@bdraw{sangvua!78}\def\sang@or@btxt{sangdam}%
-    \def\sang@or@cfill{green!14!white}\def\sang@or@cdraw{green!55!black!80}\def\sang@or@ctxt{green!45!black}%
-    \def\sang@or@dfill{red!11!white}\def\sang@or@ddraw{red!65!black!80}\def\sang@or@dtxt{red!68!black}%
-    \sang@oroi@vehead
+  \ifdefstring{\ndh@kieu@ds}{bangoroixanhdo}{%
+    \def\ndh@or@afill{ndhnhat}\def\ndh@or@adraw{ndhvua!78}\def\ndh@or@atxt{ndhdam}%
+    \def\ndh@or@bfill{ndhnhat}\def\ndh@or@bdraw{ndhvua!78}\def\ndh@or@btxt{ndhdam}%
+    \def\ndh@or@cfill{green!14!white}\def\ndh@or@cdraw{green!55!black!80}\def\ndh@or@ctxt{green!45!black}%
+    \def\ndh@or@dfill{red!11!white}\def\ndh@or@ddraw{red!65!black!80}\def\ndh@or@dtxt{red!68!black}%
+    \ndh@oroi@vehead
   }{}%
-  \ifdefstring{\sang@kieu@ds}{bangoroimau}{%
-    \def\sang@or@afill{orange!16!yellow!25!white}\def\sang@or@adraw{orange!65!black!75}\def\sang@or@atxt{orange!70!black}%
-    \def\sang@or@bfill{sangnhat}\def\sang@or@bdraw{sangvua!80}\def\sang@or@btxt{sangdam}%
-    \def\sang@or@cfill{green!14!white}\def\sang@or@cdraw{green!55!black!80}\def\sang@or@ctxt{green!45!black}%
-    \def\sang@or@dfill{red!12!white}\def\sang@or@ddraw{red!65!black!80}\def\sang@or@dtxt{red!68!black}%
-    \sang@oroi@vehead
+  \ifdefstring{\ndh@kieu@ds}{bangoroimau}{%
+    \def\ndh@or@afill{orange!16!yellow!25!white}\def\ndh@or@adraw{orange!65!black!75}\def\ndh@or@atxt{orange!70!black}%
+    \def\ndh@or@bfill{ndhnhat}\def\ndh@or@bdraw{ndhvua!80}\def\ndh@or@btxt{ndhdam}%
+    \def\ndh@or@cfill{green!14!white}\def\ndh@or@cdraw{green!55!black!80}\def\ndh@or@ctxt{green!45!black}%
+    \def\ndh@or@dfill{red!12!white}\def\ndh@or@ddraw{red!65!black!80}\def\ndh@or@dtxt{red!68!black}%
+    \ndh@oroi@vehead
   }{}%
 }
-\newcommand{\sang@ds@ketthuc}{%
-  \ifdefstring{\sang@kieu@ds}{otach}{\end{tcolorbox}}{}%
-  \ifdefstring{\sang@kieu@ds}{thumuc}{\end{tcolorbox}}{}%
-  \ifdefstring{\sang@kieu@ds}{chuyensac}{\end{tcolorbox}}{}%
-  \ifdefstring{\sang@kieu@ds}{khungdoi}{\end{tcolorbox}}{}%
-  \ifdefstring{\sang@kieu@ds}{huyhieu}{\end{tcolorbox}}{}%
+\newcommand{\ndh@ds@ketthuc}{%
+  \ifdefstring{\ndh@kieu@ds}{otach}{\end{tcolorbox}}{}%
+  \ifdefstring{\ndh@kieu@ds}{thumuc}{\end{tcolorbox}}{}%
+  \ifdefstring{\ndh@kieu@ds}{chuyensac}{\end{tcolorbox}}{}%
+  \ifdefstring{\ndh@kieu@ds}{khungdoi}{\end{tcolorbox}}{}%
+  \ifdefstring{\ndh@kieu@ds}{huyhieu}{\end{tcolorbox}}{}%
   \par\smallskip\noindent\def\sepTF{\sepitcTF}%
 }
 
 % Vòng gom mệnh đề \choiceTF[...]{#1}{#2}{#3}{#4}...
-\def\sang@ds@danhsach{}
-\newcommand{\sang@choiceTF}[2][\parskipchoice]{%
+\def\ndh@ds@danhsach{}
+\newcommand{\ndh@choiceTF}[2][\parskipchoice]{%
   \gdef\chType{1}\savekinditch
   \xdef\sdotEX{\dotEX}%
-  \xdef\sang@ds@danhsach{\unexpanded\expandafter{\sang@ds@danhsach}\unexpanded{\sang@ve@motds{#2}}}%
-  \@ifnextchar\bgroup{\sang@choiceTF[#1]}{%
-    \global\sang@cnt@ds=0\relax
-    \sang@ds@batdau
-    \sang@ds@danhsach
-    \sang@ds@ketthuc
-    \gdef\sang@ds@danhsach{}%
+  \xdef\ndh@ds@danhsach{\unexpanded\expandafter{\ndh@ds@danhsach}\unexpanded{\ndh@ve@motds{#2}}}%
+  \@ifnextchar\bgroup{\ndh@choiceTF[#1]}{%
+    \global\ndh@cnt@ds=0\relax
+    \ndh@ds@batdau
+    \ndh@ds@danhsach
+    \ndh@ds@ketthuc
+    \gdef\ndh@ds@danhsach{}%
   }%
 }
 
-\newcommand{\sang@capnhat@ds}{%
+\newcommand{\ndh@capnhat@ds}{%
   \@ifpackageloaded{ex_test}{%
-    \sang@luugoc@ds
-    \ifdefempty{\sang@kieu@ds}{}{%
-      \ifdefstring{\sang@kieu@ds}{bang}{%
-        \DeclareCommandCopy\choiceTF\sang@orig@choiceTF \DeclareCommandCopy\choiceTFt\sang@orig@choiceTFt \OPTN{kindTF=t}%
-      }{\ifdefstring{\sang@kieu@ds}{bang1}{%
-        \DeclareCommandCopy\choiceTF\sang@orig@choiceTF \DeclareCommandCopy\choiceTFt\sang@orig@choiceTFt \OPTN{kindTF=1t}%
-      }{\ifdefstring{\sang@kieu@ds}{bang2}{%
-        \DeclareCommandCopy\choiceTF\sang@orig@choiceTF \DeclareCommandCopy\choiceTFt\sang@orig@choiceTFt \OPTN{kindTF=2t}%
-      }{\ifdefstring{\sang@kieu@ds}{danhsach}{%
-        \DeclareCommandCopy\choiceTF\sang@orig@choiceTF \DeclareCommandCopy\choiceTFt\sang@orig@choiceTFt \OPTN{kindTF=0}%
+    \ndh@luugoc@ds
+    \ifdefempty{\ndh@kieu@ds}{}{%
+      \ifdefstring{\ndh@kieu@ds}{bang}{%
+        \DeclareCommandCopy\choiceTF\ndh@orig@choiceTF \DeclareCommandCopy\choiceTFt\ndh@orig@choiceTFt \OPTN{kindTF=t}%
+      }{\ifdefstring{\ndh@kieu@ds}{bang1}{%
+        \DeclareCommandCopy\choiceTF\ndh@orig@choiceTF \DeclareCommandCopy\choiceTFt\ndh@orig@choiceTFt \OPTN{kindTF=1t}%
+      }{\ifdefstring{\ndh@kieu@ds}{bang2}{%
+        \DeclareCommandCopy\choiceTF\ndh@orig@choiceTF \DeclareCommandCopy\choiceTFt\ndh@orig@choiceTFt \OPTN{kindTF=2t}%
+      }{\ifdefstring{\ndh@kieu@ds}{danhsach}{%
+        \DeclareCommandCopy\choiceTF\ndh@orig@choiceTF \DeclareCommandCopy\choiceTFt\ndh@orig@choiceTFt \OPTN{kindTF=0}%
       }{%
-        \let\choiceTF\sang@choiceTF
-        \renewcommand{\choiceTFt}[1][]{\sang@choiceTF[##1]}%
+        \let\choiceTF\ndh@choiceTF
+        \renewcommand{\choiceTFt}[1][]{\ndh@choiceTF[##1]}%
       }}}}%
     }%
   }{}%
 }
-\newcommand{\sangkieuds}[1]{%
-  \sang@chuanhoa@ds{#1}%
-  \ifsang@indoc \sang@capnhat@ds \else \AtBeginDocument{\sang@capnhat@ds}\fi
+\newcommand{\ndhkieuds}[1]{%
+  \ndh@chuanhoa@ds{#1}%
+  \ifndh@indoc \ndh@capnhat@ds \else \AtBeginDocument{\ndh@capnhat@ds}\fi
 }
 
-% ---------------- 4. Mười bốn kiểu Trắc nghiệm Trả lời ngắn (\sangkieutln) ----------------
+% ---------------- 4. Mười bốn kiểu Trắc nghiệm Trả lời ngắn (\ndhkieutln) ----------------
 % Kiểu: o4chuan (oly), o4tach, o4omr, o4vien, khungbo, khungnen, vien, ruybang,
 %       khungdoi, dongcham (...), gachchan (0), thephan, phieutron, an (00).
-\def\sang@kieu@tln{}
-\newif\ifsang@tln@saved\sang@tln@savedfalse
-\newif\ifsang@tln@hienkq\sang@tln@hienkqfalse
+\def\ndh@kieu@tln{}
+\newif\ifndh@tln@saved\ndh@tln@savedfalse
+\newif\ifndh@tln@hienkq\ndh@tln@hienkqfalse
 
-\newcommand{\sang@luugoc@tln}{%
+\newcommand{\ndh@luugoc@tln}{%
   \@ifpackageloaded{ex_test}{%
-    \ifsang@tln@saved\else
-      \sang@tln@savedtrue
-      \NewCommandCopy\sang@orig@shortans\shortans
+    \ifndh@tln@saved\else
+      \ndh@tln@savedtrue
+      \NewCommandCopy\ndh@orig@shortans\shortans
     \fi
   }{}%
 }
 
-\newcommand{\sang@chuanhoa@tln}[1]{%
-  \def\sang@kieu@tln{#1}%
-  \ifstrequal{#1}{oly}{\def\sang@kieu@tln{o4chuan}}{}%
-  \ifstrequal{#1}{...}{\def\sang@kieu@tln{dongcham}}{}%
-  \ifstrequal{#1}{0}{\def\sang@kieu@tln{gachchan}}{}%
-  \ifstrequal{#1}{00}{\def\sang@kieu@tln{an}}{}%
-  \ifstrequal{#1}{cells}{\def\sang@kieu@tln{o4tach}}{}%
-  \ifstrequal{#1}{omr}{\def\sang@kieu@tln{o4omr}}{}%
-  \ifstrequal{#1}{pill}{\def\sang@kieu@tln{vien}}{}%
-  \ifstrequal{#1}{ribbon}{\def\sang@kieu@tln{ruybang}}{}%
-  \ifstrequal{#1}{dots}{\def\sang@kieu@tln{dongcham}}{}%
-  \ifstrequal{#1}{underline}{\def\sang@kieu@tln{gachchan}}{}%
-  \ifstrequal{#1}{circles}{\def\sang@kieu@tln{phieutron}}{}%
-  \ifstrequal{#1}{none}{\def\sang@kieu@tln{an}}{}%
+\newcommand{\ndh@chuanhoa@tln}[1]{%
+  \def\ndh@kieu@tln{#1}%
+  \ifstrequal{#1}{oly}{\def\ndh@kieu@tln{o4chuan}}{}%
+  \ifstrequal{#1}{...}{\def\ndh@kieu@tln{dongcham}}{}%
+  \ifstrequal{#1}{0}{\def\ndh@kieu@tln{gachchan}}{}%
+  \ifstrequal{#1}{00}{\def\ndh@kieu@tln{an}}{}%
+  \ifstrequal{#1}{cells}{\def\ndh@kieu@tln{o4tach}}{}%
+  \ifstrequal{#1}{omr}{\def\ndh@kieu@tln{o4omr}}{}%
+  \ifstrequal{#1}{pill}{\def\ndh@kieu@tln{vien}}{}%
+  \ifstrequal{#1}{ribbon}{\def\ndh@kieu@tln{ruybang}}{}%
+  \ifstrequal{#1}{dots}{\def\ndh@kieu@tln{dongcham}}{}%
+  \ifstrequal{#1}{underline}{\def\ndh@kieu@tln{gachchan}}{}%
+  \ifstrequal{#1}{circles}{\def\ndh@kieu@tln{phieutron}}{}%
+  \ifstrequal{#1}{none}{\def\ndh@kieu@tln{an}}{}%
 }
 
 % Lấy ký tự thứ #1 (1..4) sau khi chạy \extestScanFast{#2}; trống nếu chưa có ký tự
-\newcommand{\sang@tln@char}[1]{%
-  \ifsang@tln@hienkq
+\newcommand{\ndh@tln@char}[1]{%
+  \ifndh@tln@hienkq
     \ifnum\extest@isnum=1\relax
       \ifnum\extest@len<#1\relax\else\color{red!82!black}\bfseries$\csname extest@anschar#1\endcsname$\fi
     \fi
   \fi
 }
-\newcommand{\sang@tln@fallback}[1]{%
-  \ifsang@tln@hienkq
+\newcommand{\ndh@tln@fallback}[1]{%
+  \ifndh@tln@hienkq
     \ifnum\extest@isnum=1\relax\else{\bfseries\color{red!82!black}\,#1}\fi
   \fi
 }
-\newcommand{\sang@tln@textans}[1]{%
-  \ifsang@tln@hienkq{\bfseries\color{red!82!black}#1}\else\phantom{0000}\fi
+\newcommand{\ndh@tln@textans}[1]{%
+  \ifndh@tln@hienkq{\bfseries\color{red!82!black}#1}\else\phantom{0000}\fi
 }
 
-% 14 bộ vẽ Phần III (\sang@tln@ve@<kiểu>{#1 = đáp số})
-\csdef{sang@tln@ve@o4chuan}#1{%
+% 14 bộ vẽ Phần III (\ndh@tln@ve@<kiểu>{#1 = đáp số})
+\csdef{ndh@tln@ve@o4chuan}#1{%
   \extestScanFast{#1}%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
     \node[anchor=east,font=\bfseries\small,text=black] at (-0.18,0) {Đáp số:};
     \foreach \i in {1,...,4}{%
       \draw[black!80,line width=0.65pt] ({0.66*(\i-1)},-0.32) rectangle ({0.66*\i},0.32);
-      \node[font=\small] at ({0.66*(\i-1)+0.33},0) {\sang@tln@char{\i}};
+      \node[font=\small] at ({0.66*(\i-1)+0.33},0) {\ndh@tln@char{\i}};
     }%
-  }\sang@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
+  }\ndh@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@o4tach}#1{%
+\csdef{ndh@tln@ve@o4tach}#1{%
   \extestScanFast{#1}%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=sangdam] at (-0.22,0) {Đáp án:};
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=ndhdam] at (-0.22,0) {Đáp án:};
     \foreach \i in {1,...,4}{%
-      \filldraw[fill=sangnhat!55!white,draw=sangvua!85,line width=0.7pt,rounded corners=3pt] ({0.74*(\i-1)},-0.33) rectangle ({0.74*(\i-1)+0.62},0.33);
-      \node[font=\small] at ({0.74*(\i-1)+0.31},0) {\sang@tln@char{\i}};
+      \filldraw[fill=ndhnhat!55!white,draw=ndhvua!85,line width=0.7pt,rounded corners=3pt] ({0.74*(\i-1)},-0.33) rectangle ({0.74*(\i-1)+0.62},0.33);
+      \node[font=\small] at ({0.74*(\i-1)+0.31},0) {\ndh@tln@char{\i}};
     }%
-  }\sang@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
+  }\ndh@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@o4omr}#1{%
+\csdef{ndh@tln@ve@o4omr}#1{%
   \extestScanFast{#1}%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,fill=sangdam,rounded corners=2.5pt,inner xsep=5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] at (-0.22,0) {TRẢ LỜI};
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,fill=ndhdam,rounded corners=2.5pt,inner xsep=5pt,inner ysep=2.2pt,text=white,font=\bfseries\sffamily\scriptsize] at (-0.22,0) {TRẢ LỜI};
     \foreach \i in {1,...,4}{%
       \filldraw[fill=white,draw=black!80,line width=0.8pt,rounded corners=1.2pt] ({0.68*(\i-1)},-0.33) rectangle ({0.68*(\i-1)+0.60},0.33);
       \draw[black!22,densely dotted,line width=0.45pt] ({0.68*(\i-1)+0.12},-0.19) -- ({0.68*(\i-1)+0.48},-0.19);
-      \node[font=\small] at ({0.68*(\i-1)+0.30},0.02) {\sang@tln@char{\i}};
+      \node[font=\small] at ({0.68*(\i-1)+0.30},0.02) {\ndh@tln@char{\i}};
     }%
-  }\sang@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
+  }\ndh@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@o4vien}#1{%
+\csdef{ndh@tln@ve@o4vien}#1{%
   \extestScanFast{#1}%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=sangdam] at (-0.20,0) {Kết quả:};
-    \filldraw[fill=white,draw=sangdam,line width=0.9pt,rounded corners=4pt] (0,-0.34) rectangle (2.72,0.34);
-    \foreach \i in {1,2,3}{\draw[sangvua!65,line width=0.55pt] ({0.68*\i},-0.33) -- ({0.68*\i},0.33);}
-    \foreach \i in {1,...,4}{\node[font=\small] at ({0.68*(\i-1)+0.34},0) {\sang@tln@char{\i}};}
-  }\sang@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=ndhdam] at (-0.20,0) {Kết quả:};
+    \filldraw[fill=white,draw=ndhdam,line width=0.9pt,rounded corners=4pt] (0,-0.34) rectangle (2.72,0.34);
+    \foreach \i in {1,2,3}{\draw[ndhvua!65,line width=0.55pt] ({0.68*\i},-0.33) -- ({0.68*\i},0.33);}
+    \foreach \i in {1,...,4}{\node[font=\small] at ({0.68*(\i-1)+0.34},0) {\ndh@tln@char{\i}};}
+  }\ndh@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@khungbo}#1{%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=sangdam] at (-0.20,0) {Đáp số:};
-    \filldraw[fill=white,draw=sangvua,line width=0.75pt,rounded corners=4.5pt] (0,-0.32) rectangle (3.1,0.32);
-    \node[font=\small] at (1.55,0) {\sang@tln@textans{#1}};
+\csdef{ndh@tln@ve@khungbo}#1{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=ndhdam] at (-0.20,0) {Đáp số:};
+    \filldraw[fill=white,draw=ndhvua,line width=0.75pt,rounded corners=4.5pt] (0,-0.32) rectangle (3.1,0.32);
+    \node[font=\small] at (1.55,0) {\ndh@tln@textans{#1}};
   }\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@khungnen}#1{%
+\csdef{ndh@tln@ve@khungnen}#1{%
   \par\smallskip\noindent
   \begin{tcolorbox}[enhanced,boxrule=0pt,frame hidden,sharp corners,rounded corners=east,arc=4pt,
-    colback=sangnhat!70!white,borderline west={3pt}{0pt}{sangdam},
+    colback=ndhnhat!70!white,borderline west={3pt}{0pt}{ndhdam},
     left=8pt,right=6pt,top=3.2pt,bottom=3.2pt,before skip=1pt,after skip=2pt]
-    \noindent{\bfseries\sffamily\footnotesize\color{sangdam}Trả lời ngắn:}\hfill
-    \tikz[sang@reset,baseline=-0.5ex]{%
-      \filldraw[fill=white,draw=sangvua!75,line width=0.65pt,rounded corners=3.5pt] (0,-0.28) rectangle (3.0,0.28);
-      \node[font=\small] at (1.5,0) {\sang@tln@textans{#1}};
+    \noindent{\bfseries\sffamily\footnotesize\color{ndhdam}Trả lời ngắn:}\hfill
+    \tikz[ndh@reset,baseline=-0.5ex]{%
+      \filldraw[fill=white,draw=ndhvua!75,line width=0.65pt,rounded corners=3.5pt] (0,-0.28) rectangle (3.0,0.28);
+      \node[font=\small] at (1.5,0) {\ndh@tln@textans{#1}};
     }%
   \end{tcolorbox}%
 }
 
-\csdef{sang@tln@ve@vien}#1{%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \filldraw[fill=sangnhat!65!white,draw=sangvua,line width=0.7pt,rounded corners=9pt] (0,-0.32) rectangle (3.55,0.32);
-    \fill[sangdam,rounded corners=8pt] (0.04,-0.28) rectangle (0.98,0.28);
+\csdef{ndh@tln@ve@vien}#1{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \filldraw[fill=ndhnhat!65!white,draw=ndhvua,line width=0.7pt,rounded corners=9pt] (0,-0.32) rectangle (3.55,0.32);
+    \fill[ndhdam,rounded corners=8pt] (0.04,-0.28) rectangle (0.98,0.28);
     \node[text=white,font=\bfseries\sffamily\scriptsize] at (0.51,0) {KQ};
-    \node[font=\small] at (2.25,0) {\sang@tln@textans{#1}};
+    \node[font=\small] at (2.25,0) {\ndh@tln@textans{#1}};
   }\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@ruybang}#1{%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \fill[sangdam] (-1.65,-0.30)--(-1.65,0.30)--(-0.22,0.30)--(0.02,0)--(-0.22,-0.30)--cycle;
+\csdef{ndh@tln@ve@ruybang}#1{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \fill[ndhdam] (-1.65,-0.30)--(-1.65,0.30)--(-0.22,0.30)--(0.02,0)--(-0.22,-0.30)--cycle;
     \node[text=white,font=\bfseries\sffamily\scriptsize] at (-0.90,0) {Đáp số};
-    \filldraw[fill=white,draw=sangdam!80,line width=0.7pt,rounded corners=2.5pt] (0.14,-0.30) rectangle (2.95,0.30);
-    \node[font=\small] at (1.54,0) {\sang@tln@textans{#1}};
+    \filldraw[fill=white,draw=ndhdam!80,line width=0.7pt,rounded corners=2.5pt] (0.14,-0.30) rectangle (2.95,0.30);
+    \node[font=\small] at (1.54,0) {\ndh@tln@textans{#1}};
   }\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@khungdoi}#1{%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\small,text=sangdam] at (-0.20,0) {Đáp số:};
-    \filldraw[fill=white,draw=sangdam,line width=0.9pt,rounded corners=2pt] (0,-0.34) rectangle (3.1,0.34);
-    \draw[sangvua!70,line width=0.4pt,rounded corners=1pt] (0.07,-0.27) rectangle (3.03,0.27);
-    \node[font=\small] at (1.55,0) {\sang@tln@textans{#1}};
+\csdef{ndh@tln@ve@khungdoi}#1{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\small,text=ndhdam] at (-0.20,0) {Đáp số:};
+    \filldraw[fill=white,draw=ndhdam,line width=0.9pt,rounded corners=2pt] (0,-0.34) rectangle (3.1,0.34);
+    \draw[ndhvua!70,line width=0.4pt,rounded corners=1pt] (0.07,-0.27) rectangle (3.03,0.27);
+    \node[font=\small] at (1.55,0) {\ndh@tln@textans{#1}};
   }\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@dongcham}#1{%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\small,text=sangdam] at (-0.12,0) {Đáp số:};
-    \draw[sangdam!70,densely dotted,line width=0.75pt] (0,-0.16) -- (3.1, -0.16);
-    \node[font=\small] at (1.55,0.06) {\sang@tln@textans{#1}};
+\csdef{ndh@tln@ve@dongcham}#1{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\small,text=ndhdam] at (-0.12,0) {Đáp số:};
+    \draw[ndhdam!70,densely dotted,line width=0.75pt] (0,-0.16) -- (3.1, -0.16);
+    \node[font=\small] at (1.55,0.06) {\ndh@tln@textans{#1}};
   }\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@gachchan}#1{%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=sangdam] at (-0.14,0) {KQ:};
-    \draw[sangvua,line width=1.05pt] (0,-0.20) -- (2.8,-0.20);
-    \node[font=\small] at (1.4,0.04) {\sang@tln@textans{#1}};
+\csdef{ndh@tln@ve@gachchan}#1{%
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=ndhdam] at (-0.14,0) {KQ:};
+    \draw[ndhvua,line width=1.05pt] (0,-0.20) -- (2.8,-0.20);
+    \node[font=\small] at (1.4,0.04) {\ndh@tln@textans{#1}};
   }\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@thephan}#1{%
+\csdef{ndh@tln@ve@thephan}#1{%
   \par\smallskip\noindent
-  \begin{tcolorbox}[enhanced,boxrule=0.65pt,colframe=sangvua!80,colback=white,arc=4pt,
+  \begin{tcolorbox}[enhanced,boxrule=0.65pt,colframe=ndhvua!80,colback=white,arc=4pt,
     left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=1pt,after skip=2pt]
-    \noindent{\bfseries\sffamily\footnotesize\color{sangdam}Đáp số:}\hspace{0.5em}\sang@tln@textans{#1}\hfill
-    {\color{sangvua!45}\vrule width 0.55pt}\hspace{0.6em}{\sffamily\scriptsize\color{sangdam!75}Điểm:\hspace{2.2em}}%
+    \noindent{\bfseries\sffamily\footnotesize\color{ndhdam}Đáp số:}\hspace{0.5em}\ndh@tln@textans{#1}\hfill
+    {\color{ndhvua!45}\vrule width 0.55pt}\hspace{0.6em}{\sffamily\scriptsize\color{ndhdam!75}Điểm:\hspace{2.2em}}%
   \end{tcolorbox}%
 }
 
-\csdef{sang@tln@ve@phieutron}#1{%
+\csdef{ndh@tln@ve@phieutron}#1{%
   \extestScanFast{#1}%
-  \Hfill\tikz[sang@reset,baseline=-0.5ex]{%
-    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=sangdam] at (-0.22,0) {Đáp án:};
+  \Hfill\tikz[ndh@reset,baseline=-0.5ex]{%
+    \node[anchor=east,font=\bfseries\sffamily\footnotesize,text=ndhdam] at (-0.22,0) {Đáp án:};
     \foreach \i in {1,...,4}{%
-      \filldraw[fill=sangnhat!40!white,draw=sangdam!85,line width=0.75pt] ({0.74*(\i-1)+0.32},0) circle (0.31);
-      \node[font=\small] at ({0.74*(\i-1)+0.32},0) {\sang@tln@char{\i}};
+      \filldraw[fill=ndhnhat!40!white,draw=ndhdam!85,line width=0.75pt] ({0.74*(\i-1)+0.32},0) circle (0.31);
+      \node[font=\small] at ({0.74*(\i-1)+0.32},0) {\ndh@tln@char{\i}};
     }%
-  }\sang@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
+  }\ndh@tln@fallback{#1}\ifInList{\hspace{-1mm}}{\par}%
 }
 
-\csdef{sang@tln@ve@an}#1{%
-  \ifsang@tln@hienkq
+\csdef{ndh@tln@ve@an}#1{%
+  \ifndh@tln@hienkq
     \Hfill{\bfseries\sffamily\footnotesize\color{red!82!black}[Đáp số: #1]}\ifInList{\hspace{-1mm}}{\par}%
   \fi
 }
 
-\newcommand{\sang@shortans}[2][]{%
+\newcommand{\ndh@shortans}[2][]{%
   \gdef\chType{-1}\savekinditch
-  \sang@tln@hienkqfalse
-  \if@extest@hasanykey\sang@tln@hienkqtrue\fi
-  \ifcsdef{sang@tln@ve@\sang@kieu@tln}%
-    {\csuse{sang@tln@ve@\sang@kieu@tln}{#2}}%
-    {\sang@orig@shortans[#1]{#2}}%
+  \ndh@tln@hienkqfalse
+  \if@extest@hasanykey\ndh@tln@hienkqtrue\fi
+  \ifcsdef{ndh@tln@ve@\ndh@kieu@tln}%
+    {\csuse{ndh@tln@ve@\ndh@kieu@tln}{#2}}%
+    {\ndh@orig@shortans[#1]{#2}}%
   \xdef\saveKQ{\detokenize{#2}}\gdef\keyEX{#2}%
   \ifInList%
     {\stepcounter{dapan}%
@@ -1704,19 +1704,19 @@
     {\xdef\saveFileAns{\string\dapsoSA\detokenize{{#2}}}}%
 }
 
-\newcommand{\sang@capnhat@tln}{%
+\newcommand{\ndh@capnhat@tln}{%
   \@ifpackageloaded{ex_test}{%
-    \sang@luugoc@tln
-    \ifdefempty{\sang@kieu@tln}{%
-      \DeclareCommandCopy\shortans\sang@orig@shortans
+    \ndh@luugoc@tln
+    \ifdefempty{\ndh@kieu@tln}{%
+      \DeclareCommandCopy\shortans\ndh@orig@shortans
     }{%
-      \let\shortans\sang@shortans
+      \let\shortans\ndh@shortans
     }%
   }{}%
 }
-\newcommand{\sangkieutln}[1]{%
-  \sang@chuanhoa@tln{#1}%
-  \ifsang@indoc \sang@capnhat@tln \else \AtBeginDocument{\sang@capnhat@tln}\fi
+\newcommand{\ndhkieutln}[1]{%
+  \ndh@chuanhoa@tln{#1}%
+  \ifndh@indoc \ndh@capnhat@tln \else \AtBeginDocument{\ndh@capnhat@tln}\fi
 }
 \makeatother
 \endinput
