@@ -1,0 +1,6 @@
+{
+  "name": "NDH τex",
+  "description": "Trình soạn thảo LaTeX trực tuyến chạy trên trình duyệt dành cho giáo viên Việt Nam (Vật lí, Công nghệ công nghiệp, Công nghệ nông nghiệp).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
