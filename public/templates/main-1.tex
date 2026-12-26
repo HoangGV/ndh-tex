@@ -1,0 +1,216 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,tikz,tkz-tab,multicol}
+\usepackage[top=1.4cm,bottom=1.7cm,left=1.7cm,right=1.5cm]{geometry}
+\usepackage[dethi]{ex_test}   % đổi [dethi] ↔ [loigiai] để ẩn/hiện lời giải
+\usepackage[xanh]{sangtex}
+\newtheorem{vd}{Ví dụ}
+\newtheorem{bt}{Bài}
+\hidedapso
+\sangkhungnoi{thenoi}   % kiểu khác: huyhieu thenoi tab neon
+\sangkieuphan{vien}   % kiểu khác: vien dai the
+\sangkieuloigiai{nhan}   % kiểu khác: giua trai nhan vach
+\begin{document}
+% ---------- Khai báo thông tin đề ----------
+\sangkhaibao{SỞ GIÁO DỤC VÀ ĐÀO TẠO}{TRƯỜNG THPT ABC}{ĐỀ THI THỬ TỐT NGHIỆP THPT -- NĂM HỌC 2026 -- 2027}{CÔNG NGHỆ CÔNG NGHIỆP}{50 phút}{0901}
+\sangviettat{NHC}
+\sangchantrang{0901}
+\sangdauthi{dai}   % kiểu khác: chuan khung dai logo bang gon hoavan diem song kimcuong the ruybang hoanggia dem vong
+
+
+\sangphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.}
+\setcounter{ex}{0}\setcounter{bt}{0}
+\Opensolutionfile{ans}[ans-de-mc]
+\begin{ex}%[12CN1N1-1]
+Trong mạch điện xoay chiều ba pha đối xứng, ba sức điện động ở ba pha có cùng biên độ, cùng tần số và lệch pha nhau từng đôi một góc
+\choice
+{$\dfrac{\pi}{2}$}
+{\True $\dfrac{2\pi}{3}$}
+{$\pi$}
+{$\dfrac{\pi}{3}$}
+\loigiai{Nguồn xoay chiều ba pha đối xứng gồm ba sức điện động lệch pha nhau $120^\circ$ ($\dfrac{2\pi}{3}\text{ rad}$).}
+\end{ex}
+\begin{ex}%[12CN1H2-1]
+Khi nối nguồn điện xoay chiều ba pha hình sao ($Y$) có dây trung tính, mối liên hệ giữa điện áp dây $U_d$ và điện áp pha $U_p$ là
+\choice
+{$U_d = U_p$}
+{\True $U_d = \sqrt{3}\,U_p$}
+{$U_d = 3U_p$}
+{$U_d = \dfrac{U_p}{\sqrt{3}}$}
+\loigiai{Với cách nối hình sao, $I_d = I_p$ và $U_d = \sqrt{3}\,U_p$ (ví dụ lưới điện hạ áp $380/220\text{ V}$).}
+\end{ex}
+\begin{ex}%[12CN1N3-1]
+Thiết bị nào trong mạng điện hạ áp sinh hoạt có chức năng tự động ngắt mạch khi xảy ra sự cố quá tải hoặc ngắn mạch?
+\choice
+{Công tơ điện}
+{\True Aptomat (CB)}
+{Ổ cắm điện}
+{Công tắc hai cực}
+\loigiai{Aptomat (Circuit Breaker) bảo vệ mạch điện và thiết bị bằng cách tự động ngắt nguồn khi quá tải hoặc ngắn mạch.}
+\end{ex}
+\begin{ex}%[12CN1N4-1]
+Biện pháp an toàn điện nào sau đây giúp bảo vệ người sử dụng khỏi nguy cơ bị điện giật khi thiết bị điện vỏ kim loại bị rò điện?
+\choice
+{\True Nối đất bảo vệ cho vỏ kim loại và sử dụng aptomat chống dòng rò (RCBO)}
+{Dùng dây dẫn tiết diện thật nhỏ để giảm chi phí}
+{Tháo bỏ chân nối đất của phích cắm ba chấu}
+{Chạm trực tiếp bằng tay trần để kiểm tra rò điện}
+\loigiai{Nối đất kết hợp thiết bị chống rò điện (RCD/RCBO) giúp dẫn dòng rò xuống đất và ngắt điện tức thời.}
+\end{ex}
+\begin{ex}%[12CN2N1-1]
+Linh kiện điện tử thụ động nào có chức năng cản trở dòng điện và phân chia điện áp trong mạch?
+\choice
+{\True Điện trở ($R$)}
+{Diode bán dẫn}
+{Transistor lưỡng cực (BJT)}
+{Vi điều khiển}
+\loigiai{Điện trở là linh kiện thụ động dùng để hạn chế dòng điện và phân áp trong mạch điện tử.}
+\end{ex}
+\begin{ex}%[12CN2N2-1]
+Đặc tính cơ bản của diode chỉnh lưu bán dẫn trong mạch điện tử là
+\choice
+{khuếch đại tín hiệu âm thanh với hệ số lớn}
+{\True chỉ cho dòng điện đi qua theo một chiều từ anode sang cathode khi phân cực thuận}
+{tự phát ra năng lượng điện khi đặt trong bóng tối}
+{lưu trữ chương trình điều khiển như bộ nhớ ROM}
+\loigiai{Diode tiếp giáp $p\text{-}n$ dẫn điện một chiều khi phân cực thuận, được dùng phổ biến trong mạch chỉnh lưu.}
+\end{ex}
+\begin{ex}%[12CN2H3-1]
+Một điện trở bốn vòng màu có thứ tự các vòng: Đỏ -- Tím -- Nâu -- Nhũ vàng. Giá trị điện trở danh định và sai số tương ứng là
+\choice
+{$27\,\Omega \pm 5\%$}
+{\True $270\,\Omega \pm 5\%$}
+{$2{,}7\text{ k}\Omega \pm 5\%$}
+{$270\,\Omega \pm 10\%$}
+\loigiai{Đỏ $= 2$, Tím $= 7$, Nâu $= \times 10^1$, Nhũ vàng $= \pm 5\%$. Vậy $R = 27 \times 10 = 270\,\Omega \pm 5\%$.}
+\end{ex}
+\begin{ex}%[12CN2N4-1]
+Trong mạch điện tử tương tự, linh kiện khuếch đại thuật toán (Op-Amp) thường được dùng để
+\choice
+{\True khuếch đại điện áp, cộng tín hiệu và so sánh điện áp}
+{thay thế máy phát điện xoay chiều ba pha}
+{đóng ngắt dòng điện hàng trăm ampe trong lưới cao áp}
+{truyền dẫn sóng cơ học dưới nước}
+\loigiai{Op-Amp (như IC LM741, LM358) là linh kiện cốt lõi trong các mạch khuếch đại đảo, không đảo, mạch cộng và mạch so sánh.}
+\end{ex}
+\begin{ex}%[12CN3N1-1]
+Trong kĩ thuật điện tử số, đầu ra $Y$ của cổng logic AND hai đầu vào $A, B$ nhận mức logic $1$ khi nào?
+\choice
+{Chỉ cần một trong hai đầu vào bằng $1$}
+{\True Khi cả hai đầu vào $A$ và $B$ đều bằng $1$}
+{Khi cả hai đầu vào $A$ và $B$ đều bằng $0$}
+{Khi hai đầu vào có giá trị khác nhau}
+\loigiai{Hàm logic của cổng AND là $Y = A \cdot B$, chỉ bằng $1$ khi $A = 1$ và $B = 1$.}
+\end{ex}
+\begin{ex}%[12CN3H2-1]
+Đầu ra của cổng NAND hai đầu vào $A = 1$, $B = 1$ có giá trị logic là
+\choice
+{\True $0$}
+{$1$}
+{$2$}
+{Không xác định}
+\loigiai{Cổng NAND là phủ định của AND: $Y = \overline{A \cdot B} = \overline{1\cdot 1} = 0$.}
+\end{ex}
+\begin{ex}%[12CN4N1-1]
+Khối nào trong vi điều khiển đảm nhận nhiệm vụ thực hiện các phép toán số học, logic và điều phối hoạt động của toàn bộ chip?
+\choice
+{\True Khối xử lí trung tâm (CPU)}
+{Chân cấp nguồn $V_{CC}$}
+{Vỏ bảo vệ nhựa}
+{Bộ nguồn pin ngoài}
+\loigiai{CPU bên trong vi điều khiển giải mã lệnh, thực hiện tính toán và điều khiển các khối bộ nhớ, cổng vào/ra.}
+\end{ex}
+\begin{ex}%[12CN4H2-1]
+Trong một hệ thống chiếu sáng thông minh tự động bật đèn khi trời tối dùng vi điều khiển, linh kiện nào đóng vai trò cảm biến đầu vào?
+\choice
+{Đèn LED chiếu sáng}
+{Rơ-le đóng cắt tải}
+{\True Quang trở (LDR) hoặc cảm biến ánh sáng}
+{Còi báo động}
+\loigiai{Quang trở (LDR) biến đổi cường độ ánh sáng môi trường thành tín hiệu điện đưa vào chân đầu vào của vi điều khiển.}
+\end{ex}
+\Closesolutionfile{ans}
+
+\sangphan{II}{Câu trắc nghiệm đúng sai.}{Thí sinh trả lời từ câu 1 đến câu 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.}
+\setcounter{ex}{0}\setcounter{bt}{0}
+\Opensolutionfile{ans}[ans-de-tf]
+\begin{ex}%[12CN1V1-1]
+Một mạch điện xoay chiều ba pha đối xứng có điện áp dây $U_d = 380\text{ V}$ cấp điện cho một tải ba pha đối xứng gồm ba điện trở thuần giống nhau $R = 44\,\Omega$ mắc hình sao ($Y$).
+\choiceTF[t]
+{\True Điện áp pha đặt lên mỗi điện trở của tải xấp xỉ bằng $220\text{ V}$}
+{\True Cường độ dòng điện pha chạy qua mỗi điện trở bằng $5\text{ A}$}
+{Vì tải mắc hình sao nên cường độ dòng điện dây lớn gấp $\sqrt{3}$ lần dòng điện pha}
+{\True Tổng công suất tiêu thụ của tải ba pha xấp xỉ bằng $3{,}3\text{ kW}$}
+\loigiai{
+\begin{itemchoice}
+\itemch Tải mắc hình sao nên $U_p = \dfrac{U_d}{\sqrt{3}} = \dfrac{380}{\sqrt{3}} \approx 220\text{ V}$.
+\itemch $I_p = \dfrac{U_p}{R} = \dfrac{220}{44} = 5\text{ A}$.
+\itemch Với mạch mắc hình sao, $I_d = I_p = 5\text{ A}$.
+\itemch $P = 3 U_p I_p = 3 \cdot 220 \cdot 5 = 3300\text{ W} = 3{,}3\text{ kW}$.
+\end{itemchoice}}
+\end{ex}
+\begin{ex}%[12CN1V2-1]
+Một hộ gia đình sử dụng lưới điện sinh hoạt $220\text{ V}$ với các thiết bị dùng đồng thời vào giờ cao điểm gồm: $1$ bếp từ công suất $2000\text{ W}$, $1$ điều hoà công suất $1000\text{ W}$ và hệ thống đèn, quạt tổng công suất $300\text{ W}$ (coi hệ số công suất $\cos\varphi \approx 1$).
+\choiceTF[t]
+{\True Tổng công suất tiêu thụ điện của gia đình vào giờ cao điểm là $3300\text{ W}$}
+{\True Cường độ dòng điện tổng chạy qua dây dẫn chính xấp xỉ bằng $15\text{ A}$}
+{Nên chọn aptomat tổng có dòng điện định mức $10\text{ A}$ để tiết kiệm chi phí lắp đặt}
+{\True Thiết bị công suất lớn như bếp từ và điều hoà nên bố trí nhánh riêng có aptomat bảo vệ độc lập}
+\loigiai{
+\begin{itemchoice}
+\itemch $P_{\text{tổng}} = 2000 + 1000 + 300 = 3300\text{ W}$.
+\itemch $I = \dfrac{P}{U} = \dfrac{3300}{220} = 15\text{ A}$.
+\itemch Chọn aptomat $10\text{ A} < 15\text{ A}$ sẽ liên tục bị ngắt mạch; cần chọn định mức lớn hơn (ví dụ $20\text{ A}$ hoặc $25\text{ A}$).
+\itemch Tách nhánh riêng cho tải công suất lớn bảo đảm an toàn, dễ bảo trì và tránh quá tải cục bộ.
+\end{itemchoice}}
+\end{ex}
+\begin{ex}%[12CN3V1-1]
+Cho mạch logic tổ hợp như hình dưới đây gồm một cổng AND hai đầu vào $A, B$ nối tiếp với một cổng NOT ở đầu ra $Y$.
+\begin{center}
+\begin{tikzpicture}[scale=0.85,>=stealth]
+\draw[thick] (0,0.8)--(0.8,0.8) node[pos=0,left]{$A$};
+\draw[thick] (0,0.2)--(0.8,0.2) node[pos=0,left]{$B$};
+\draw[thick,fill=sangnhat] (0.8,0)--(1.4,0) arc(-90:90:0.5) -- (0.8,1) -- cycle;
+\node at (1.28,0.5) {\scriptsize AND};
+\draw[thick] (1.9,0.5)--(2.4,0.5);
+\draw[thick,fill=sangnhat] (2.4,0.15)--(3.05,0.5)--(2.4,0.85)--cycle;
+\draw[thick] (3.13,0.5) circle (0.08);
+\draw[thick] (3.21,0.5)--(3.8,0.5) node[right]{$Y$};
+\end{tikzpicture}
+\end{center}
+\choiceTF[t]
+{\True Biểu thức đại số logic của mạch trên là $Y = \overline{A \cdot B}$}
+{\True Mạch tổ hợp trên tương đương về mặt chức năng với một cổng NAND hai đầu vào}
+{Khi $A = 0$ và $B = 1$ thì đầu ra $Y$ có giá trị logic bằng $0$}
+{\True Đầu ra $Y$ chỉ nhận giá trị $0$ trong trường hợp duy nhất $A = 1$ và $B = 1$}
+\loigiai{
+\begin{itemchoice}
+\itemch Đầu ra cổng AND là $A\cdot B$, qua cổng NOT đảo thành $Y = \overline{A\cdot B}$.
+\itemch Cổng AND nối tiếp cổng NOT chính là cổng NAND.
+\itemch Khi $A=0, B=1 \Rightarrow A\cdot B = 0 \Rightarrow Y = \overline{0} = 1$.
+\itemch Chỉ khi $A = B = 1$ thì $A\cdot B = 1 \Rightarrow Y = 0$.
+\end{itemchoice}}
+\end{ex}
+\begin{ex}%[12CN4V1-1]
+Một nhóm học sinh thiết kế mô hình tưới cây tự động sử dụng bo mạch vi điều khiển (Arduino), cảm biến độ ẩm đất đọc qua chân tương tự \texttt{A0} và máy bơm mini điều khiển qua mô-đun rơ-le ở chân số \texttt{D7}.
+\choiceTF[t]
+{\True Bộ chuyển đổi ADC bên trong vi điều khiển giúp chuyển tín hiệu tương tự từ cảm biến độ ẩm thành giá trị số để xử lí}
+{\True Mô-đun rơ-le giúp cách li và đóng cắt dòng điện lớn hơn cho máy bơm vì chân vi điều khiển có dòng ra nhỏ}
+{Có thể cấp nguồn trực tiếp cho động cơ máy bơm công suất lớn từ chân tín hiệu \texttt{D7} mà không cần mạch công suất}
+{\True Có thể mở rộng mô hình bằng cách thêm màn hình LCD hiển thị độ ẩm đất theo thời gian thực}
+\loigiai{
+\begin{itemchoice}
+\itemch Chân tương tự \texttt{A0} sử dụng bộ ADC $10$-bit chuyển điện áp thành số nguyên $0\text{--}1023$.
+\itemch Rơ-le hoặc mạch transistor công suất bảo vệ vi điều khiển khi điều khiển tải có dòng lớn.
+\itemch Chân GPIO vi điều khiển chỉ chịu dòng vài chục mA, nối trực tiếp máy bơm sẽ làm hỏng vi điều khiển.
+\itemch Vi điều khiển có nhiều chân giao tiếp (như I2C) dễ dàng kết nối thêm màn hình hiển thị hoặc mô-đun Wi-Fi.
+\end{itemchoice}}
+\end{ex}
+\Closesolutionfile{ans}
+
+
+\sanghet
+% Bảng đáp án cho giáo viên: đổi [dethi] thành [loigiai] rồi bỏ dấu % ở các dòng dưới.
+% \newpage
+% \noindent\textbf{Phần I.}\par \inputansbox[1]{6}{ans-de-mc}\par\medskip
+% \noindent\textbf{Phần II.}\par \inputansbox[2]{2}{ans-de-tf}\par\medskip
+\end{document}
