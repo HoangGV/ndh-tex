@@ -1,0 +1,402 @@
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  indentWithTab,
+} from '@codemirror/commands';
+import {
+  bracketMatching,
+  foldGutter,
+  foldKeymap,
+  indentOnInput,
+} from '@codemirror/language';
+import {Compartment, EditorState} from '@codemirror/state';
+import {
+  EditorView,
+  drawSelection,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view';
+import {forwardRef, useEffect, useImperativeHandle, useRef} from 'react';
+import {
+  getLatexHighlightExtension,
+  latexFoldService,
+  latexStreamLanguage,
+} from '../editor/latexLanguage';
+import type {EditorCursorState, EditorSurfaceTint} from '../storage/types';
+
+export interface CodeMirrorEditorHandle {
+  jumpToLine: (line: number) => void;
+  focus: () => void;
+}
+
+interface CodeMirrorEditorProps {
+  filePath: string;
+  value: string;
+  initialCursor?: EditorCursorState;
+  darkMode: boolean;
+  fontSize: number;
+  surfaceTint: EditorSurfaceTint;
+  onChange: (nextValue: string) => void;
+  onCursorChange?: (info: {line: number; col: number; cursor: EditorCursorState}) => void;
+  onFontSizeChange?: (nextSize: number) => void;
+  onSaveShortcut?: () => void;
+  onCompileShortcut?: () => void;
+}
+
+function resolveSurfaceColors(darkMode: boolean, tint: EditorSurfaceTint) {
+  if (darkMode) {
+    if (tint === 'warm') {
+      return {
+        bg: '#161513',
+        gutterBg: '#12110f',
+        activeLine: 'rgba(122, 162, 247, 0.08)',
+        border: '#272522',
+        text: '#e4e4e7',
+        gutterText: '#71717a',
+      };
+    }
+    if (tint === 'neutral') {
+      return {
+        bg: '#111215',
+        gutterBg: '#0c0d10',
+        activeLine: 'rgba(122, 162, 247, 0.08)',
+        border: '#23262e',
+        text: '#e4e4e7',
+        gutterText: '#71717a',
+      };
+    }
+    return {
+      bg: '#09090b',
+      gutterBg: '#0f0f12',
+      activeLine: 'rgba(122, 162, 247, 0.08)',
+      border: '#27272a',
+      text: '#f4f4f5',
+      gutterText: '#71717a',
+    };
+  }
+
+  if (tint === 'warm') {
+    return {
+      bg: '#fbfaf6',
+      gutterBg: '#f5f3ec',
+      activeLine: 'rgba(65, 104, 225, 0.055)',
+      border: '#e7e4db',
+      text: '#1c1917',
+      gutterText: '#8c8577',
+    };
+  }
+  if (tint === 'neutral') {
+    return {
+      bg: '#f8fafc',
+      gutterBg: '#f1f5f9',
+      activeLine: 'rgba(65, 104, 225, 0.055)',
+      border: '#e2e8f0',
+      text: '#0f172a',
+      gutterText: '#64748b',
+    };
+  }
+  return {
+    bg: '#ffffff',
+    gutterBg: '#fafafa',
+    activeLine: 'rgba(65, 104, 225, 0.05)',
+    border: '#e4e4e7',
+    text: '#18181b',
+    gutterText: '#a1a1aa',
+  };
+}
+
+function buildEditorTheme(darkMode: boolean, fontSize: number, tint: EditorSurfaceTint) {
+  const palette = resolveSurfaceColors(darkMode, tint);
+  return EditorView.theme(
+    {
+      '&': {
+        height: '100%',
+        backgroundColor: palette.bg,
+        color: palette.text,
+        fontSize: `${fontSize}px`,
+      },
+      '.cm-scroller': {
+        overflow: 'auto',
+        fontFamily: 'var(--font-mono)',
+        lineHeight: '1.65',
+      },
+      '.cm-content': {
+        padding: '12px 0',
+        caretColor: '#4168e1',
+      },
+      '.cm-line': {
+        padding: '0 14px',
+      },
+      '.cm-gutters': {
+        backgroundColor: palette.gutterBg,
+        color: palette.gutterText,
+        borderRight: `1px solid ${palette.border}`,
+        fontVariantNumeric: 'tabular-nums',
+      },
+      '.cm-activeLine': {
+        backgroundColor: palette.activeLine,
+      },
+      '.cm-activeLineGutter': {
+        backgroundColor: palette.activeLine,
+        color: darkMode ? '#93c5fd' : '#4168e1',
+        fontWeight: '600',
+      },
+      '.cm-selectionBackground, ::selection': {
+        backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.35)' : 'rgba(65, 104, 225, 0.18)',
+      },
+      '&.cm-focused .cm-selectionBackground': {
+        backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.42)' : 'rgba(65, 104, 225, 0.22)',
+      },
+      '.cm-matchingBracket': {
+        backgroundColor: darkMode ? 'rgba(65, 104, 225, 0.32)' : 'rgba(65, 104, 225, 0.16)',
+        outline: `1px solid ${darkMode ? '#7aa2f7' : '#4168e1'}`,
+      },
+      '.cm-foldPlaceholder': {
+        backgroundColor: darkMode ? '#27272a' : '#f4f4f5',
+        border: `1px solid ${palette.border}`,
+        color: darkMode ? '#a1a1aa' : '#52525b',
+        padding: '0 6px',
+        margin: '0 4px',
+        borderRadius: '3px',
+      },
+    },
+    {dark: darkMode}
+  );
+}
+
+export const CodeMirrorEditor = forwardRef<CodeMirrorEditorHandle, CodeMirrorEditorProps>(
+  function CodeMirrorEditor(
+    {
+      filePath,
+      value,
+      initialCursor,
+      darkMode,
+      fontSize,
+      surfaceTint,
+      onChange,
+      onCursorChange,
+      onFontSizeChange,
+      onSaveShortcut,
+      onCompileShortcut,
+    },
+    ref
+  ) {
+    const hostRef = useRef<HTMLDivElement | null>(null);
+    const viewRef = useRef<EditorView | null>(null);
+    const themeCompartmentRef = useRef(new Compartment());
+    const highlightCompartmentRef = useRef(new Compartment());
+
+    // Giữ callback mới nhất mà không cần khởi tạo lại EditorView
+    const callbacksRef = useRef({
+      onChange,
+      onCursorChange,
+      onFontSizeChange,
+      onSaveShortcut,
+      onCompileShortcut,
+    });
+    callbacksRef.current = {
+      onChange,
+      onCursorChange,
+      onFontSizeChange,
+      onSaveShortcut,
+      onCompileShortcut,
+    };
+
+    const fontSizeRef = useRef(fontSize);
+    fontSizeRef.current = fontSize;
+
+    const suppressExternalSyncRef = useRef(false);
+
+    useImperativeHandle(ref, () => ({
+      jumpToLine(lineNum: number) {
+        const view = viewRef.current;
+        if (!view) return;
+        const clamped = Math.max(1, Math.min(lineNum, view.state.doc.lines));
+        const line = view.state.doc.line(clamped);
+        view.dispatch({
+          selection: {anchor: line.from, head: line.to},
+          effects: EditorView.scrollIntoView(line.from, {y: 'center'}),
+        });
+        view.focus();
+      },
+      focus() {
+        viewRef.current?.focus();
+      },
+    }));
+
+    // Khởi tạo EditorView mới khi đổi sang tệp khác (giữ nguyên undo history riêng cho từng lần mở tệp)
+    useEffect(() => {
+      const host = hostRef.current;
+      if (!host) return;
+
+      const docLen = value.length;
+      const anchor = Math.max(0, Math.min(initialCursor?.anchor ?? 0, docLen));
+      const head = Math.max(0, Math.min(initialCursor?.head ?? anchor, docLen));
+
+      const shortcutKeymap = keymap.of([
+        {
+          key: 'Mod-s',
+          run: () => {
+            callbacksRef.current.onSaveShortcut?.();
+            return true;
+          },
+        },
+        {
+          key: 'Mod-Enter',
+          run: () => {
+            callbacksRef.current.onCompileShortcut?.();
+            return true;
+          },
+        },
+      ]);
+
+      const state = EditorState.create({
+        doc: value,
+        selection: {anchor, head},
+        extensions: [
+          lineNumbers(),
+          highlightActiveLineGutter(),
+          highlightActiveLine(),
+          history(),
+          drawSelection(),
+          indentOnInput(),
+          bracketMatching(),
+          foldGutter({
+            openText: '▾',
+            closedText: '▸',
+          }),
+          latexStreamLanguage,
+          latexFoldService,
+          EditorView.lineWrapping,
+          shortcutKeymap,
+          keymap.of([indentWithTab, ...foldKeymap, ...defaultKeymap, ...historyKeymap]),
+          themeCompartmentRef.current.of(buildEditorTheme(darkMode, fontSize, surfaceTint)),
+          highlightCompartmentRef.current.of(getLatexHighlightExtension(darkMode)),
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged) {
+              suppressExternalSyncRef.current = true;
+              callbacksRef.current.onChange(update.state.doc.toString());
+              queueMicrotask(() => {
+                suppressExternalSyncRef.current = false;
+              });
+            }
+            if (update.selectionSet || update.docChanged) {
+              const sel = update.state.selection.main;
+              const lineObj = update.state.doc.lineAt(sel.head);
+              callbacksRef.current.onCursorChange?.({
+                line: lineObj.number,
+                col: sel.head - lineObj.from + 1,
+                cursor: {
+                  anchor: sel.anchor,
+                  head: sel.head,
+                  scrollTop: update.view.scrollDOM.scrollTop,
+                },
+              });
+            }
+          }),
+        ],
+      });
+
+      const view = new EditorView({
+        state,
+        parent: host,
+      });
+      viewRef.current = view;
+
+      // Khôi phục vị trí cuộn của tệp
+      if (initialCursor && initialCursor.scrollTop > 0) {
+        requestAnimationFrame(() => {
+          view.scrollDOM.scrollTop = initialCursor.scrollTop;
+        });
+      }
+
+      // Báo vị trí dòng ban đầu lên thanh trạng thái
+      const initLine = state.doc.lineAt(head);
+      callbacksRef.current.onCursorChange?.({
+        line: initLine.number,
+        col: head - initLine.from + 1,
+        cursor: {
+          anchor,
+          head,
+          scrollTop: initialCursor?.scrollTop ?? 0,
+        },
+      });
+
+      // Lưu vị trí cuộn khi người dùng cuộn khung mã
+      let scrollTimer: number | null = null;
+      const onScroll = () => {
+        if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          const sel = view.state.selection.main;
+          const lineObj = view.state.doc.lineAt(sel.head);
+          callbacksRef.current.onCursorChange?.({
+            line: lineObj.number,
+            col: sel.head - lineObj.from + 1,
+            cursor: {
+              anchor: sel.anchor,
+              head: sel.head,
+              scrollTop: view.scrollDOM.scrollTop,
+            },
+          });
+        }, 180);
+      };
+      view.scrollDOM.addEventListener('scroll', onScroll, {passive: true});
+
+      // Ctrl + lăn chuột zoom riêng cột mã (không zoom toàn trang trình duyệt)
+      const onWheel = (e: WheelEvent) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1 : -1;
+        const nextSize = Math.max(10, Math.min(24, fontSizeRef.current + delta));
+        if (nextSize !== fontSizeRef.current) {
+          callbacksRef.current.onFontSizeChange?.(nextSize);
+        }
+      };
+      view.dom.addEventListener('wheel', onWheel, {passive: false});
+
+      return () => {
+        if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+        view.scrollDOM.removeEventListener('scroll', onScroll);
+        view.dom.removeEventListener('wheel', onWheel);
+        view.destroy();
+        viewRef.current = null;
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [filePath]);
+
+    // Đồng bộ nội dung nếu tệp bị nạp lại từ đĩa bên ngoài (không phá vỡ gõ bình thường)
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view || suppressExternalSyncRef.current) return;
+      const current = view.state.doc.toString();
+      if (current !== value) {
+        view.dispatch({
+          changes: {from: 0, to: current.length, insert: value},
+        });
+      }
+    }, [value]);
+
+    // Cập nhật sáng/tối, cỡ chữ, màu nền ngay lập tức mà không mất lịch sử undo hay con trỏ
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch({
+        effects: [
+          themeCompartmentRef.current.reconfigure(buildEditorTheme(darkMode, fontSize, surfaceTint)),
+          highlightCompartmentRef.current.reconfigure(getLatexHighlightExtension(darkMode)),
+        ],
+      });
+    }, [darkMode, fontSize, surfaceTint]);
+
+    return (
+      <div
+        ref={hostRef}
+        className="h-full w-full overflow-hidden"
+        aria-label={`Trình soạn thảo mã LaTeX — ${filePath}`}
+      />
+    );
+  }
+);
