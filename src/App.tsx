@@ -72,6 +72,7 @@ import {ImageInsertModal} from './components/ImageInsertModal';
 import {OutlinePanel} from './components/OutlinePanel';
 import {PdfPreview, type PdfPreviewHandle} from './components/PdfPreview';
 import {PWAInstallButton} from './components/PWAInstallButton';
+import {QuickPreview} from './components/QuickPreview';
 import {SearchPanel} from './components/SearchPanel';
 import {StartScreen} from './components/StartScreen';
 import {SymbolsPanel} from './components/SymbolsPanel';
@@ -237,6 +238,7 @@ export default function App() {
     col: 1,
   });
   const [mobileTab, setMobileTab] = useState<'files' | 'code' | 'preview'>('code');
+  const [previewMode, setPreviewMode] = useState<'quick' | 'pdf'>('quick');
   const [draggingSplitRatio, setDraggingSplitRatio] = useState<number | null>(null);
   const [searchFocusSignal, setSearchFocusSignal] = useState<number>(0);
 
@@ -247,6 +249,8 @@ export default function App() {
   const pendingJumpRef = useRef<{path: string; line: number} | null>(null);
   const isCompilingRef = useRef<boolean>(false);
   const queuedRecompileRef = useRef<boolean>(false);
+  const sourceRevisionRef = useRef<number>(0);
+  const lastCompiledRevisionRef = useRef<number>(-1);
   const autoCompileTimerRef = useRef<number | null>(null);
   const styleCompileTimerRef = useRef<number | null>(null);
   const scrollSyncLockRef = useRef<{source: 'editor' | 'pdf'; until: number} | null>(null);
@@ -391,7 +395,18 @@ export default function App() {
         if (file.isBinary && file.binary) {
           projectCompilerFiles.push({path: file.path, content: file.binary});
         } else {
-          projectCompilerFiles.push({path: file.path, content: file.content ?? ''});
+          let textContent = file.content ?? '';
+          if (
+            file.path.toLowerCase().endsWith('ndhtex.sty') &&
+            textContent.includes('\\newtcolorbox{ndhghinho}') &&
+            !textContent.includes('\\newtcolorbox{ndhcongthuc}')
+          ) {
+            textContent = textContent.replace(
+              '\\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}',
+              '\\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}\n\\newtcolorbox{ndhcongthuc}[1][Công thức]{ndhhop,colback=ndhnhat!75!white,colframe=ndhdam,title={#1}}'
+            );
+          }
+          projectCompilerFiles.push({path: file.path, content: textContent});
         }
       }
 
@@ -438,6 +453,7 @@ export default function App() {
       }
 
       if (response.success && response.pdf) {
+        lastCompiledRevisionRef.current = sourceRevisionRef.current;
         setPdfBytes(response.pdf);
         if (response.synctex && response.synctex.byteLength > 0) {
           try {
@@ -476,9 +492,23 @@ export default function App() {
     }
   }, [getCompiler, refreshCacheState]);
 
-  // Tự biên dịch khi ngừng gõ (chỉ kích hoạt khi nội dung nguồn thay đổi và autoCompile đang bật)
+  const handleCompileAndShowPdf = useCallback(() => {
+    setPreviewMode('pdf');
+    setMobileTab('preview');
+    void handleCompile();
+  }, [handleCompile]);
+
+  const handleSwitchToPdfTab = useCallback(() => {
+    setPreviewMode('pdf');
+    // Chỉ biên dịch khi chưa có PDF hoặc mã nguồn đã thay đổi sau lần dịch gần nhất
+    if (!pdfBytes || lastCompiledRevisionRef.current !== sourceRevisionRef.current) {
+      void handleCompile();
+    }
+  }, [pdfBytes, handleCompile]);
+
+  // Tự biên dịch PDF khi ngừng gõ (chỉ chạy ở chế độ Dịch PDF để chế độ Xem nhanh luôn nhẹ và tức thì)
   useEffect(() => {
-    if (sourceRevision === 0 || !session?.autoCompile) {
+    if (sourceRevision === 0 || !session?.autoCompile || previewMode !== 'pdf') {
       if (autoCompileTimerRef.current !== null) {
         window.clearTimeout(autoCompileTimerRef.current);
         autoCompileTimerRef.current = null;
@@ -505,19 +535,23 @@ export default function App() {
         autoCompileTimerRef.current = null;
       }
     };
-  }, [sourceRevision, session?.autoCompile, session?.autoCompileDelayMs, handleCompile]);
+  }, [sourceRevision, session?.autoCompile, session?.autoCompileDelayMs, previewMode, handleCompile]);
 
   const handleEditorContentChange = useCallback(
     (filePath: string, nextVal: string) => {
       updateFileContent(filePath, nextVal);
-      setSourceRevision((r) => r + 1);
+      setSourceRevision((r) => {
+        const next = r + 1;
+        sourceRevisionRef.current = next;
+        return next;
+      });
     },
     [updateFileContent]
   );
 
   const handleForwardSync = useCallback(() => {
     if (!syncTexDoc || !project) {
-      setSyncNotice('Chưa có dữ liệu SyncTeX. Hãy biên dịch thành công ít nhất một lần.');
+      setSyncNotice('Chưa có dữ liệu SyncTeX. Hãy bấm Dịch PDF thành công ít nhất một lần.');
       return;
     }
     const targetSource = session?.activeTab || project.mainFile;
@@ -528,6 +562,7 @@ export default function App() {
       );
       return;
     }
+    setPreviewMode('pdf');
     setSyncHighlight(rect);
     setSyncHighlightKey((k) => k + 1);
     setSyncNotice(`SyncTeX → Trang ${rect.page} (khớp dòng ${rect.matchedLine})`);
@@ -540,7 +575,7 @@ export default function App() {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key === 'Enter') {
         e.preventDefault();
-        handleCompile();
+        handleCompileAndShowPdf();
       } else if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         saveActiveFileNow();
@@ -569,7 +604,7 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
-    handleCompile,
+    handleCompileAndShowPdf,
     handleForwardSync,
     saveActiveFileNow,
     updateSession,
@@ -884,6 +919,7 @@ export default function App() {
   );
 
   const clearCompiledOutput = useCallback(() => {
+    lastCompiledRevisionRef.current = -1;
     setPdfBytes(null);
     setSyncTexDoc(null);
     setSyncHighlight(null);
@@ -897,6 +933,7 @@ export default function App() {
   }, []);
 
   const scheduleStyleRecompile = useCallback(() => {
+    setPreviewMode('pdf');
     if (styleCompileTimerRef.current !== null) {
       window.clearTimeout(styleCompileTimerRef.current);
     }
@@ -1163,7 +1200,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={handleCompile}
+              onClick={handleCompileAndShowPdf}
               disabled={isCompiling}
               title={
                 isCompiling
@@ -1646,7 +1683,7 @@ export default function App() {
                     onVisibleLineChange={handleEditorVisibleLineChange}
                     onFontSizeChange={handleEditorFontSizeChange}
                     onSaveShortcut={saveActiveFileNow}
-                    onCompileShortcut={handleCompile}
+                    onCompileShortcut={handleCompileAndShowPdf}
                     onForwardSyncShortcut={handleForwardSync}
                   />
                 )
@@ -1733,64 +1770,112 @@ export default function App() {
             <div className="h-8 w-0.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
           </div>
 
-          {/* Cột 3: Xem trước PDF (PDF.js + SyncTeX + Đồng bộ cuộn hai chiều) */}
+          {/* Cột 3: Xem nhanh (KaTeX tức thì) & Xem trước PDF thật (XeLaTeX + SyncTeX) */}
           <section
             className={`min-h-0 min-w-0 flex-1 flex-col ${
               mobileTab === 'preview' ? 'flex' : 'hidden md:flex'
             }`}
           >
-            <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/70 px-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="font-medium text-zinc-700 whitespace-nowrap dark:text-zinc-300">
-                  Xem trước PDF
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono uppercase">{session.engine}</span>
-                {lastSuccess === false && pdfBytes && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="truncate text-amber-700 dark:text-amber-400">
-                      Đang giữ bản PDF trước (mã đang có lỗi)
-                    </span>
-                  </>
+            <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50/80 px-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900/70">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('quick')}
+                  className={`relative inline-flex h-8 items-center gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    previewMode === 'quick'
+                      ? 'text-[#4168e1] after:absolute after:right-1 after:bottom-0 after:left-1 after:h-0.5 after:rounded-full after:bg-[#4168e1] dark:text-blue-400 dark:after:bg-blue-400'
+                      : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  <span>Xem nhanh</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSwitchToPdfTab}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    previewMode === 'pdf'
+                      ? 'bg-[#4168e1] text-white shadow-xs hover:bg-[#3557c4]'
+                      : 'border border-[#4168e1]/35 bg-[#4168e1]/10 text-[#4168e1] hover:bg-[#4168e1]/18 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25'
+                  }`}
+                  title="Chuyển sang bản PDF thật từ XeLaTeX (tự động dịch nếu mã nguồn đã thay đổi)"
+                >
+                  {isCompiling ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Play className="h-3 w-3" />
+                  )}
+                  <span>Dịch PDF</span>
+                </button>
+
+                {previewMode === 'pdf' && (
+                  <div className="hidden min-w-0 items-center gap-2 pl-1 text-[11px] text-zinc-500 sm:flex dark:text-zinc-400">
+                    <span className="font-mono uppercase">{session.engine}</span>
+                    {lastSuccess === false && pdfBytes && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="truncate text-amber-700 dark:text-amber-400">
+                          Đang giữ bản PDF trước (mã đang có lỗi)
+                        </span>
+                      </>
+                    )}
+                  </div>
                 )}
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleSyncScroll(!session.syncScrollEnabled)}
-                  title={
-                    session.syncScrollEnabled
-                      ? 'Đồng bộ cuộn Mã ↔ PDF đang bật — bấm để tạm tắt'
-                      : 'Đồng bộ cuộn Mã ↔ PDF đang tắt — bấm để bật'
-                  }
-                  className={`inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
-                    session.syncScrollEnabled
-                      ? 'text-[#4168e1] hover:bg-[#4168e1]/10 dark:text-blue-400 dark:hover:bg-[#4168e1]/20'
-                      : 'text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800'
-                  }`}
-                >
-                  {session.syncScrollEnabled ? (
-                    <Link2 className="h-3 w-3" />
-                  ) : (
-                    <Unlink2 className="h-3 w-3" />
-                  )}
-                  <span className="hidden sm:inline">Đồng bộ cuộn</span>
-                </button>
+                {previewMode === 'pdf' ? (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSyncScroll(!session.syncScrollEnabled)}
+                    title={
+                      session.syncScrollEnabled
+                        ? 'Đồng bộ cuộn Mã ↔ PDF đang bật — bấm để tạm tắt'
+                        : 'Đồng bộ cuộn Mã ↔ PDF đang tắt — bấm để bật'
+                    }
+                    className={`inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                      session.syncScrollEnabled
+                        ? 'text-[#4168e1] hover:bg-[#4168e1]/10 dark:text-blue-400 dark:hover:bg-[#4168e1]/20'
+                        : 'text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {session.syncScrollEnabled ? (
+                      <Link2 className="h-3 w-3" />
+                    ) : (
+                      <Unlink2 className="h-3 w-3" />
+                    )}
+                    <span className="hidden sm:inline">Đồng bộ cuộn</span>
+                  </button>
+                ) : (
+                  <span className="hidden text-[11px] text-zinc-400 sm:inline dark:text-zinc-500">
+                    KaTeX trực tiếp · giao diện in theo tab Giao diện khi Dịch PDF
+                  </span>
+                )}
               </div>
             </div>
 
             <div className="min-h-0 flex-1">
-              <PdfPreview
-                ref={pdfPreviewRef}
-                pdfBytes={pdfBytes}
-                isCompiling={isCompiling}
-                syncHighlight={syncHighlight}
-                syncHighlightKey={syncHighlightKey}
-                onInverseSync={handleInverseSync}
-                onVisiblePositionChange={handlePdfVisiblePositionChange}
-              />
+              {previewMode === 'quick' ? (
+                <QuickPreview
+                  activeFile={activeFile}
+                  mainFile={mainFileRecord}
+                  files={files}
+                  cursorFilePath={activeFile?.path ?? project.mainFile}
+                  cursorLine={cursorPosition.line}
+                  onJumpToSource={jumpToProjectFileLine}
+                  onRequestPdfCompile={handleCompileAndShowPdf}
+                />
+              ) : (
+                <PdfPreview
+                  ref={pdfPreviewRef}
+                  pdfBytes={pdfBytes}
+                  isCompiling={isCompiling}
+                  syncHighlight={syncHighlight}
+                  syncHighlightKey={syncHighlightKey}
+                  onInverseSync={handleInverseSync}
+                  onVisiblePositionChange={handlePdfVisiblePositionChange}
+                />
+              )}
             </div>
           </section>
         </div>

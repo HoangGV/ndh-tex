@@ -11,6 +11,36 @@ import type {
 } from './types';
 
 export const ENGINE_CACHE_NAME = 'ndh-tex-engine-cache-v1';
+const PREFERRED_TIER_STORAGE_KEY = 'ndh-tex-preferred-tier-v1';
+
+function readPreferredTierIndex(): number {
+  if (typeof localStorage === 'undefined') return 0;
+  try {
+    const raw = Number(localStorage.getItem(PREFERRED_TIER_STORAGE_KEY));
+    return Number.isInteger(raw) && raw >= 0 && raw <= 2 ? raw : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function savePreferredTierIndex(tierIndex: number): void {
+  if (typeof localStorage === 'undefined') return;
+  if (!Number.isInteger(tierIndex) || tierIndex < 0 || tierIndex > 2) return;
+  try {
+    localStorage.setItem(PREFERRED_TIER_STORAGE_KEY, String(tierIndex));
+  } catch {
+    // Bỏ qua nếu bộ nhớ cục bộ bị giới hạn
+  }
+}
+
+function clearPreferredTierIndex(): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(PREFERRED_TIER_STORAGE_KEY);
+  } catch {
+    // Bỏ qua nếu bộ nhớ cục bộ bị giới hạn
+  }
+}
 
 /**
  * URL CDN dự phòng chính thức của TeXlyre BusyTeX (GitHub Pages)
@@ -135,8 +165,12 @@ export class BusyTexCompiler implements LatexCompiler {
             this.activeCompile = null;
             const durationMs = Math.round(performance.now() - pending.startedAt);
             const issues = parseLatexLog(msg.log || '', pending.mainFile);
+            const success = Boolean(msg.success);
+            if (success && typeof msg.mountedTierIndex === 'number') {
+              savePreferredTierIndex(msg.mountedTierIndex);
+            }
             pending.resolve({
-              success: Boolean(msg.success),
+              success,
               pdf: msg.pdf instanceof Uint8Array ? msg.pdf : undefined,
               synctex: msg.synctex instanceof Uint8Array ? msg.synctex : undefined,
               log: msg.log || '',
@@ -170,13 +204,16 @@ export class BusyTexCompiler implements LatexCompiler {
           }
         };
 
-        // Lần đầu chỉ preload gói basic; recommended và extra nằm trong catalog để tải khi cần
+        // Nạp thẳng tầng gần nhất đã dùng thành công để tránh nạp trùng basic rồi gỡ ra nạp lại extra sau khi tải lại trang
+        const initialTierIndex = readPreferredTierIndex();
+        const tierList = [urls.basic, urls.recommended, urls.extra];
         worker.postMessage({
           type: 'init',
           cdnBaseUrl: this.cdnBaseUrl,
           engineMode: 'combined',
-          preloadPackages: [urls.basic],
-          catalogPackages: [urls.basic, urls.recommended, urls.extra],
+          initialTierIndex,
+          preloadPackages: [tierList[initialTierIndex] ?? urls.basic],
+          catalogPackages: tierList,
           texmfLocal: [],
         });
       });
@@ -289,6 +326,7 @@ export class BusyTexCompiler implements LatexCompiler {
 
   async clearCache(): Promise<void> {
     this.dispose();
+    clearPreferredTierIndex();
     await clearAllPackageCache();
     if (typeof caches !== 'undefined') {
       try {

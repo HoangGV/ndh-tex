@@ -15,6 +15,7 @@ const originalFetch = self.fetch.bind(self);
 
 let cdnBaseUrl = '';
 let pipeline = null;
+let currentMountedTierIndex = 0;
 let lastProgressSentAt = 0;
 
 function basenameFromUrl(urlStr) {
@@ -478,11 +479,17 @@ self.onmessage = async (event) => {
         `${cdnBaseUrl}/texlive-recommended.js`,
         `${cdnBaseUrl}/texlive-extra.js`,
       ];
-      const preloadPackages = [tierUrls[0]];
+      const initialTierIndex =
+        Number.isInteger(data.initialTierIndex) &&
+        data.initialTierIndex >= 0 &&
+        data.initialTierIndex < tierUrls.length
+          ? data.initialTierIndex
+          : 0;
+      const preloadPackages = [tierUrls[initialTierIndex]];
       const catalogPackages = [...tierUrls];
 
       let appletVersions = {};
-      let currentMountedTierIndex = 0;
+      currentMountedTierIndex = initialTierIndex;
 
       // Xây dựng chỉ mục gói chính xác từ cả đường dẫn "/<pkg>.sty" và "\ProvidesPackage{<pkg>}"
       // cho 3 tầng tích luỹ: basic ⊂ recommended ⊂ extra.
@@ -597,8 +604,8 @@ self.onmessage = async (event) => {
           if (targetTierIndex !== currentMountedTierIndex) {
             const tierLabel =
               targetTierIndex === 2
-                ? 'Đang tải gói TeX bổ sung (texlive-extra)'
-                : 'Đang tải gói TeX mở rộng (texlive-recommended)';
+                ? 'Đang nạp gói TeX bổ sung (texlive-extra)'
+                : 'Đang nạp gói TeX mở rộng (texlive-recommended)';
             postProgress(
               {
                 file: basenameFromUrl(targetTierUrl),
@@ -790,6 +797,7 @@ self.onmessage = async (event) => {
           logs: result.logs || [],
           passes,
           usedAuxCache,
+          mountedTierIndex: currentMountedTierIndex,
         },
         transferables
       );
