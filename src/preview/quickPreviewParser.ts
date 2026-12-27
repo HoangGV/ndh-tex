@@ -21,20 +21,6 @@ export interface QuestionChoiceItem {
   isCorrect: boolean;
 }
 
-export interface HeaderBlock {
-  id: string;
-  type: 'header';
-  organization?: string;
-  school?: string;
-  examTitle: string;
-  subject?: string;
-  duration?: string;
-  examCode?: string;
-  sourceFile: string;
-  startLine: number;
-  endLine: number;
-}
-
 export interface SectionBlock {
   id: string;
   type: 'section';
@@ -85,9 +71,11 @@ export interface FigureBlock {
   endLine: number;
 }
 
-export interface ProseBlock {
+export interface EnvContentBlock {
   id: string;
-  type: 'prose';
+  type: 'env';
+  envName: string;
+  label: string;
   content: string;
   sourceFile: string;
   startLine: number;
@@ -95,12 +83,11 @@ export interface ProseBlock {
 }
 
 export type QuickPreviewBlock =
-  | HeaderBlock
   | SectionBlock
   | QuestionBlock
   | KnowledgeBoxBlock
   | FigureBlock
-  | ProseBlock;
+  | EnvContentBlock;
 
 export interface QuickPreviewStats {
   totalQuestions: number;
@@ -132,6 +119,32 @@ const NDH_BOX_DEFAULT_TITLES: Record<NdhBoxKind, string> = {
 
 const SUPPORTED_BOX_ENVS = new Set<string>(Object.keys(NDH_BOX_DEFAULT_TITLES));
 const SUPPORTED_QUESTION_ENVS = new Set<string>(['ex', 'bt', 'vd']);
+const SUPPORTED_TABLE_ENVS = new Set<string>(['table', 'tabular', 'tabularx', 'longtable']);
+const SUPPORTED_LIST_ENVS = new Set<string>(['itemize', 'enumerate', 'itemchoice']);
+const SUPPORTED_MATH_ENVS = new Set<string>([
+  'align',
+  'align*',
+  'equation',
+  'equation*',
+  'gather',
+  'gather*',
+  'multline',
+  'multline*',
+]);
+
+const TF_CHOICE_COMMANDS = ['\\choiceTFfourT', '\\choiceTFfour', '\\choiceTFt', '\\choiceTF'];
+const MCQ_CHOICE_COMMANDS = [
+  '\\choicefive',
+  '\\choiceFix',
+  '\\choiceUn',
+  '\\choiceN',
+  '\\choice',
+  '\\motcot',
+  '\\haicot',
+  '\\bacot',
+  '\\boncot',
+];
+const SHORT_ANS_COMMANDS = ['\\shortansfix', '\\shortans', '\\SA'];
 
 function lineNumberAt(text: string, offset: number): number {
   let line = 1;
@@ -142,12 +155,16 @@ function lineNumberAt(text: string, offset: number): number {
   return line;
 }
 
+function escapeRegExp(raw: string): string {
+  return raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function findMatchingEnvEnd(
   source: string,
   envName: string,
   searchStart: number
 ): {bodyEnd: number; fullEnd: number} | null {
-  const tokenRegex = new RegExp(`\\\\(begin|end)\\{${envName}\\}`, 'g');
+  const tokenRegex = new RegExp(`\\\\(begin|end)\\{${escapeRegExp(envName)}\\}`, 'g');
   tokenRegex.lastIndex = searchStart;
   let depth = 1;
   let match: RegExpExecArray | null;
@@ -187,7 +204,7 @@ function hasUnescapedPercent(segment: string): boolean {
  * Tìm vị trí lệnh không nằm trong comment và có thể tách riêng đối số ngoặc nhọn.
  */
 function findCommandOutsideComment(source: string, cmdName: string, fromIndex = 0): number {
-  const escaped = cmdName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = escapeRegExp(cmdName);
   const regex = new RegExp(`${escaped}(?![a-zA-Z])`, 'g');
   regex.lastIndex = fromIndex;
   let m: RegExpExecArray | null;
@@ -198,6 +215,23 @@ function findCommandOutsideComment(source: string, cmdName: string, fromIndex = 
     }
   }
   return -1;
+}
+
+/**
+ * Tìm lệnh xuất hiện sớm nhất trong danh sách ứng viên (ngoài comment).
+ */
+function findEarliestCommand(
+  source: string,
+  commands: string[]
+): {cmd: string; index: number} | null {
+  let best: {cmd: string; index: number} | null = null;
+  for (const cmd of commands) {
+    const idx = findCommandOutsideComment(source, cmd);
+    if (idx !== -1 && (!best || idx < best.index)) {
+      best = {cmd, index: idx};
+    }
+  }
+  return best;
 }
 
 /**
@@ -238,24 +272,22 @@ function extractSolution(rawBody: string): {withoutSolution: string; solution?: 
   const idx = findCommandOutsideComment(rawBody, '\\loigiai');
   if (idx === -1) return {withoutSolution: rawBody};
 
-  const cursor = skipWhitespace(rawBody, idx + '\\loigiai'.length);
-  const braced = readBalancedBraces(rawBody, cursor);
-  if (!braced) return {withoutSolution: rawBody};
+  const parsed = readCommandArgs(rawBody, idx + '\\loigiai'.length, 1);
+  if (!parsed) return {withoutSolution: rawBody};
 
   const before = rawBody.slice(0, idx);
-  const after = rawBody.slice(braced.endIndex);
+  const after = rawBody.slice(parsed.endIndex);
   return {
     withoutSolution: (before + '\n' + after).trim(),
-    solution: braced.content.trim(),
+    solution: parsed.args[0].trim(),
   };
 }
 
 /**
- * Trích xuất mã ID câu hỏi nếu giáo viên ghi dạng `%[12CN1N1-1]` hoặc `[12CN1N1-1]` ở đầu môi trường.
+ * Trích xuất mã ID câu hỏi nếu giáo viên ghi dạng `%[12CN1N1-1]` ở dòng đầu môi trường.
  */
 function extractQuestionCodeId(rawBody: string): {codeId?: string; cleanedBody: string} {
   const trimmedStart = rawBody.replace(/^[ \t]*\r?\n/, '');
-  // Dạng 1: %[12CN1N1-1] ở dòng đầu tiên
   const commentIdMatch = /^[ \t]*%\[([^\]\r\n]{2,32})\][ \t]*\r?\n?/.exec(trimmedStart);
   if (commentIdMatch) {
     return {
@@ -266,10 +298,7 @@ function extractQuestionCodeId(rawBody: string): {codeId?: string; cleanedBody: 
   return {cleanedBody: rawBody};
 }
 
-function parseChoiceItems(
-  rawOptions: string[],
-  labels: string[]
-): QuestionChoiceItem[] {
+function parseChoiceItems(rawOptions: string[], labels: string[]): QuestionChoiceItem[] {
   return rawOptions.map((raw, idx) => {
     const isCorrect = /\\True\b/.test(raw);
     const content = raw.replace(/\\True\b\s*/g, '').trim();
@@ -282,7 +311,7 @@ function parseChoiceItems(
 }
 
 function parseQuestionBody(
-  env: QuestionEnv,
+  _env: QuestionEnv,
   rawBody: string,
   optionalBracket?: string
 ): {
@@ -298,32 +327,30 @@ function parseQuestionBody(
 
   const {withoutSolution, solution} = extractSolution(cleanedBody);
 
-  // 1. Kiểm tra Trắc nghiệm Đúng/Sai: \choiceTF, \choiceTFt, \choiceTF[t]
-  for (const tfCmd of ['\\choiceTFt', '\\choiceTF']) {
-    const tfIdx = findCommandOutsideComment(withoutSolution, tfCmd);
-    if (tfIdx !== -1) {
-      const parsed = readCommandArgs(withoutSolution, tfIdx + tfCmd.length, 4);
-      if (parsed) {
-        const stem = (
-          withoutSolution.slice(0, tfIdx) +
-          '\n' +
-          withoutSolution.slice(parsed.endIndex)
-        ).trim();
-        return {
-          questionKind: 'tf',
-          codeId,
-          stem,
-          choices: parseChoiceItems(parsed.args, ['a', 'b', 'c', 'd']),
-          solution,
-        };
-      }
+  // 1. Kiểm tra Trắc nghiệm Đúng/Sai: \choiceTF, \choiceTFt, \choiceTF[t], \choiceTFfour...
+  const tfHit = findEarliestCommand(withoutSolution, TF_CHOICE_COMMANDS);
+  if (tfHit) {
+    const parsed = readCommandArgs(withoutSolution, tfHit.index + tfHit.cmd.length, 4);
+    if (parsed) {
+      const stem = (
+        withoutSolution.slice(0, tfHit.index) +
+        '\n' +
+        withoutSolution.slice(parsed.endIndex)
+      ).trim();
+      return {
+        questionKind: 'tf',
+        codeId,
+        stem,
+        choices: parseChoiceItems(parsed.args, ['a', 'b', 'c', 'd']),
+        solution,
+      };
     }
   }
 
-  // 2. Kiểm tra Trắc nghiệm nhiều lựa chọn: \choice, \choice[2], \choice[4]
-  const choiceIdx = findCommandOutsideComment(withoutSolution, '\\choice');
-  if (choiceIdx !== -1) {
-    let cursor = skipWhitespace(withoutSolution, choiceIdx + '\\choice'.length);
+  // 2. Kiểm tra Trắc nghiệm nhiều lựa chọn: \choice, \haicot, \motcot, \boncot, \bacot, \choiceN, \choicefive...
+  const mcqHit = findEarliestCommand(withoutSolution, MCQ_CHOICE_COMMANDS);
+  if (mcqHit) {
+    let cursor = skipWhitespace(withoutSolution, mcqHit.index + mcqHit.cmd.length);
     if (withoutSolution[cursor] === '[') {
       const opt = readBalancedBrackets(withoutSolution, cursor);
       if (opt) cursor = skipWhitespace(withoutSolution, opt.endIndex);
@@ -340,7 +367,7 @@ function parseQuestionBody(
     }
     if (rawOptions.length >= 2) {
       const stem = (
-        withoutSolution.slice(0, choiceIdx) +
+        withoutSolution.slice(0, mcqHit.index) +
         '\n' +
         withoutSolution.slice(endCursor)
       ).trim();
@@ -354,13 +381,13 @@ function parseQuestionBody(
     }
   }
 
-  // 3. Kiểm tra Trả lời ngắn: \shortans[...]{...}
-  const shortIdx = findCommandOutsideComment(withoutSolution, '\\shortans');
-  if (shortIdx !== -1) {
-    const parsed = readCommandArgs(withoutSolution, shortIdx + '\\shortans'.length, 1);
+  // 3. Kiểm tra Trả lời ngắn: \shortans[...]{...}, \shortansfix{...}, \SA{...}
+  const shortHit = findEarliestCommand(withoutSolution, SHORT_ANS_COMMANDS);
+  if (shortHit) {
+    const parsed = readCommandArgs(withoutSolution, shortHit.index + shortHit.cmd.length, 1);
     if (parsed) {
       const stem = (
-        withoutSolution.slice(0, shortIdx) +
+        withoutSolution.slice(0, shortHit.index) +
         '\n' +
         withoutSolution.slice(parsed.endIndex)
       ).trim();
@@ -383,81 +410,11 @@ function parseQuestionBody(
   };
 }
 
-/**
- * Đọc phần mở đầu preamble để lấy thông tin khai báo đề thi (`\ndhkhaibao{...}`).
- */
-function parsePreambleHeader(
-  source: string,
-  bodyStartOffset: number,
-  sourceFile: string
-): HeaderBlock | null {
-  const preamble = source.slice(0, bodyStartOffset);
-  const idx = findCommandOutsideComment(preamble, '\\ndhkhaibao');
-  if (idx !== -1) {
-    const parsed = readCommandArgs(preamble, idx + '\\ndhkhaibao'.length, 6);
-    if (parsed) {
-      const [organization, school, examTitle, subject, duration, examCode] = parsed.args.map((a) =>
-        a.trim()
-      );
-      return {
-        id: `header-${sourceFile}-${idx}`,
-        type: 'header',
-        organization: organization || undefined,
-        school: school || undefined,
-        examTitle: examTitle || 'Đề kiểm tra',
-        subject: subject || undefined,
-        duration: duration || undefined,
-        examCode: examCode || undefined,
-        sourceFile,
-        startLine: lineNumberAt(source, idx),
-        endLine: lineNumberAt(source, parsed.endIndex),
-      };
-    }
-  }
-  return null;
-}
-
-/**
- * Kiểm tra xem một đoạn văn bản thuần giữa các khối có nội dung thực sự đáng hiển thị hay không
- * (loại bỏ các lệnh cấu hình/ngắt trang/đầu cuối của ndhtex & ex_test).
- */
-function cleanStandaloneProse(rawChunk: string): string {
-  const withoutComments = rawChunk
-    .split(/\r?\n/)
-    .map((line) => {
-      for (let i = 0; i < line.length; i++) {
-        if (line[i] === '\\') {
-          i += 1;
-          continue;
-        }
-        if (line[i] === '%') return line.slice(0, i);
-      }
-      return line;
-    })
-    .join('\n');
-
-  // Gỡ các thẻ bọc căn lề/chia cột rỗng hoặc bị tách rời xung quanh hình vẽ/khối lệnh
-  const withoutBareWrappers = withoutComments
-    .replace(
-      /\\begin\{(?:center|flushleft|flushright)\}|\\end\{(?:center|flushleft|flushright)\}/g,
-      ''
-    )
-    .replace(
-      /\\begin\{multicols\}\{[^{}]*\}|\\end\{multicols\}|\\begin\{minipage\}(?:\[[^\]]*\])*\{[^{}]*\}|\\end\{minipage\}/g,
-      ''
-    );
-
-  const stripped = withoutBareWrappers
-    .replace(
-      /\\(?:ndhdauthi|ndhdautrang|ndhchantrang|ndhkhungdiem|ndhhet|ndhphan|ndhkhungcau|ndhkhungnoi|ndhnhancau|ndhnhanpa|ndhkieuds|ndhkieutln|ndhkieuphan|ndhkieuloigiai|ndhmaurieng|ndhchuong|ndhviettat|Opensolutionfile|Closesolutionfile|inputansbox|tableofcontents|maketitle|thispagestyle|pagestyle|newpage|clearpage|pagebreak|setcounter|addtocounter|renewcommand|newcommand|def|setlength|vspace|hspace|noindent|bigskip|medskip|smallskip|par|centering)(?:\[[^\]]*\])?(?:\{[^{}]*\})*(?:\{[^{}]*\})?/g,
-      ''
-    )
-    .trim();
-
-  if (!stripped || stripped.replace(/[\s{}[\]]/g, '').length === 0) {
-    return '';
-  }
-  return withoutBareWrappers.trim();
+function extractTcolorboxTitle(optBracket: string | undefined): string {
+  if (!optBracket) return 'Hộp nội dung';
+  const match = /\btitle\s*=\s*(?:\{([^{}]*)\}|([^,\]]+))/.exec(optBracket);
+  const raw = (match?.[1] ?? match?.[2] ?? '').trim();
+  return raw || 'Hộp nội dung';
 }
 
 function resolveProjectTexFile(
@@ -488,20 +445,13 @@ interface ParseContext {
 function parseSourceIntoBlocks(
   fullSource: string,
   sourceFile: string,
-  ctx: ParseContext,
-  isRootDocument: boolean
+  ctx: ParseContext
 ): void {
   const beginDocIdx = findCommandOutsideComment(fullSource, '\\begin{document}');
   let bodyStart = 0;
   let bodyEnd = fullSource.length;
 
   if (beginDocIdx !== -1) {
-    if (isRootDocument) {
-      const preambleHeader = parsePreambleHeader(fullSource, beginDocIdx, sourceFile);
-      if (preambleHeader) {
-        ctx.blocks.push(preambleHeader);
-      }
-    }
     bodyStart = beginDocIdx + '\\begin{document}'.length;
     const endDocIdx = findCommandOutsideComment(fullSource, '\\end{document}', bodyStart);
     if (endDocIdx !== -1) {
@@ -511,27 +461,13 @@ function parseSourceIntoBlocks(
 
   const bodySlice = fullSource.slice(bodyStart, bodyEnd);
 
-  // Regex quét tuần tự mọi cấu trúc cấp cao trong thân tài liệu
+  // Quét tuần tự các khối \begin{...} thực thụ, mục phân phần (\ndhphan/\section...) và \setcounter/\input
+  // (bỏ qua hoàn toàn các lệnh khai báo đầu đề \ndhkhaibao/\ndhtieude/\ndhdauthi và văn bản rời bên ngoài \begin)
   const tokenRegex =
-    /\\begin\{(ex|bt|vd|ndhghinho|ndhluuy|ndhchuy|ndhcongthuc|ndhdinhnghia|ndhdinhli|ndhphuongphap|ndhlythuyet|ndhdang|tikzpicture|circuitikz|figure)\}|\\(ndhphan|ndhmuc|ndhtieude|ndhdaude|ndhbia|ndhbiakieu|section\*?|subsection\*?|chapter\*?|input|include)\b/g;
+    /\\begin\{(ex|bt|vd|ndhghinho|ndhluuy|ndhchuy|ndhcongthuc|ndhdinhnghia|ndhdinhli|ndhphuongphap|ndhlythuyet|ndhdang|tcolorbox|tikzpicture|circuitikz|figure|table|tabularx?|longtable|itemize|enumerate|itemchoice|align\*?|equation\*?|gather\*?|multline\*?)\}|\\(ndhphan|ndhmuc|section\*?|subsection\*?|chapter\*?|setcounter|input|include)\b/g;
 
   let cursor = 0;
   let match: RegExpExecArray | null;
-
-  const flushProse = (fromOffset: number, toOffset: number) => {
-    if (toOffset <= fromOffset) return;
-    const rawChunk = bodySlice.slice(fromOffset, toOffset);
-    const cleaned = cleanStandaloneProse(rawChunk);
-    if (!cleaned) return;
-    ctx.blocks.push({
-      id: `prose-${sourceFile}-${bodyStart + fromOffset}`,
-      type: 'prose',
-      content: cleaned,
-      sourceFile,
-      startLine: lineNumberAt(fullSource, bodyStart + fromOffset),
-      endLine: lineNumberAt(fullSource, bodyStart + toOffset),
-    });
-  };
 
   while ((match = tokenRegex.exec(bodySlice)) !== null) {
     if (match.index < cursor) continue;
@@ -549,9 +485,8 @@ function parseSourceIntoBlocks(
       const afterBegin = match.index + match[0].length;
       const envEnd = findMatchingEnvEnd(bodySlice, envName, afterBegin);
       if (!envEnd) {
-        // Môi trường chưa đóng (người dùng đang gõ dở) -> vẫn render tạm phần đã gõ!
+        // Môi trường chưa đóng (người dùng đang gõ dở) -> vẫn render tạm phần đã gõ
         const partialEnd = bodySlice.length;
-        flushProse(cursor, match.index);
         if (SUPPORTED_QUESTION_ENVS.has(envName)) {
           const qEnv = envName as QuestionEnv;
           ctx.counters[qEnv] += 1;
@@ -565,7 +500,11 @@ function parseSourceIntoBlocks(
               contentStart = opt.endIndex;
             }
           }
-          const parsedQ = parseQuestionBody(qEnv, bodySlice.slice(contentStart, partialEnd), optBracket);
+          const parsedQ = parseQuestionBody(
+            qEnv,
+            bodySlice.slice(contentStart, partialEnd),
+            optBracket
+          );
           ctx.blocks.push({
             id: `q-${sourceFile}-${bodyStart + match.index}`,
             type: 'question',
@@ -581,8 +520,6 @@ function parseSourceIntoBlocks(
         cursor = partialEnd;
         break;
       }
-
-      flushProse(cursor, match.index);
 
       if (SUPPORTED_QUESTION_ENVS.has(envName)) {
         const qEnv = envName as QuestionEnv;
@@ -640,6 +577,27 @@ function parseSourceIntoBlocks(
           startLine: lineNumberAt(fullSource, bodyStart + match.index),
           endLine: lineNumberAt(fullSource, bodyStart + envEnd.fullEnd),
         });
+      } else if (envName === 'tcolorbox') {
+        let contentStart = afterBegin;
+        let optBracket: string | undefined;
+        const ws = skipWhitespace(bodySlice, contentStart);
+        if (bodySlice[ws] === '[') {
+          const opt = readBalancedBrackets(bodySlice, ws);
+          if (opt && opt.endIndex <= envEnd.bodyEnd) {
+            optBracket = opt.content;
+            contentStart = opt.endIndex;
+          }
+        }
+        ctx.blocks.push({
+          id: `box-${sourceFile}-${bodyStart + match.index}`,
+          type: 'box',
+          boxKind: 'ndhghinho',
+          title: extractTcolorboxTitle(optBracket),
+          body: bodySlice.slice(contentStart, envEnd.bodyEnd).trim(),
+          sourceFile,
+          startLine: lineNumberAt(fullSource, bodyStart + match.index),
+          endLine: lineNumberAt(fullSource, bodyStart + envEnd.fullEnd),
+        });
       } else if (envName === 'tikzpicture' || envName === 'circuitikz') {
         ctx.blocks.push({
           id: `fig-${sourceFile}-${bodyStart + match.index}`,
@@ -665,6 +623,27 @@ function parseSourceIntoBlocks(
           startLine: lineNumberAt(fullSource, bodyStart + match.index),
           endLine: lineNumberAt(fullSource, bodyStart + envEnd.fullEnd),
         });
+      } else if (
+        SUPPORTED_TABLE_ENVS.has(envName) ||
+        SUPPORTED_LIST_ENVS.has(envName) ||
+        SUPPORTED_MATH_ENVS.has(envName)
+      ) {
+        const fullEnvSlice = bodySlice.slice(match.index, envEnd.fullEnd).trim();
+        const label = SUPPORTED_TABLE_ENVS.has(envName)
+          ? 'Bảng dữ liệu'
+          : SUPPORTED_LIST_ENVS.has(envName)
+            ? 'Danh sách'
+            : 'Công thức';
+        ctx.blocks.push({
+          id: `env-${sourceFile}-${bodyStart + match.index}`,
+          type: 'env',
+          envName,
+          label,
+          content: fullEnvSlice,
+          sourceFile,
+          startLine: lineNumberAt(fullSource, bodyStart + match.index),
+          endLine: lineNumberAt(fullSource, bodyStart + envEnd.fullEnd),
+        });
       }
 
       cursor = envEnd.fullEnd;
@@ -675,14 +654,17 @@ function parseSourceIntoBlocks(
     if (cmdName) {
       const cmdEnd = match.index + match[0].length;
 
-      if (cmdName === 'input' || cmdName === 'include') {
-        const parsed = readCommandArgs(bodySlice, cmdEnd, 1);
+      if (cmdName === 'setcounter') {
+        const parsed = readCommandArgs(bodySlice, cmdEnd, 2);
         if (parsed) {
-          flushProse(cursor, match.index);
-          const refFile = resolveProjectTexFile(parsed.args[0], ctx.allFiles);
-          if (refFile && !ctx.visitedFiles.has(refFile.path)) {
-            ctx.visitedFiles.add(refFile.path);
-            parseSourceIntoBlocks(refFile.content ?? '', refFile.path, ctx, false);
+          const counterName = parsed.args[0].trim();
+          const counterVal = Number.parseInt(parsed.args[1].trim(), 10);
+          if (
+            (counterName === 'ex' || counterName === 'bt' || counterName === 'vd') &&
+            Number.isFinite(counterVal) &&
+            counterVal >= 0
+          ) {
+            ctx.counters[counterName] = counterVal;
           }
           cursor = parsed.endIndex;
           tokenRegex.lastIndex = cursor;
@@ -690,65 +672,41 @@ function parseSourceIntoBlocks(
         continue;
       }
 
-      if (cmdName === 'ndhdaude') {
-        const parsed = readCommandArgs(bodySlice, cmdEnd, 6);
+      if (cmdName === 'input' || cmdName === 'include') {
+        const parsed = readCommandArgs(bodySlice, cmdEnd, 1);
         if (parsed) {
-          flushProse(cursor, match.index);
-          const [organization, school, examTitle, subject, duration, examCode] = parsed.args.map(
-            (a) => a.trim()
-          );
-          ctx.blocks.push({
-            id: `header-${sourceFile}-${bodyStart + match.index}`,
-            type: 'header',
-            organization: organization || undefined,
-            school: school || undefined,
-            examTitle: examTitle || 'Đề kiểm tra',
-            subject: subject || undefined,
-            duration: duration || undefined,
-            examCode: examCode || undefined,
-            sourceFile,
-            startLine: lineNumberAt(fullSource, bodyStart + match.index),
-            endLine: lineNumberAt(fullSource, bodyStart + parsed.endIndex),
-          });
+          const refFile = resolveProjectTexFile(parsed.args[0], ctx.allFiles);
+          if (refFile && !ctx.visitedFiles.has(refFile.path)) {
+            ctx.visitedFiles.add(refFile.path);
+            parseSourceIntoBlocks(refFile.content ?? '', refFile.path, ctx);
+          }
           cursor = parsed.endIndex;
           tokenRegex.lastIndex = cursor;
         }
         continue;
       }
 
-      if (cmdName === 'ndhtieude') {
-        const parsed = readCommandArgs(bodySlice, cmdEnd, 2);
+      if (cmdName === 'ndhphan') {
+        // \ndhphan{I}{Câu trắc nghiệm nhiều phương án lựa chọn.}{Hướng dẫn}
+        const parsed3 = readCommandArgs(bodySlice, cmdEnd, 3);
+        const parsed2 = parsed3 ? null : readCommandArgs(bodySlice, cmdEnd, 2);
+        const parsed1 = parsed3 || parsed2 ? null : readCommandArgs(bodySlice, cmdEnd, 1);
+        const parsed = parsed3 ?? parsed2 ?? parsed1;
         if (parsed) {
-          flushProse(cursor, match.index);
+          const labelPart = parsed.args[0]?.trim() ?? '';
+          const headingPart = parsed.args[1]?.trim() ?? '';
+          const guidePart = parsed.args[2]?.trim() ?? '';
+          const title = headingPart
+            ? `PHẦN ${labelPart}. ${headingPart}`
+            : labelPart.toUpperCase().startsWith('PHẦN')
+              ? labelPart
+              : `PHẦN ${labelPart}`;
           ctx.blocks.push({
-            id: `header-${sourceFile}-${bodyStart + match.index}`,
-            type: 'header',
-            examTitle: parsed.args[0].trim() || 'Tài liệu',
-            subject: parsed.args[1].trim() || undefined,
-            sourceFile,
-            startLine: lineNumberAt(fullSource, bodyStart + match.index),
-            endLine: lineNumberAt(fullSource, bodyStart + parsed.endIndex),
-          });
-          cursor = parsed.endIndex;
-          tokenRegex.lastIndex = cursor;
-        }
-        continue;
-      }
-
-      if (cmdName === 'ndhbia' || cmdName === 'ndhbiakieu') {
-        const argCount = cmdName === 'ndhbiakieu' ? 6 : 5;
-        const parsed = readCommandArgs(bodySlice, cmdEnd, argCount);
-        if (parsed) {
-          flushProse(cursor, match.index);
-          const offset = cmdName === 'ndhbiakieu' ? 1 : 0;
-          ctx.blocks.push({
-            id: `header-${sourceFile}-${bodyStart + match.index}`,
-            type: 'header',
-            organization: parsed.args[offset]?.trim() || undefined,
-            examTitle: parsed.args[offset + 1]?.trim() || 'Trang bìa',
-            subject: parsed.args[offset + 2]?.trim() || undefined,
-            school: parsed.args[offset + 3]?.trim() || undefined,
-            duration: parsed.args[offset + 4]?.trim() || undefined,
+            id: `sec-${sourceFile}-${bodyStart + match.index}`,
+            type: 'section',
+            level: 1,
+            title,
+            subtitle: guidePart || undefined,
             sourceFile,
             startLine: lineNumberAt(fullSource, bodyStart + match.index),
             endLine: lineNumberAt(fullSource, bodyStart + parsed.endIndex),
@@ -760,7 +718,6 @@ function parseSourceIntoBlocks(
       }
 
       if (
-        cmdName === 'ndhphan' ||
         cmdName === 'ndhmuc' ||
         cmdName.startsWith('section') ||
         cmdName.startsWith('subsection') ||
@@ -768,13 +725,11 @@ function parseSourceIntoBlocks(
       ) {
         const parsed = readCommandArgs(bodySlice, cmdEnd, 1);
         if (parsed) {
-          flushProse(cursor, match.index);
-          const level: 1 | 2 | 3 =
-            cmdName.startsWith('chapter') || cmdName === 'ndhphan'
-              ? 1
-              : cmdName.startsWith('section') || cmdName === 'ndhmuc'
-                ? 2
-                : 3;
+          const level: 1 | 2 | 3 = cmdName.startsWith('chapter')
+            ? 1
+            : cmdName.startsWith('section') || cmdName === 'ndhmuc'
+              ? 2
+              : 3;
           ctx.blocks.push({
             id: `sec-${sourceFile}-${bodyStart + match.index}`,
             type: 'section',
@@ -790,8 +745,6 @@ function parseSourceIntoBlocks(
       }
     }
   }
-
-  flushProse(cursor, bodySlice.length);
 }
 
 export function parseLatexForQuickPreview(
@@ -828,7 +781,7 @@ export function parseLatexForQuickPreview(
     visitedFiles: new Set([targetFile.path]),
   };
 
-  parseSourceIntoBlocks(targetFile.content ?? '', targetFile.path, ctx, true);
+  parseSourceIntoBlocks(targetFile.content ?? '', targetFile.path, ctx);
 
   let mcqCount = 0;
   let tfCount = 0;

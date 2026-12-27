@@ -63,12 +63,16 @@ function parseTagLine(part: string): {tag: number; line: number; column: number}
   return {tag, line, column: Number.isFinite(column) ? column : 0};
 }
 
-function parseCoords(part: string): [number, number] | null {
+function parseCoords(
+  part: string,
+  prevX: number | null,
+  prevY: number | null
+): [number, number] | null {
   const segs = part.split(',');
   if (segs.length < 2) return null;
-  const a = Number.parseFloat(segs[0]);
-  const b = Number.parseFloat(segs[1]);
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const a = segs[0] === '=' ? prevX : Number.parseFloat(segs[0]);
+  const b = segs[1] === '=' ? prevY : Number.parseFloat(segs[1]);
+  if (a === null || b === null || !Number.isFinite(a) || !Number.isFinite(b)) return null;
   return [a, b];
 }
 
@@ -100,6 +104,8 @@ export async function parseSyncTex(synctexGz: Uint8Array): Promise<SyncTexDocume
   let yOffset = 0;
   let currentPage = 0;
   let currentNodes: RawSyncNode[] = [];
+  let prevRawX: number | null = null;
+  let prevRawY: number | null = null;
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
@@ -145,6 +151,8 @@ export async function parseSyncTex(synctexGz: Uint8Array): Promise<SyncTexDocume
       if (Number.isFinite(pageNum) && pageNum > 0) {
         currentPage = pageNum;
         currentNodes = [];
+        prevRawX = null;
+        prevRawY = null;
         pages.set(currentPage, currentNodes);
       }
       continue;
@@ -152,6 +160,8 @@ export async function parseSyncTex(synctexGz: Uint8Array): Promise<SyncTexDocume
     if (ch === '}') {
       currentPage = 0;
       currentNodes = [];
+      prevRawX = null;
+      prevRawY = null;
       continue;
     }
     if (currentPage === 0) continue;
@@ -170,8 +180,11 @@ export async function parseSyncTex(synctexGz: Uint8Array): Promise<SyncTexDocume
       const parts = body.split(':');
       if (parts.length < 2) continue;
       const tagLine = parseTagLine(parts[0]);
-      const coords = parseCoords(parts[1]);
+      const coords = parseCoords(parts[1], prevRawX, prevRawY);
       if (!tagLine || !coords) continue;
+
+      prevRawX = coords[0];
+      prevRawY = coords[1];
 
       const scale = (unit * (magnification / 1000)) / SP_PER_BP;
       const x = (coords[0] + xOffset) * scale;
@@ -287,59 +300,95 @@ export function forwardSearch(
   };
 }
 
+function buildAllowedTagSet(
+  doc: SyncTexDocument,
+  preferredSourceFiles?: string[]
+): Set<number> | null {
+  if (!preferredSourceFiles || preferredSourceFiles.length === 0) return null;
+  const matched = new Set<number>();
+  for (const target of preferredSourceFiles) {
+    const tags = findMatchingTags(doc, target);
+    for (const t of tags) matched.add(t);
+  }
+  return matched.size > 0 ? matched : null;
+}
+
+function isEditableTexInput(file: string | undefined): boolean {
+  if (!file) return false;
+  if (file.startsWith('/texlive/') || file.startsWith('/texmf/') || file.startsWith('/usr/')) {
+    return false;
+  }
+  const lower = file.toLowerCase();
+  if (lower.endsWith('.sty') || lower.endsWith('.cls') || lower.endsWith('.def') || lower.endsWith('.aux')) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Tra cứu ngược (PDF -> Mã LaTeX): tìm tệp và dòng gần nhất với toạ độ (xPt, yPt) trên trang PDF.
  * Toạ độ tính theo PDF points (1/72 inch), gốc (0, 0) ở góc trên bên trái trang.
+ * Khi truyền `preferredSourceFiles`, ưu tiên khớp trực tiếp vào các tệp `.tex` thật của dự án thay vì `.sty` hay `ans-*.tex` tự sinh.
  */
 export function inverseSearch(
   doc: SyncTexDocument,
   page: number,
   xPt: number,
-  yPt: number
+  yPt: number,
+  preferredSourceFiles?: string[]
 ): SyncTexSourceLocation | null {
   const nodes = doc.pages.get(page);
   if (!nodes || nodes.length === 0) return null;
 
-  // Chỉ ưu tiên các tệp nằm trong dự án (không nhảy vào gói hệ thống /texlive/...)
-  const isProjectFile = (tag: number): boolean => {
-    const file = doc.inputs.get(tag);
-    if (!file) return false;
-    return !file.startsWith('/texlive/') && !file.startsWith('/texmf/');
-  };
+  const preferredTags = buildAllowedTagSet(doc, preferredSourceFiles);
 
-  let bestContaining: {node: RawSyncNode; area: number} | null = null;
-  let bestNearest: {node: RawSyncNode; distSq: number} | null = null;
+  const searchWithFilter = (allowTag: (tag: number) => boolean): RawSyncNode | null => {
+    let bestContaining: {node: RawSyncNode; area: number} | null = null;
+    let bestNearest: {node: RawSyncNode; distSq: number} | null = null;
 
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i];
-    if (!isProjectFile(n.tag)) continue;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!allowTag(n.tag)) continue;
 
-    const top = n.y - Math.max(n.height, 10);
-    const bottom = n.y + Math.max(n.depth, 4);
-    const left = n.x - 2;
-    const right = n.x + Math.max(n.width, 10) + 2;
+      const top = n.y - Math.max(n.height, 10);
+      const bottom = n.y + Math.max(n.depth, 4);
+      const left = n.x - 2;
+      const right = n.x + Math.max(n.width, 10) + 2;
 
-    if (xPt >= left && xPt <= right && yPt >= top && yPt <= bottom) {
-      const area = (right - left) * (bottom - top);
-      // Ưu tiên node/hbox nhỏ nhất bao trọn điểm nhấp
-      const weight = n.kind === 'vbox' ? area * 4 : area;
-      if (!bestContaining || weight < bestContaining.area) {
-        bestContaining = {node: n, area: weight};
+      if (xPt >= left && xPt <= right && yPt >= top && yPt <= bottom) {
+        const area = (right - left) * (bottom - top);
+        // Ưu tiên node/hbox nhỏ nhất bao trọn điểm nhấp
+        const weight = n.kind === 'vbox' ? area * 4 : area;
+        if (!bestContaining || weight < bestContaining.area) {
+          bestContaining = {node: n, area: weight};
+        }
+      }
+
+      const cx = Math.min(Math.max(xPt, left), right);
+      const cy = Math.min(Math.max(yPt, top), bottom);
+      const dx = xPt - cx;
+      const dy = yPt - cy;
+      // Ưu tiên khoảng cách theo chiều dọc để bám đúng dòng
+      const distSq = dx * dx + dy * dy * 4;
+      if (!bestNearest || distSq < bestNearest.distSq) {
+        bestNearest = {node: n, distSq};
       }
     }
 
-    const cx = Math.min(Math.max(xPt, left), right);
-    const cy = Math.min(Math.max(yPt, top), bottom);
-    const dx = xPt - cx;
-    const dy = yPt - cy;
-    // Ưu tiên khoảng cách theo chiều dọc để bám đúng dòng
-    const distSq = dx * dx + dy * dy * 4;
-    if (!bestNearest || distSq < bestNearest.distSq) {
-      bestNearest = {node: n, distSq};
-    }
-  }
+    return bestContaining?.node ?? bestNearest?.node ?? null;
+  };
 
-  const chosen = bestContaining?.node ?? bestNearest?.node;
+  // Vòng 1: chỉ tìm trong các tệp .tex thật của dự án (nếu trang có node thuộc dự án)
+  // Vòng 2: dự phòng bỏ qua .sty/.cls/gói hệ thống
+  // Vòng 3: dự phòng bất kì tệp không thuộc /texlive/ và /texmf/
+  const chosen =
+    (preferredTags ? searchWithFilter((tag) => preferredTags.has(tag)) : null) ??
+    searchWithFilter((tag) => isEditableTexInput(doc.inputs.get(tag))) ??
+    searchWithFilter((tag) => {
+      const f = doc.inputs.get(tag);
+      return Boolean(f && !f.startsWith('/texlive/') && !f.startsWith('/texmf/'));
+    });
+
   if (!chosen) return null;
 
   const file = doc.inputs.get(chosen.tag);
@@ -404,30 +453,34 @@ export function forwardSearchNearest(
 export function inverseSearchByPageY(
   doc: SyncTexDocument,
   page: number,
-  yPt: number
+  yPt: number,
+  preferredSourceFiles?: string[]
 ): SyncTexSourceLocation | null {
   const nodes = doc.pages.get(page);
   if (!nodes || nodes.length === 0) return null;
 
-  const isProjectFile = (tag: number): boolean => {
-    const file = doc.inputs.get(tag);
-    if (!file) return false;
-    return !file.startsWith('/texlive/') && !file.startsWith('/texmf/');
+  const preferredTags = buildAllowedTagSet(doc, preferredSourceFiles);
+
+  const searchWithFilter = (allowTag: (tag: number) => boolean): RawSyncNode | null => {
+    let bestNode: RawSyncNode | null = null;
+    let bestDy = Number.POSITIVE_INFINITY;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!allowTag(n.tag)) continue;
+      const centerY = n.y - n.height * 0.5;
+      const dy = Math.abs(centerY - yPt);
+      if (dy < bestDy) {
+        bestDy = dy;
+        bestNode = n;
+      }
+    }
+    return bestNode;
   };
 
-  let bestNode: RawSyncNode | null = null;
-  let bestDy = Number.POSITIVE_INFINITY;
-
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i];
-    if (!isProjectFile(n.tag)) continue;
-    const centerY = n.y - n.height * 0.5;
-    const dy = Math.abs(centerY - yPt);
-    if (dy < bestDy) {
-      bestDy = dy;
-      bestNode = n;
-    }
-  }
+  const bestNode =
+    (preferredTags ? searchWithFilter((tag) => preferredTags.has(tag)) : null) ??
+    searchWithFilter((tag) => isEditableTexInput(doc.inputs.get(tag)));
 
   if (!bestNode) return null;
   const file = doc.inputs.get(bestNode.tag);

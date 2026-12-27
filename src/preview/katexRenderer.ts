@@ -279,6 +279,10 @@ function renderTabularBody(rawBody: string): string {
           colspanAttr = ` colspan="${Number(mcMatch[1]) || 1}"`;
           content = mcMatch[2];
         }
+        const mrMatch = /^\\multirow\{[^}]*\}\{[^{}]*\}\{([\s\S]*)\}$/.exec(content);
+        if (mrMatch) {
+          content = mrMatch[1];
+        }
         const tag = rowIdx === 0 ? 'th' : 'td';
         const cellClass =
           rowIdx === 0
@@ -329,12 +333,225 @@ function renderListEnv(rawBody: string, ordered: boolean): string {
     .join('')}</${tag}>`;
 }
 
+function renderItemChoiceEnv(rawBody: string): string {
+  const items = rawBody
+    .split(/\\itemch(?:\[[^\]]*\])?\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (items.length === 0) return '';
+  const labels = ['a)', 'b)', 'c)', 'd)', 'e)', 'f)'];
+  return `<div class="my-1.5 space-y-1">${items
+    .map(
+      (item, idx) =>
+        `<div class="flex items-baseline gap-1.5"><span class="shrink-0 font-semibold text-zinc-700 dark:text-zinc-300">${labels[idx] ?? `${idx + 1})`}</span><div class="min-w-0 flex-1">${renderLatexFragmentToHtml(item)}</div></div>`
+    )
+    .join('')}</div>`;
+}
+
+/**
+ * Gỡ bỏ các lệnh cấu hình/biên dịch có đối số ngoặc nhọn cân bằng (như \renewcommand{\arraystretch}{1.25},
+ * \setcounter{ex}{0}, \Opensolutionfile{ans}[ans-de-mc]) để không bao giờ rò lệnh thô ra Xem nhanh.
+ */
+function stripBalancedConfigCommands(source: string): string {
+  const specs: Array<{cmd: string; optBefore?: number; braceCount: number; optAfter?: boolean}> = [
+    {cmd: '\\renewcommand', optBefore: 2, braceCount: 2},
+    {cmd: '\\newcommand', optBefore: 2, braceCount: 2},
+    {cmd: '\\providecommand', optBefore: 2, braceCount: 2},
+    {cmd: '\\setcounter', braceCount: 2},
+    {cmd: '\\addtocounter', braceCount: 2},
+    {cmd: '\\setlength', braceCount: 2},
+    {cmd: '\\addtolength', braceCount: 2},
+    {cmd: '\\Opensolutionfile', braceCount: 1, optAfter: true},
+    {cmd: '\\Closesolutionfile', braceCount: 1},
+    {cmd: '\\inputansbox', optBefore: 1, braceCount: 2},
+    {cmd: '\\ndhkhaibao', braceCount: 6},
+    {cmd: '\\ndhviettat', braceCount: 1},
+    {cmd: '\\ndhchantrang', braceCount: 1},
+    {cmd: '\\ndhdauthi', braceCount: 1},
+    {cmd: '\\ndhdautrang', braceCount: 1},
+    {cmd: '\\phantom', braceCount: 1},
+    {cmd: '\\hphantom', braceCount: 1},
+    {cmd: '\\vphantom', braceCount: 1},
+  ];
+
+  let out = source;
+  for (const spec of specs) {
+    let pos = out.indexOf(spec.cmd);
+    let guard = 0;
+    while (pos !== -1 && guard < 80) {
+      guard += 1;
+      const nextCh = out[pos + spec.cmd.length];
+      if (nextCh && /[a-zA-Z]/.test(nextCh)) {
+        pos = out.indexOf(spec.cmd, pos + spec.cmd.length);
+        continue;
+      }
+      let cursor = pos + spec.cmd.length;
+      if (out[cursor] === '*') cursor += 1;
+      cursor = skipWhitespace(out, cursor);
+
+      // Cho phép một số đối số tuỳ chọn [...]xen kẽ trước/giữa các đối số ngoặc nhọn (như \renewcommand{\x}[1][a]{b})
+      let matchedAll = true;
+      let bracesRead = 0;
+      let optBudget = spec.optBefore ?? 0;
+
+      while (bracesRead < spec.braceCount) {
+        cursor = skipWhitespace(out, cursor);
+        if (out[cursor] === '[' && optBudget > 0) {
+          const opt = readBalancedBrackets(out, cursor);
+          if (!opt) break;
+          cursor = opt.endIndex;
+          optBudget -= 1;
+          continue;
+        }
+        if (out[cursor] === '{') {
+          const braced = readBalancedBraces(out, cursor);
+          if (!braced) {
+            matchedAll = false;
+            break;
+          }
+          cursor = braced.endIndex;
+          bracesRead += 1;
+          continue;
+        }
+        // Trường hợp \renewcommand\arraystretch{1.25} (không bọc ngoặc nhọn quanh tên lệnh đầu tiên)
+        if (
+          bracesRead === 0 &&
+          (spec.cmd === '\\renewcommand' ||
+            spec.cmd === '\\newcommand' ||
+            spec.cmd === '\\providecommand' ||
+            spec.cmd === '\\setlength' ||
+            spec.cmd === '\\addtolength') &&
+          out[cursor] === '\\'
+        ) {
+          const m = /^\\[a-zA-Z@]+/.exec(out.slice(cursor));
+          if (m) {
+            cursor += m[0].length;
+            bracesRead += 1;
+            continue;
+          }
+        }
+        matchedAll = false;
+        break;
+      }
+
+      if (!matchedAll) {
+        pos = out.indexOf(spec.cmd, pos + spec.cmd.length);
+        continue;
+      }
+
+      if (spec.optAfter) {
+        const afterWs = skipWhitespace(out, cursor);
+        if (out[afterWs] === '[') {
+          const opt = readBalancedBrackets(out, afterWs);
+          if (opt) cursor = opt.endIndex;
+        }
+      }
+
+      out = out.slice(0, pos) + ' ' + out.slice(cursor);
+      pos = out.indexOf(spec.cmd);
+    }
+  }
+  return out;
+}
+
+/**
+ * Giải nén các lệnh hộp trình bày có nội dung hiển thị như \makebox[2.5cm]{...}, \parbox[t]{4cm}{...},
+ * \scalebox{0.9}{...}, \resizebox{\linewidth}{!}{...}, \raisebox{2pt}{...}.
+ */
+function unwrapBoxCommands(
+  text: string,
+  store: PlaceholderStore,
+  mediaList: LatexMediaRef[]
+): string {
+  const boxSpecs: Array<{cmd: string; skipBracesBefore: number; maxOptBefore: number}> = [
+    {cmd: '\\makebox', skipBracesBefore: 0, maxOptBefore: 2},
+    {cmd: '\\framebox', skipBracesBefore: 0, maxOptBefore: 2},
+    {cmd: '\\parbox', skipBracesBefore: 1, maxOptBefore: 3},
+    {cmd: '\\raisebox', skipBracesBefore: 1, maxOptBefore: 2},
+    {cmd: '\\scalebox', skipBracesBefore: 1, maxOptBefore: 1},
+    {cmd: '\\resizebox', skipBracesBefore: 2, maxOptBefore: 0},
+  ];
+
+  let out = text;
+  for (const spec of boxSpecs) {
+    let pos = out.indexOf(spec.cmd);
+    let guard = 0;
+    while (pos !== -1 && guard < 60) {
+      guard += 1;
+      const nextCh = out[pos + spec.cmd.length];
+      if (nextCh && /[a-zA-Z]/.test(nextCh)) {
+        pos = out.indexOf(spec.cmd, pos + spec.cmd.length);
+        continue;
+      }
+      let cursor = pos + spec.cmd.length;
+      if (out[cursor] === '*') cursor += 1;
+
+      let optLeft = spec.maxOptBefore;
+      while (optLeft > 0) {
+        cursor = skipWhitespace(out, cursor);
+        if (out[cursor] === '[') {
+          const opt = readBalancedBrackets(out, cursor);
+          if (!opt) break;
+          cursor = opt.endIndex;
+          optLeft -= 1;
+        } else {
+          break;
+        }
+      }
+
+      let ok = true;
+      for (let i = 0; i < spec.skipBracesBefore; i++) {
+        cursor = skipWhitespace(out, cursor);
+        const skipped = readBalancedBraces(out, cursor);
+        if (!skipped) {
+          ok = false;
+          break;
+        }
+        cursor = skipped.endIndex;
+        // Cho phép đối số tuỳ chọn ngay sau chiều rộng/độ nâng (như \raisebox{2pt}[0pt][0pt]{...})
+        while (optLeft > 0) {
+          const ws = skipWhitespace(out, cursor);
+          if (out[ws] === '[') {
+            const opt = readBalancedBrackets(out, ws);
+            if (!opt) break;
+            cursor = opt.endIndex;
+            optLeft -= 1;
+          } else {
+            break;
+          }
+        }
+      }
+
+      if (!ok) {
+        pos = out.indexOf(spec.cmd, pos + spec.cmd.length);
+        continue;
+      }
+
+      cursor = skipWhitespace(out, cursor);
+      const contentArg = readBalancedBraces(out, cursor);
+      if (!contentArg) {
+        pos = out.indexOf(spec.cmd, pos + spec.cmd.length);
+        continue;
+      }
+
+      const rendered = renderLatexWithMediaMarkers(contentArg.content, mediaList);
+      const wrapped =
+        spec.cmd === '\\framebox'
+          ? `<span class="inline-block rounded border border-zinc-300 px-1.5 py-0.5 dark:border-zinc-600">${rendered}</span>`
+          : rendered;
+      out = out.slice(0, pos) + store.add(wrapped) + out.slice(contentArg.endIndex);
+      pos = out.indexOf(spec.cmd);
+    }
+  }
+  return out;
+}
+
 function renderLatexWithMediaMarkers(
   rawLatex: string,
   mediaList: LatexMediaRef[]
 ): string {
   const store = createPlaceholderStore();
-  let text = stripLatexComments(rawLatex).trim();
+  let text = stripBalancedConfigCommands(stripLatexComments(rawLatex)).trim();
   if (!text) return '';
 
   // 1. Khối hình vẽ TikZ / CircuiTikZ -> thẻ giữ chỗ gọn sạch
@@ -426,13 +643,17 @@ function renderLatexWithMediaMarkers(
     (full) => store.add(renderMathToHtml(full, false))
   );
 
-  // 8. Môi trường bảng tabular / tabularx
+  // 8. Môi trường bảng tabular / tabularx / longtable
   text = text.replace(
-    /\\begin\{tabularx?\}(?:\{[^{}]*\})?\{[^{}]*\}([\s\S]*?)\\end\{tabularx?\}/g,
+    /\\begin\{(?:tabularx?|longtable)\}(?:\[[^\]]*\])?(?:\{[^{}]*\})?\{[^{}]*\}([\s\S]*?)\\end\{(?:tabularx?|longtable)\}/g,
     (_, body: string) => store.add(renderTabularBody(body))
   );
 
-  // 9. Danh sách itemize / enumerate
+  // 9. Danh sách itemchoice (lời giải đúng/sai của ex_test), itemize, enumerate
+  text = text.replace(
+    /\\begin\{itemchoice\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{itemchoice\}/g,
+    (_, body: string) => store.add(renderItemChoiceEnv(body))
+  );
   text = text.replace(
     /\\begin\{itemize\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{itemize\}/g,
     (_, body: string) => store.add(renderListEnv(body, false))
@@ -442,7 +663,7 @@ function renderLatexWithMediaMarkers(
     (_, body: string) => store.add(renderListEnv(body, true))
   );
 
-  // 10. Khối căn giữa / căn lề / multicols (và gỡ mọi thẻ đóng/mở mồ côi còn sót lại)
+  // 10. Khối căn giữa / căn lề / multicols / table (và gỡ mọi thẻ đóng/mở mồ côi còn sót lại)
   text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, (_, body: string) =>
     body.trim()
       ? store.add(`<div class="my-1.5 text-center">${renderLatexWithMediaMarkers(body, mediaList)}</div>`)
@@ -453,7 +674,7 @@ function renderLatexWithMediaMarkers(
     (_, body: string) => (body.trim() ? store.add(renderLatexWithMediaMarkers(body, mediaList)) : '')
   );
   text = text.replace(
-    /\\(?:begin|end)\{(?:center|flushleft|flushright|multicols|minipage)\}(?:\[[^\]]*\])*(?:\{[^{}]*\})*/g,
+    /\\(?:begin|end)\{(?:center|flushleft|flushright|multicols|minipage|table)\}(?:\[[^\]]*\])*(?:\{[^{}]*\})*/g,
     ''
   );
 
@@ -471,7 +692,10 @@ function renderLatexWithMediaMarkers(
     )
   );
 
-  // 12. Định dạng văn bản có đối số cân bằng: \textbf, \textit, \emph, \underline, \texttt, \textcolor
+  // 12. Giải nén hộp \makebox, \parbox, \scalebox, \resizebox, \raisebox
+  text = unwrapBoxCommands(text, store, mediaList);
+
+  // 13. Định dạng văn bản có đối số cân bằng: \textbf, \textit, \emph, \underline, \texttt, \textcolor, \caption
   const formatCmds: Array<{cmd: string; wrap: (inner: string) => string; hasFirstOptArg?: boolean}> = [
     {cmd: '\\textbf', wrap: (s) => `<strong class="font-semibold text-zinc-900 dark:text-zinc-50">${s}</strong>`},
     {cmd: '\\textit', wrap: (s) => `<em class="italic">${s}</em>`},
@@ -481,6 +705,7 @@ function renderLatexWithMediaMarkers(
     {cmd: '\\textsc', wrap: (s) => `<span class="uppercase tracking-wide text-[0.92em]">${s}</span>`},
     {cmd: '\\mbox', wrap: (s) => `<span class="whitespace-nowrap">${s}</span>`},
     {cmd: '\\fbox', wrap: (s) => `<span class="inline-block rounded border border-zinc-300 px-1.5 py-0.5 dark:border-zinc-600">${s}</span>`},
+    {cmd: '\\caption', wrap: (s) => `<div class="mt-1.5 text-center text-xs font-medium text-zinc-600 dark:text-zinc-400">${s}</div>`},
     {cmd: '\\ndhvuadong', wrap: (s) => s},
     {cmd: '\\textcolor', wrap: (s) => s, hasFirstOptArg: true},
   ];
@@ -517,24 +742,32 @@ function renderLatexWithMediaMarkers(
     }
   }
 
-  // 13. Bỏ các lệnh trình bày thuần tuý không mang chữ hiển thị
+  // 14. Bỏ các lệnh trình bày thuần tuý không mang chữ hiển thị
   text = text
-    .replace(/\\(?:noindent|centering|raggedright|raggedleft|smallskip|medskip|bigskip|hfill|vfill|par|break|allowbreak|displaystyle|textstyle)\b/g, ' ')
+    .replace(
+      /\\(?:noindent|centering|raggedright|raggedleft|smallskip|medskip|bigskip|hfill|vfill|par|break|allowbreak|displaystyle|textstyle|clearpage|newpage|pagebreak|hidedapso|showdapso)\b/g,
+      ' '
+    )
     .replace(/\\(?:vspace|hspace)\*?\{[^{}]*\}/g, ' ')
-    .replace(/\\(?:color|fontsize|selectfont|bfseries|itshape|sffamily|rmfamily|ttfamily|small|footnotesize|normalsize|large|Large|LARGE|huge|Huge|tiny|scriptsize)\b(?:\{[^{}]*\})*(?:\{[^{}]*\})?/g, ' ')
+    .replace(
+      /\\(?:color|fontsize|selectfont|bfseries|itshape|sffamily|rmfamily|ttfamily|small|footnotesize|normalsize|large|Large|LARGE|huge|Huge|tiny|scriptsize)\b(?:\{[^{}]*\})*(?:\{[^{}]*\})?/g,
+      ' '
+    )
     .replace(/\\label\{[^{}]*\}/g, '')
     .replace(/\\ref\{([^{}]*)\}/g, '[$1]')
     .replace(/\\pageref\*?\{([^{}]*)\}/g, '…')
     .replace(/\\dotfill\b/g, ' …… ')
     .replace(/\\quad\b|\\qquad\b/g, '  ')
+    .replace(/\\ /g, ' ')
     .replace(/\\,/g, ' ')
     .replace(/\\;/g, ' ')
+    .replace(/\\:/g, ' ')
     .replace(/\\!/g, '');
 
-  // 14. Xuống dòng \\ và \newline
+  // 15. Xuống dòng \\ và \newline
   text = text.replace(/\\\\(?:\[[^\]]*\])?|\\newline\b/g, () => store.add('<br />'));
 
-  // 15. Kí tự đặc biệt đã escape trong LaTeX
+  // 16. Kí tự đặc biệt đã escape trong LaTeX
   text = text
     .replace(/\\%/g, () => store.add('%'))
     .replace(/\\\$/g, () => store.add('$'))
@@ -551,10 +784,10 @@ function renderLatexWithMediaMarkers(
     .replace(/``/g, '“')
     .replace(/''/g, '”');
 
-  // 16. Escape toàn bộ văn bản thuần còn lại (trừ các token đã tạo sẵn)
+  // 17. Escape toàn bộ văn bản thuần còn lại (trừ các token đã tạo sẵn)
   const escaped = escapeHtml(text);
 
-  // 17. Chuyển dòng trống kép thành đoạn văn
+  // 18. Chuyển dòng trống kép thành đoạn văn
   const paragraphs = escaped
     .split(/\n\s*\n/)
     .map((p) => p.replace(/\s*\n\s*/g, ' ').trim())

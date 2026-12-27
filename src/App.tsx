@@ -706,7 +706,10 @@ export default function App() {
       ) {
         return;
       }
-      const loc = inverseSearchByPageY(syncTexDoc, page, yPt);
+      const projectTexPaths = files
+        .filter((f) => f.kind === 'file' && !f.isBinary && f.path.toLowerCase().endsWith('.tex'))
+        .map((f) => f.path);
+      const loc = inverseSearchByPageY(syncTexDoc, page, yPt, projectTexPaths);
       if (!loc) return;
       const matched = matchProjectFilePath(loc.file, files, project.mainFile);
       if (matched !== activeFile.path) return;
@@ -722,7 +725,10 @@ export default function App() {
         setSyncNotice('Chưa có dữ liệu SyncTeX cho bản PDF này.');
         return;
       }
-      const loc = inverseSearch(syncTexDoc, page, xPt, yPt);
+      const projectTexPaths = files
+        .filter((f) => f.kind === 'file' && !f.isBinary && f.path.toLowerCase().endsWith('.tex'))
+        .map((f) => f.path);
+      const loc = inverseSearch(syncTexDoc, page, xPt, yPt, projectTexPaths);
       if (!loc) {
         setSyncNotice(`Không ánh xạ được vị trí tại trang ${page} về dòng mã nguồn.`);
         return;

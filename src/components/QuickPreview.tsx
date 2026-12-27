@@ -498,84 +498,43 @@ export const QuickPreview: React.FC<QuickPreviewProps> = ({
             {doc.blocks.map((block) => {
               const isActive = block.id === activeBlockId;
 
-              if (block.type === 'header') {
-                return (
-                  <div
-                    key={block.id}
-                    ref={registerCardRef(block.id)}
-                    className={`rounded-xl border bg-white p-4 transition-colors dark:bg-zinc-900 ${
-                      isActive
-                        ? 'border-[#4168e1]/60 ring-2 ring-[#4168e1]/20'
-                        : 'border-zinc-200 dark:border-zinc-800'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        {(block.organization || block.school) && (
-                          <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                            {[block.organization, block.school].filter(Boolean).join(' · ')}
-                          </div>
-                        )}
-                        <h2 className="mt-0.5 text-base font-bold text-zinc-900 dark:text-zinc-50">
-                          {block.examTitle}
-                        </h2>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-600 dark:text-zinc-400">
-                          {block.subject && <span>Môn: {block.subject}</span>}
-                          {block.duration && (
-                            <>
-                              {block.subject && <span aria-hidden="true">·</span>}
-                              <span>Thời gian: {block.duration}</span>
-                            </>
-                          )}
-                          {block.examCode && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                                Mã đề {block.examCode}
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onJumpToSource(block.sourceFile, block.startLine)}
-                        title={`Chỉnh sửa thông tin đầu đề (dòng ${block.startLine})`}
-                        className="rounded-md border border-zinc-200 p-1.5 text-zinc-400 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-700 dark:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              }
-
               if (block.type === 'section') {
                 return (
                   <div
                     key={block.id}
                     ref={registerCardRef(block.id)}
-                    className={`flex items-center justify-between gap-2 pt-2 pb-1 ${
+                    className={`flex items-start justify-between gap-2 pt-2 pb-1.5 ${
                       block.level === 1
                         ? 'border-b border-zinc-200 dark:border-zinc-800'
                         : ''
                     }`}
                   >
-                    <h3
-                      className={`min-w-0 font-semibold text-zinc-900 dark:text-zinc-100 ${
-                        block.level === 1
-                          ? 'text-sm'
-                          : block.level === 2
-                            ? 'text-[13px]'
-                            : 'text-xs text-zinc-700 dark:text-zinc-300'
-                      }`}
-                    >
-                      <LatexRichContent
-                        source={block.title}
-                        imageUrlMap={imageUrlMap}
-                        onRequestPdfCompile={onRequestPdfCompile}
-                      />
-                    </h3>
+                    <div className="min-w-0 flex-1">
+                      <h3
+                        className={`font-semibold text-zinc-900 dark:text-zinc-100 ${
+                          block.level === 1
+                            ? 'text-sm'
+                            : block.level === 2
+                              ? 'text-[13px]'
+                              : 'text-xs text-zinc-700 dark:text-zinc-300'
+                        }`}
+                      >
+                        <LatexRichContent
+                          source={block.title}
+                          imageUrlMap={imageUrlMap}
+                          onRequestPdfCompile={onRequestPdfCompile}
+                        />
+                      </h3>
+                      {block.subtitle && (
+                        <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                          <LatexRichContent
+                            source={block.subtitle}
+                            imageUrlMap={imageUrlMap}
+                            onRequestPdfCompile={onRequestPdfCompile}
+                          />
+                        </div>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => onJumpToSource(block.sourceFile, block.startLine)}
@@ -664,18 +623,28 @@ export const QuickPreview: React.FC<QuickPreviewProps> = ({
                 );
               }
 
-              // Prose block
+              // Khối môi trường \begin{tabular|itemize|enumerate|align|equation...}
               return (
                 <div
                   key={block.id}
                   ref={registerCardRef(block.id)}
-                  onDoubleClick={() => onJumpToSource(block.sourceFile, block.startLine)}
                   className={`rounded-xl border bg-white px-4 py-3 text-sm text-zinc-800 transition-colors dark:bg-zinc-900 dark:text-zinc-200 ${
                     isActive
                       ? 'border-[#4168e1]/60 ring-2 ring-[#4168e1]/20'
                       : 'border-zinc-200/90 dark:border-zinc-800'
                   }`}
                 >
+                  <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="font-medium">{block.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => onJumpToSource(block.sourceFile, block.startLine)}
+                      title={`Chỉnh sửa khối ${block.envName} (dòng ${block.startLine})`}
+                      className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                   <LatexRichContent
                     source={block.content}
                     imageUrlMap={imageUrlMap}
