@@ -19,7 +19,7 @@ const BLANK_SNIPPETS: Record<ExTestQuestionKind, string> = {
   choice:
     '\\begin{ex}\n  ${1:Nội dung câu hỏi trắc nghiệm...}\n  \\choice\n  {\\True ${2:Đáp án A}}\n  {${3:Đáp án B}}\n  {${4:Đáp án C}}\n  {${5:Đáp án D}}\n  \\loigiai{\n    ${6:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
   choiceTF:
-    '\\begin{ex}\n  ${1:Nội dung câu hỏi Đúng/Sai...}\n  \\choiceTF\n  {\\True ${2:Mệnh đề a}}\n  {${3:Mệnh đề b}}\n  {\\True ${4:Mệnh đề c}}\n  {${5:Mệnh đề d}}\n  \\loigiai{\n    ${6:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
+    '\\begin{ex}\n  ${1:Nội dung câu hỏi Đúng/Sai...}\n  \\choiceTF[t]\n  {\\True ${2:Ý a)}}\n  {${3:Ý b)}}\n  {\\True ${4:Ý c)}}\n  {${5:Ý d)}}\n  \\loigiai{\n    ${6:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
   shortans:
     '\\begin{ex}\n  ${1:Nội dung câu hỏi trả lời ngắn...}\n  \\shortans{${2:12,5}}\n  \\loigiai{\n    ${3:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
   essay:
@@ -74,7 +74,7 @@ export function ExTestInsertModal({
 
     const stemBlock = sideImagePath
       ? [
-          '  \\immini{',
+          '  \\immini[thm]{',
           `    ${cleanStem}`,
           '  }{',
           `    \\includegraphics[width=0.95\\linewidth]{${sideImagePath}}`,
@@ -103,7 +103,7 @@ export function ExTestInsertModal({
         const text = opt.trim() || labels[idx];
         return tfFlags[idx] ? `  {\\True ${text}}` : `  {${text}}`;
       });
-      return ['\\begin{ex}', stemBlock, '  \\choiceTF', ...optLines, ...solLines, '\\end{ex}\n'].join('\n');
+      return ['\\begin{ex}', stemBlock, '  \\choiceTF[t]', ...optLines, ...solLines, '\\end{ex}\n'].join('\n');
     }
 
     if (kind === 'shortans') {

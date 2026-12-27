@@ -56,11 +56,11 @@
   \ifdim\wd\ndh@hopdong>\linewidth\resizebox{\linewidth}{!}{\usebox{\ndh@hopdong}}\else\usebox{\ndh@hopdong}\fi}
 % \ndhdaude{Sở/Phòng}{Trường}{Tên kỳ thi}{Môn}{Thời gian}{Mã đề}
 \newcommand{\ndhdaude}[6]{%
-  \noindent\begin{minipage}[t]{0.42\linewidth}\centering
+  \noindent\begin{minipage}[t]{0.40\linewidth}\centering
     \ndhvuadong{#1}\\ \ndhvuadong{\textbf{#2}}\\[-2pt] \rule{2.6cm}{0.5pt}\\ \textit{(Đề gồm \pageref*{LastPage} trang)}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.57\linewidth}\centering
-    \textbf{#3}\\ \textbf{Môn: #4}\\ \textit{Thời gian làm bài: #5, không kể thời gian phát đề}
+  \begin{minipage}[t]{0.59\linewidth}\centering
+    \ndhvuadong{\textbf{#3}}\\ \ndhvuadong{\textbf{Môn: #4}}\\ \ndhvuadong{\textit{Thời gian làm bài: #5, không kể thời gian phát đề}}
   \end{minipage}\par\medskip
   \noindent Họ, tên thí sinh: \dotfill\ Số báo danh: \makebox[2.8cm]{\dotfill}%
   \ifstrempty{#6}{}{\quad\fbox{\bfseries Mã đề #6}}\par\medskip}
@@ -159,7 +159,7 @@
 \csdef{ndh@dau@khung}{%
   \noindent\renewcommand{\arraystretch}{1.25}%
   \begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}m{0.38\linewidth}|>{\centering\arraybackslash}X|}
-  \hline \ndhvuadong{\ndh@so}\newline\ndhvuadong{\textbf{\ndh@truong}} & \textbf{\ndh@ky}\newline\textbf{Môn: \ndh@mon}\newline\ndh@thoigian\\
+  \hline \ndhvuadong{\ndh@so}\newline\ndhvuadong{\textbf{\ndh@truong}} & \ndhvuadong{\textbf{\ndh@ky}}\newline\ndhvuadong{\textbf{Môn: \ndh@mon}}\newline\ndhvuadong{\ndh@thoigian}\\
   \hline \textit{(Đề gồm \pageref*{LastPage} trang)}\hfill & \ndh@made\\ \hline
   \end{tabularx}\ndh@hoten}
 \csdef{ndh@dau@dai}{%
@@ -174,14 +174,14 @@
     \node[ndhdam,font=\bfseries\large] at (0,0) {\ndh@tat};}
   \end{minipage}\hfill
   \begin{minipage}[c]{0.62\linewidth}\centering
-    \ndhvuadong{\ndh@so}\\ \ndhvuadong{\textbf{\color{ndhdam}\ndh@truong}}\\[2pt] \textbf{\ndh@ky}\\ \textbf{Môn: \ndh@mon}\\ \ndh@thoigian
+    \ndhvuadong{\ndh@so}\\ \ndhvuadong{\textbf{\color{ndhdam}\ndh@truong}}\\[2pt] \ndhvuadong{\textbf{\ndh@ky}}\\ \ndhvuadong{\textbf{Môn: \ndh@mon}}\\ \ndhvuadong{\ndh@thoigian}
   \end{minipage}\hfill
   \begin{minipage}[c]{0.18\linewidth}\raggedleft\ndh@made\end{minipage}\par
   \noindent{\color{ndhdam}\rule{\linewidth}{1.4pt}}\ndh@hoten}
 \csdef{ndh@dau@bang}{%
   \noindent\renewcommand{\arraystretch}{1.3}%
   \begin{tabularx}{\linewidth}{|>{\columncolor{ndhnhat}\centering\arraybackslash}m{4.6cm}|>{\centering\arraybackslash}X|>{\columncolor{ndhnhat}\centering\arraybackslash}m{2.6cm}|}
-  \hline \ndhvuadong{\small\textbf{\ndh@truong}}\newline\footnotesize TỔ CHUYÊN MÔN & \textbf{\ndh@ky}\newline Môn: \textbf{\ndh@mon} --- \textit{\ndh@tg} & \ifdefempty{\ndh@ma}{}{\small Mã đề\newline\Large\bfseries\ndh@ma}\\ \hline
+  \hline \ndhvuadong{\small\textbf{\ndh@truong}}\newline\footnotesize TỔ CHUYÊN MÔN & \ndhvuadong{\textbf{\ndh@ky}}\newline Môn: \textbf{\ndh@mon} --- \textit{\ndh@tg} & \ifdefempty{\ndh@ma}{}{\small Mã đề\newline\Large\bfseries\ndh@ma}\\ \hline
   \end{tabularx}\ndh@hoten}
 \csdef{ndh@dau@gon}{%
   \begin{center}\textbf{\ndh@truong}\par\smallskip{\large\bfseries\color{ndhdam}\ndh@ky\ -- \ndh@mon}\par\smallskip

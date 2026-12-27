@@ -12,6 +12,7 @@ import {useMemo, useState} from 'react';
 
 type ColAlign = 'l' | 'c' | 'r';
 type BorderStyle = 'full' | 'horizontal' | 'outer';
+type TableWidthMode = 'percent' | 'auto';
 
 interface TableBuilderModalProps {
   open: boolean;
@@ -30,6 +31,19 @@ function escapeCellForLatex(raw: string): string {
   return raw.replace(/\r?\n/g, ' ').trim();
 }
 
+function formatLinewidthFactor(percent: number): string {
+  const clamped = Math.max(30, Math.min(100, Math.round(percent)));
+  if (clamped >= 100) return '\\linewidth';
+  const ratio = (clamped / 100).toFixed(2).replace(/0$/, '');
+  return `${ratio}\\linewidth`;
+}
+
+function alignToTabularxCol(align: ColAlign): string {
+  if (align === 'l') return '>{\\raggedright\\arraybackslash}X';
+  if (align === 'r') return '>{\\raggedleft\\arraybackslash}X';
+  return '>{\\centering\\arraybackslash}X';
+}
+
 function buildTableLatex(options: {
   cells: string[][];
   aligns: ColAlign[];
@@ -38,15 +52,30 @@ function buildTableLatex(options: {
   wrapInTableEnv: boolean;
   caption: string;
   label: string;
+  widthMode: TableWidthMode;
+  widthPercent: number;
 }): string {
-  const {cells, aligns, borderStyle, boldHeader, wrapInTableEnv, caption, label} = options;
+  const {
+    cells,
+    aligns,
+    borderStyle,
+    boldHeader,
+    wrapInTableEnv,
+    caption,
+    label,
+    widthMode,
+    widthPercent,
+  } = options;
   const cols = aligns.length;
+  const useTabularx = widthMode === 'percent';
+
+  const colTokens = useTabularx ? aligns.map(alignToTabularxCol) : aligns;
   const colSpec =
     borderStyle === 'full'
-      ? `|${aligns.join('|')}|`
+      ? `|${colTokens.join('|')}|`
       : borderStyle === 'outer'
-      ? `|${aligns.join('')}|`
-      : aligns.join('');
+      ? `|${colTokens.join('')}|`
+      : colTokens.join('');
 
   const indent = wrapInTableEnv ? '  ' : '';
   const lines: string[] = [];
@@ -65,7 +94,12 @@ function buildTableLatex(options: {
   }
 
   lines.push(`${indent}\\renewcommand{\\arraystretch}{1.25}`);
-  lines.push(`${indent}\\begin{tabular}{${colSpec}}`);
+  if (useTabularx) {
+    const widthExpr = formatLinewidthFactor(widthPercent);
+    lines.push(`${indent}\\begin{tabularx}{${widthExpr}}{${colSpec}}`);
+  } else {
+    lines.push(`${indent}\\begin{tabular}{${colSpec}}`);
+  }
   lines.push(`${indent}  \\hline`);
 
   cells.forEach((row, rIdx) => {
@@ -84,7 +118,7 @@ function buildTableLatex(options: {
     }
   });
 
-  lines.push(`${indent}\\end{tabular}`);
+  lines.push(useTabularx ? `${indent}\\end{tabularx}` : `${indent}\\end{tabular}`);
   lines.push(wrapInTableEnv ? '\\end{table}\n' : '\\end{center}\n');
 
   return lines.join('\n');
@@ -100,6 +134,8 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
   const [wrapInTableEnv, setWrapInTableEnv] = useState<boolean>(false);
   const [caption, setCaption] = useState<string>('Bảng số liệu thí nghiệm');
   const [label, setLabel] = useState<string>('bang-1');
+  const [widthMode, setWidthMode] = useState<TableWidthMode>('percent');
+  const [widthPercent, setWidthPercent] = useState<number>(85);
   const [pasteMode, setPasteMode] = useState<boolean>(false);
   const [pasteBuffer, setPasteBuffer] = useState<string>('');
 
@@ -113,8 +149,10 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
         wrapInTableEnv,
         caption,
         label,
+        widthMode,
+        widthPercent,
       }),
-    [cells, aligns, borderStyle, boldHeader, wrapInTableEnv, caption, label]
+    [cells, aligns, borderStyle, boldHeader, wrapInTableEnv, caption, label, widthMode, widthPercent]
   );
 
   if (!open) return null;
@@ -190,10 +228,10 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
             <Table2 className="h-4 w-4 text-[#4168e1] dark:text-blue-400" />
             <div>
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                Tạo bảng LaTeX trực quan
+                Tạo bảng trực quan
               </h2>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Nhập trực tiếp vào lưới hoặc dán bảng số liệu từ Excel / Google Sheets (hỗ trợ công thức $...$).
+                Nhập trực tiếp vào lưới, chỉnh độ rộng theo bề ngang giấy hoặc dán từ Excel / Google Sheets.
               </p>
             </div>
           </div>
@@ -285,6 +323,81 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
               <ClipboardPaste className="h-3.5 w-3.5 text-[#4168e1] dark:text-blue-400" />
               <span>Dán từ Excel / CSV</span>
             </button>
+          </div>
+
+          {/* Điều chỉnh độ rộng bảng theo % bề ngang giấy */}
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-zinc-700 dark:text-zinc-200">
+                  Độ rộng so với bề ngang giấy:
+                </span>
+                <span className="font-mono font-semibold text-[#4168e1] tabular-nums dark:text-blue-400">
+                  {widthMode === 'auto' ? 'Tự động theo nội dung' : `${widthPercent}%`}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setWidthMode('auto')}
+                  className={`h-6 rounded border px-2 text-[11px] font-medium transition-colors ${
+                    widthMode === 'auto'
+                      ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  Tự động
+                </button>
+                {[50, 65, 80, 90, 100].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => {
+                      setWidthMode('percent');
+                      setWidthPercent(pct);
+                    }}
+                    className={`h-6 rounded border px-2 font-mono text-[11px] font-medium tabular-nums transition-colors ${
+                      widthMode === 'percent' && widthPercent === pct
+                        ? 'border-[#4168e1] bg-[#4168e1]/10 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {pct}%
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-2.5 flex items-center gap-3">
+              <input
+                type="range"
+                min={35}
+                max={100}
+                step={5}
+                value={widthPercent}
+                onChange={(e) => {
+                  setWidthMode('percent');
+                  setWidthPercent(Number(e.target.value));
+                }}
+                aria-label="Độ rộng bảng theo phần trăm bề ngang giấy"
+                className="flex-1 accent-[#4168e1]"
+              />
+              {/* Thanh minh hoạ tỉ lệ bề ngang giấy */}
+              <div
+                className="hidden h-5 w-36 shrink-0 items-center justify-center rounded border border-dashed border-zinc-300 bg-white px-1 sm:flex dark:border-zinc-700 dark:bg-zinc-950"
+                title="Minh hoạ độ rộng bảng trên trang giấy"
+              >
+                <div
+                  className={`h-2.5 rounded-xs transition-[width] duration-150 ${
+                    widthMode === 'auto'
+                      ? 'w-1/2 border border-dashed border-[#4168e1] bg-[#4168e1]/15'
+                      : 'bg-[#4168e1]/75 dark:bg-blue-400/80'
+                  }`}
+                  style={widthMode === 'percent' ? {width: `${widthPercent}%`} : undefined}
+                />
+              </div>
+            </div>
           </div>
 
           {/* Vùng dán dữ liệu từ Excel / Google Sheets */}
@@ -408,7 +521,7 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
                 onChange={(e) => setWrapInTableEnv(e.target.checked)}
                 className="h-3.5 w-3.5 accent-[#4168e1]"
               />
-              <span>Bọc trong môi trường table (có chú thích &amp; nhãn)</span>
+              <span>Thêm chú thích &amp; nhãn tham chiếu cho bảng</span>
             </label>
           </div>
 
@@ -416,7 +529,7 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                  Chú thích bảng (\caption)
+                  Chú thích bảng
                 </label>
                 <input
                   type="text"
@@ -427,7 +540,7 @@ export function TableBuilderModal({open, onClose, onInsertLatex}: TableBuilderMo
               </div>
               <div className="space-y-1">
                 <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                  Nhãn tham chiếu (\label{'{tab:...}'})
+                  Nhãn tham chiếu
                 </label>
                 <input
                   type="text"

@@ -3,6 +3,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  FileBadge2,
   FlaskConical,
   RotateCcw,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ interface DocumentStylePanelProps {
   onUpdateConfig: (next: DocumentAppearanceConfig) => void;
   onResetDefaults: () => void;
   onSwitchDocumentTypeFrame: (docType: DocumentTypeId, subject: SubjectId) => Promise<void>;
+  onOpenExamMetadata?: () => void;
   onOpenDevTestRunner?: () => void;
 }
 
@@ -60,6 +62,7 @@ export function DocumentStylePanel({
   onUpdateConfig,
   onResetDefaults,
   onSwitchDocumentTypeFrame,
+  onOpenExamMetadata,
   onOpenDevTestRunner,
 }: DocumentStylePanelProps) {
   const [openSection, setOpenSection] = useState<SectionKey | null>('dauthi');
@@ -183,6 +186,17 @@ export function DocumentStylePanel({
           <span>Về mặc định</span>
         </button>
       </div>
+
+      {onOpenExamMetadata && (
+        <button
+          type="button"
+          onClick={onOpenExamMetadata}
+          className="flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-[#4168e1]/35 bg-[#4168e1]/8 px-3 text-[11px] font-medium text-[#4168e1] transition-colors hover:bg-[#4168e1]/15 dark:border-blue-500/40 dark:bg-[#4168e1]/15 dark:text-blue-300 dark:hover:bg-[#4168e1]/25"
+        >
+          <FileBadge2 className="h-3.5 w-3.5" />
+          <span>Chỉnh tiêu ngữ &amp; thông tin đề</span>
+        </button>
+      )}
 
       {/* 1. Loại tài liệu */}
       <section className="space-y-2 border-b border-zinc-200 pb-3.5 dark:border-zinc-800">

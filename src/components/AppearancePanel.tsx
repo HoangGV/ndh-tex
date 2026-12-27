@@ -46,6 +46,7 @@ interface AppearancePanelProps {
   onUpdateDocumentConfig: (next: DocumentAppearanceConfig) => void;
   onResetDocumentDefaults: () => void;
   onSwitchDocumentTypeFrame: (docType: DocumentTypeId, subject: SubjectId) => Promise<void>;
+  onOpenExamMetadata?: () => void;
   onOpenDevTestRunner?: () => void;
 }
 
@@ -92,6 +93,7 @@ export function AppearancePanel({
   onUpdateDocumentConfig,
   onResetDocumentDefaults,
   onSwitchDocumentTypeFrame,
+  onOpenExamMetadata,
   onOpenDevTestRunner,
 }: AppearancePanelProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -137,6 +139,7 @@ export function AppearancePanel({
             onUpdateConfig={onUpdateDocumentConfig}
             onResetDefaults={onResetDocumentDefaults}
             onSwitchDocumentTypeFrame={onSwitchDocumentTypeFrame}
+            onOpenExamMetadata={onOpenExamMetadata}
             onOpenDevTestRunner={onOpenDevTestRunner}
           />
         ) : (

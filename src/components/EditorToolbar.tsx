@@ -1,16 +1,19 @@
 import {
+  Baseline,
   Bold,
+  BookMarked,
   ChevronDown,
+  FileBadge2,
   FileQuestion,
+  Heading,
   ImagePlus,
   Italic,
-  MessageSquareCode,
+  List,
   PenTool,
   PlusSquare,
   Redo2,
   Sigma,
   Table2,
-  Type,
   Underline,
   Undo2,
 } from 'lucide-react';
@@ -22,114 +25,121 @@ interface EditorToolbarProps {
   onRedo: () => void;
   onWrapSelection: (before: string, after: string, placeholder?: string) => void;
   onInsertSnippet: (template: string) => void;
-  onToggleComment: () => void;
+  onToggleComment?: () => void;
   onOpenTableBuilder: () => void;
   onOpenImageInsert: () => void;
   onOpenExTestBuilder: () => void;
   onOpenTikzStudio: () => void;
+  onOpenExamMetadata: () => void;
 }
 
 interface QuickSnippetItem {
   label: string;
-  preview: string;
+  desc: string;
   template: string;
 }
 
-const STRUCTURE_ITEMS: Array<{group: string; items: QuickSnippetItem[]}> = [
+const HEADING_ITEMS: QuickSnippetItem[] = [
   {
-    group: 'Đề mục & Phân phần',
-    items: [
-      {
-        label: 'Phần đề thi (ndhphan)',
-        preview: '\\ndhphan{I}',
-        template:
-          '\\ndhphan{${1:I}}{${2:Câu trắc nghiệm nhiều phương án lựa chọn.}}{${3:Thí sinh trả lời từ câu 1 đến câu 12.}}\n${}',
-      },
-      {
-        label: 'Mục lớn La Mã (ndhmuc)',
-        preview: '\\ndhmuc{...}',
-        template: '\\ndhmuc{${1:Tên mục lớn}}\n${}',
-      },
-      {
-        label: 'Mục đánh số (section)',
-        preview: '\\section{...}',
-        template: '\\section{${1:Tiêu đề mục}}\n${}',
-      },
-      {
-        label: 'Mục con (subsection)',
-        preview: '\\subsection{...}',
-        template: '\\subsection{${1:Tiêu đề mục con}}\n${}',
-      },
-    ],
+    label: 'Phần đề thi',
+    desc: 'PHẦN I, II, III kèm hướng dẫn',
+    template:
+      '\\ndhphan{${1:I}}{${2:Câu trắc nghiệm nhiều phương án lựa chọn.}}{${3:Thí sinh trả lời từ câu 1 đến câu 12.}}\n${}',
   },
   {
-    group: 'Danh sách & Bố cục',
-    items: [
-      {
-        label: 'Danh sách chấm đầu dòng',
-        preview: 'itemize',
-        template:
-          '\\begin{itemize}\n  \\item ${1:Ý thứ nhất}\n  \\item ${2:Ý thứ hai}\n\\end{itemize}\n${}',
-      },
-      {
-        label: 'Danh sách đánh số',
-        preview: 'enumerate',
-        template:
-          '\\begin{enumerate}\n  \\item ${1:Bước 1}\n  \\item ${2:Bước 2}\n\\end{enumerate}\n${}',
-      },
-      {
-        label: 'Chia 2 cột (multicols)',
-        preview: 'multicols{2}',
-        template: '\\begin{multicols}{${1:2}}\n  ${2:Nội dung chia cột...}\n\\end{multicols}\n${}',
-      },
-      {
-        label: 'Căn giữa khối (center)',
-        preview: 'center',
-        template: '\\begin{center}\n  ${1:Nội dung căn giữa}\n\\end{center}\n${}',
-      },
-    ],
+    label: 'Mục lớn La Mã',
+    desc: 'Tiêu đề mục I, II nổi bật',
+    template: '\\ndhmuc{${1:Tên mục lớn}}\n${}',
   },
   {
-    group: 'Hộp kiến thức (ndhtex)',
-    items: [
-      {
-        label: 'Hộp Ghi nhớ',
-        preview: 'ndhghinho',
-        template:
-          '\\begin{ndhghinho}[${1:Ghi nhớ}]\n  ${2:Nội dung trọng tâm...}\n\\end{ndhghinho}\n${}',
-      },
-      {
-        label: 'Hộp Lưu ý',
-        preview: 'ndhluuy',
-        template:
-          '\\begin{ndhluuy}[${1:Lưu ý}]\n  ${2:Nội dung cần chú ý...}\n\\end{ndhluuy}\n${}',
-      },
-      {
-        label: 'Hộp Công thức',
-        preview: 'ndhcongthuc',
-        template:
-          '\\begin{ndhcongthuc}[${1:Công thức}]\n  \\[${2:E = mc^2}\\]\n\\end{ndhcongthuc}\n${}',
-      },
-      {
-        label: 'Chèn dòng chấm tự luận',
-        preview: '\\ndhdong{4}',
-        template: '\\ndhdong{${1:4}}\n${}',
-      },
-    ],
+    label: 'Mục đánh số',
+    desc: 'Mục cấp 1 (1, 2, 3...)',
+    template: '\\section{${1:Tiêu đề mục}}\n${}',
+  },
+  {
+    label: 'Mục con',
+    desc: 'Mục cấp 2 (1.1, 1.2...)',
+    template: '\\subsection{${1:Tiêu đề mục con}}\n${}',
   },
 ];
 
-const MATH_PHYSICS_GROUPS: Array<{group: string; items: QuickSnippetItem[]}> = [
+const LIST_ITEMS: QuickSnippetItem[] = [
+  {
+    label: 'Danh sách chấm đầu dòng',
+    desc: 'Gạch / chấm tròn từng ý',
+    template:
+      '\\begin{itemize}\n  \\item ${1:Ý thứ nhất}\n  \\item ${2:Ý thứ hai}\n\\end{itemize}\n${}',
+  },
+  {
+    label: 'Danh sách đánh số',
+    desc: 'Đánh số thứ tự 1, 2, 3...',
+    template:
+      '\\begin{enumerate}\n  \\item ${1:Bước 1}\n  \\item ${2:Bước 2}\n\\end{enumerate}\n${}',
+  },
+  {
+    label: 'Chia 2 cột',
+    desc: 'Bố cục nội dung thành 2 cột',
+    template: '\\begin{multicols}{${1:2}}\n  ${2:Nội dung chia cột...}\n\\end{multicols}\n${}',
+  },
+  {
+    label: 'Căn giữa khối',
+    desc: 'Căn giữa đoạn chữ hoặc hình',
+    template: '\\begin{center}\n  ${1:Nội dung căn giữa}\n\\end{center}\n${}',
+  },
+];
+
+const KNOWLEDGE_BOX_ITEMS: QuickSnippetItem[] = [
+  {
+    label: 'Hộp Ghi nhớ',
+    desc: 'Khung tóm tắt kiến thức trọng tâm',
+    template:
+      '\\begin{ndhghinho}[${1:Ghi nhớ}]\n  ${2:Nội dung trọng tâm...}\n\\end{ndhghinho}\n${}',
+  },
+  {
+    label: 'Hộp Chú ý',
+    desc: 'Khung màu cam nhấn mạnh lưu ý',
+    template:
+      '\\begin{ndhchuy}[${1:Chú ý}]\n  ${2:Nội dung cần lưu ý...}\n\\end{ndhchuy}\n${}',
+  },
+  {
+    label: 'Hộp Công thức',
+    desc: 'Khung đóng nổi công thức quan trọng',
+    template:
+      '\\begin{ndhcongthuc}[${1:Công thức}]\n  \\[${2:E = mc^2}\\]\n\\end{ndhcongthuc}\n${}',
+  },
+  {
+    label: 'Hộp Định nghĩa',
+    desc: 'Khung trình bày khái niệm / định nghĩa',
+    template:
+      '\\begin{ndhdinhnghia}[${1:Tên định nghĩa}]\n  ${2:Nội dung định nghĩa...}\n\\end{ndhdinhnghia}\n${}',
+  },
+  {
+    label: 'Hộp Phương pháp giải',
+    desc: 'Khung hướng dẫn các bước làm bài',
+    template:
+      '\\begin{ndhphuongphap}[${1:Phương pháp giải}]\n  ${2:Các bước thực hiện...}\n\\end{ndhphuongphap}\n${}',
+  },
+  {
+    label: 'Dòng chấm tự luận',
+    desc: 'Chèn hàng chấm kẻ cho học sinh viết',
+    template: '\\ndhdong{${1:4}}\n${}',
+  },
+];
+
+const MATH_PHYSICS_GROUPS: Array<{
+  group: string;
+  items: Array<{label: string; preview: string; template: string}>;
+}> = [
   {
     group: 'Cấu trúc toán học hay dùng',
     items: [
-      {label: 'Phân số lớn', preview: '\\dfrac', template: '\\dfrac{${1:tử}}{${2:mẫu}}${}'},
+      {label: 'Phân số lớn', preview: 'a / b', template: '\\dfrac{${1:tử}}{${2:mẫu}}${}'},
       {label: 'Căn bậc n', preview: 'ⁿ√x', template: '\\sqrt[${1:n}]{${2:x}}${}'},
-      {label: 'Đơn vị đứng', preview: '\\text{m/s}', template: '\\,\\text{${1:m/s}}${}'},
-      {label: 'Hệ phương trình', preview: '\\heva', template: '\\heva{${1:pt 1} \\\\ ${2:pt 2}}${}'},
+      {label: 'Đơn vị đứng', preview: 'm/s', template: '\\,\\text{${1:m/s}}${}'},
+      {label: 'Hệ phương trình', preview: '{ pt1 ; pt2', template: '\\heva{${1:pt 1} \\\\ ${2:pt 2}}${}'},
       {
-        label: 'Chuỗi dấu = (align*)',
-        preview: 'align*',
+        label: 'Chuỗi nhiều dòng dấu =',
+        preview: 'a = b = c',
         template:
           '\\begin{align*}\n  ${1:y} &= ${2:biểu thức 1} \\\\\n  &= ${3:kết quả}\n\\end{align*}\n${}',
       },
@@ -175,12 +185,19 @@ const MATH_PHYSICS_GROUPS: Array<{group: string; items: QuickSnippetItem[]}> = [
 ];
 
 const TEXT_COLOR_SWATCHES = [
-  {id: 'ndhdam', label: 'Màu đậm chủ đề', dot: '#1E40AF'},
-  {id: 'ndhvua', label: 'Màu chính chủ đề', dot: '#3B82F6'},
-  {id: 'red', label: 'Đỏ nổi bật', dot: '#DC2626'},
+  {id: 'ndhdam', label: 'Đậm chủ đề', dot: '#1E40AF'},
+  {id: 'ndhvua', label: 'Chính chủ đề', dot: '#3B82F6'},
+  {id: 'red', label: 'Đỏ', dot: '#DC2626'},
+  {id: 'blue', label: 'Xanh dương', dot: '#2563EB'},
   {id: 'teal', label: 'Xanh ngọc', dot: '#0D9488'},
-  {id: 'orange', label: 'Cam nhấn mạnh', dot: '#EA580C'},
+  {id: 'green!55!black', label: 'Xanh lá', dot: '#15803D'},
+  {id: 'orange', label: 'Cam', dot: '#EA580C'},
+  {id: 'violet', label: 'Tím', dot: '#7C3AED'},
+  {id: 'brown', label: 'Nâu', dot: '#92400E'},
+  {id: 'black', label: 'Đen', dot: '#18181B'},
 ];
+
+type ToolbarMenuId = 'color' | 'heading' | 'list' | 'box' | 'math' | 'insert' | null;
 
 export function EditorToolbar({
   disabled = false,
@@ -188,13 +205,14 @@ export function EditorToolbar({
   onRedo,
   onWrapSelection,
   onInsertSnippet,
-  onToggleComment,
   onOpenTableBuilder,
   onOpenImageInsert,
   onOpenExTestBuilder,
   onOpenTikzStudio,
+  onOpenExamMetadata,
 }: EditorToolbarProps) {
-  const [openMenu, setOpenMenu] = useState<'format' | 'math' | 'insert' | null>(null);
+  const [openMenu, setOpenMenu] = useState<ToolbarMenuId>(null);
+  const [activeColorDot, setActiveColorDot] = useState<string>('#1E40AF');
   const barRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -215,8 +233,11 @@ export function EditorToolbar({
     };
   }, [openMenu]);
 
-  const groupBtnClass = (active: boolean) =>
-    `inline-flex h-8 items-center justify-center gap-0.5 rounded-md px-2 text-zinc-600 transition-colors disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-300 ${
+  const iconBtnClass =
+    'inline-flex h-8 w-7 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100';
+
+  const dropdownBtnClass = (active: boolean) =>
+    `inline-flex h-8 items-center justify-center gap-0.5 rounded-md px-1.5 text-zinc-600 transition-colors disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-300 ${
       active
         ? 'bg-[#4168e1]/12 text-[#4168e1] dark:bg-[#4168e1]/20 dark:text-blue-300'
         : 'hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -229,182 +250,265 @@ export function EditorToolbar({
     <div
       ref={barRef}
       role="toolbar"
-      aria-label="Nhóm công cụ soạn thảo nhanh LaTeX"
+      aria-label="Thanh công cụ soạn thảo"
       className="relative flex items-center gap-0.5"
     >
-      {/* Nhóm 1: Định dạng chữ, hoàn tác, màu chữ, cấu trúc & hộp kiến thức */}
+      {/* Hoàn tác & Làm lại */}
       <button
         type="button"
         disabled={disabled}
-        onClick={() => setOpenMenu((m) => (m === 'format' ? null : 'format'))}
-        title="Định dạng chữ (Đậm/Nghiêng/Gạch chân/Hoàn tác), đề mục và hộp kiến thức"
-        aria-label="Định dạng và cấu trúc"
-        aria-expanded={openMenu === 'format'}
-        className={groupBtnClass(openMenu === 'format')}
+        onClick={onUndo}
+        title="Hoàn tác (Ctrl + Z)"
+        aria-label="Hoàn tác"
+        className={iconBtnClass}
       >
-        <Type className="h-4 w-4" />
-        <ChevronDown className="h-3 w-3 opacity-60" />
+        <Undo2 className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onRedo}
+        title="Làm lại (Ctrl + Y)"
+        aria-label="Làm lại"
+        className={iconBtnClass}
+      >
+        <Redo2 className="h-3.5 w-3.5" />
       </button>
 
-      {/* Nhóm 2: Công thức Toán – Vật lí – Công nghệ */}
+      <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
+
+      {/* In đậm, In nghiêng, Gạch chân, Màu chữ */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onWrapSelection('\\textbf{', '}', 'chữ đậm')}
+        title="In đậm (Ctrl + B)"
+        aria-label="In đậm"
+        className={iconBtnClass}
+      >
+        <Bold className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onWrapSelection('\\textit{', '}', 'chữ nghiêng')}
+        title="In nghiêng (Ctrl + I)"
+        aria-label="In nghiêng"
+        className={iconBtnClass}
+      >
+        <Italic className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onWrapSelection('\\underline{', '}', 'gạch chân')}
+        title="Gạch chân (Ctrl + U)"
+        aria-label="Gạch chân"
+        className={iconBtnClass}
+      >
+        <Underline className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpenMenu((m) => (m === 'color' ? null : 'color'))}
+        title="Màu chữ"
+        aria-label="Màu chữ"
+        aria-expanded={openMenu === 'color'}
+        className={dropdownBtnClass(openMenu === 'color')}
+      >
+        <span className="relative flex flex-col items-center justify-center">
+          <Baseline className="h-3.5 w-3.5" />
+          <span
+            className="mt-px h-[2px] w-3 rounded-full"
+            style={{backgroundColor: activeColorDot}}
+          />
+        </span>
+        <ChevronDown className="h-2.5 w-2.5 opacity-60" />
+      </button>
+
+      <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
+
+      {/* Đề mục (H), Danh sách, Hộp kiến thức */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpenMenu((m) => (m === 'heading' ? null : 'heading'))}
+        title="Đề mục"
+        aria-label="Đề mục"
+        aria-expanded={openMenu === 'heading'}
+        className={dropdownBtnClass(openMenu === 'heading')}
+      >
+        <Heading className="h-3.5 w-3.5" />
+        <ChevronDown className="h-2.5 w-2.5 opacity-60" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpenMenu((m) => (m === 'list' ? null : 'list'))}
+        title="Danh sách"
+        aria-label="Danh sách"
+        aria-expanded={openMenu === 'list'}
+        className={dropdownBtnClass(openMenu === 'list')}
+      >
+        <List className="h-3.5 w-3.5" />
+        <ChevronDown className="h-2.5 w-2.5 opacity-60" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpenMenu((m) => (m === 'box' ? null : 'box'))}
+        title="Hộp kiến thức"
+        aria-label="Hộp kiến thức"
+        aria-expanded={openMenu === 'box'}
+        className={dropdownBtnClass(openMenu === 'box')}
+      >
+        <BookMarked className="h-3.5 w-3.5" />
+        <ChevronDown className="h-2.5 w-2.5 opacity-60" />
+      </button>
+
+      <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
+
+      {/* Công thức & Chèn */}
       <button
         type="button"
         disabled={disabled}
         onClick={() => setOpenMenu((m) => (m === 'math' ? null : 'math'))}
-        title="Công thức Toán, Vật lí và Công nghệ ($...$, \\[...\\], phân số, mẫu công thức)"
-        aria-label="Công thức Toán và Vật lí"
+        title="Công thức"
+        aria-label="Công thức"
         aria-expanded={openMenu === 'math'}
-        className={groupBtnClass(openMenu === 'math')}
+        className={dropdownBtnClass(openMenu === 'math')}
       >
         <Sigma className="h-4 w-4" />
-        <ChevronDown className="h-3 w-3 opacity-60" />
+        <ChevronDown className="h-2.5 w-2.5 opacity-60" />
       </button>
 
-      {/* Nhóm 3: Chèn Bảng, Ảnh, Câu hỏi ex_test */}
       <button
         type="button"
         disabled={disabled}
         onClick={() => setOpenMenu((m) => (m === 'insert' ? null : 'insert'))}
-        title="Chèn bảng, hình ảnh, câu hỏi ex_test hoặc vẽ hình kỹ thuật TikZ"
-        aria-label="Chèn bảng, ảnh, câu hỏi và hình kỹ thuật TikZ"
+        title="Chèn"
+        aria-label="Chèn"
         aria-expanded={openMenu === 'insert'}
-        className={groupBtnClass(openMenu === 'insert')}
+        className={dropdownBtnClass(openMenu === 'insert')}
       >
         <PlusSquare className="h-4 w-4" />
-        <ChevronDown className="h-3 w-3 opacity-60" />
+        <ChevronDown className="h-2.5 w-2.5 opacity-60" />
       </button>
 
-      {/* Popover Nhóm 1: Định dạng & Cấu trúc */}
-      {openMenu === 'format' && (
-        <div className="absolute top-full right-0 z-50 mt-1.5 w-[310px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-2.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
-          {/* Thanh tác vụ định dạng nhanh */}
-          <div className="mb-2.5 grid grid-cols-6 gap-1 border-b border-zinc-100 pb-2.5 dark:border-zinc-800">
-            <button
-              type="button"
-              onClick={() => {
-                onUndo();
-                setOpenMenu(null);
-              }}
-              title="Hoàn tác (Ctrl+Z)"
-              className={quickMiniBtnClass}
-            >
-              <Undo2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onRedo();
-                setOpenMenu(null);
-              }}
-              title="Làm lại (Ctrl+Y)"
-              className={quickMiniBtnClass}
-            >
-              <Redo2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onWrapSelection('\\textbf{', '}', 'chữ đậm');
-                setOpenMenu(null);
-              }}
-              title="In đậm — \\textbf{...} (Ctrl+B)"
-              className={quickMiniBtnClass}
-            >
-              <Bold className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onWrapSelection('\\textit{', '}', 'chữ nghiêng');
-                setOpenMenu(null);
-              }}
-              title="In nghiêng — \\textit{...} (Ctrl+I)"
-              className={quickMiniBtnClass}
-            >
-              <Italic className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onWrapSelection('\\underline{', '}', 'gạch chân');
-                setOpenMenu(null);
-              }}
-              title="Gạch chân — \\underline{...} (Ctrl+U)"
-              className={quickMiniBtnClass}
-            >
-              <Underline className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onToggleComment();
-                setOpenMenu(null);
-              }}
-              title="Bật/tắt dòng chú thích % (Ctrl+/)"
-              className={quickMiniBtnClass}
-            >
-              <MessageSquareCode className="h-3.5 w-3.5" />
-            </button>
+      {/* Popover: Bảng màu chữ */}
+      {openMenu === 'color' && (
+        <div className="absolute top-full right-0 z-50 mt-1.5 w-[240px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-2.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+          <div className="mb-2 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+            Chọn màu chữ
           </div>
-
-          {/* Bọc màu chữ */}
-          <div className="mb-2.5 border-b border-zinc-100 pb-2 dark:border-zinc-800">
-            <div className="mb-1.5 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
-              Bọc màu chữ (\textcolor)
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {TEXT_COLOR_SWATCHES.map((sw) => (
-                <button
-                  key={sw.id}
-                  type="button"
-                  onClick={() => {
-                    onWrapSelection(`\\textcolor{${sw.id}}{`, '}', 'chữ nổi bật');
-                    setOpenMenu(null);
-                  }}
-                  title={sw.label}
-                  className="inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] text-zinc-700 transition-colors hover:border-[#4168e1] hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                >
-                  <span className="h-2.5 w-2.5 rounded-full" style={{backgroundColor: sw.dot}} />
-                  <span className="font-mono text-[10px]">{sw.id}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="max-h-[280px] space-y-2.5 overflow-auto pr-0.5">
-            {STRUCTURE_ITEMS.map((grp) => (
-              <div key={grp.group}>
-                <div className="mb-1 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
-                  {grp.group}
-                </div>
-                <div className="space-y-0.5">
-                  {grp.items.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => {
-                        onInsertSnippet(item.template);
-                        setOpenMenu(null);
-                      }}
-                      className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs text-zinc-800 transition-colors hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                    >
-                      <span>{item.label}</span>
-                      <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
-                        {item.preview}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {TEXT_COLOR_SWATCHES.map((sw) => (
+              <button
+                key={sw.id}
+                type="button"
+                onClick={() => {
+                  setActiveColorDot(sw.dot);
+                  onWrapSelection(`\\textcolor{${sw.id}}{`, '}', 'chữ nổi bật');
+                  setOpenMenu(null);
+                }}
+                className="flex items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 px-2 py-1.5 text-left text-xs text-zinc-700 transition-colors hover:border-[#4168e1] hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span
+                  className="h-3 w-3 shrink-0 rounded-full border border-black/10"
+                  style={{backgroundColor: sw.dot}}
+                />
+                <span className="truncate">{sw.label}</span>
+              </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* Popover Nhóm 2: Công thức Toán – Vật lí – Công nghệ */}
+      {/* Popover: Đề mục */}
+      {openMenu === 'heading' && (
+        <div className="absolute top-full right-0 z-50 mt-1.5 w-[250px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+          <div className="px-2 py-1 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+            Đề mục &amp; Phân phần
+          </div>
+          <div className="space-y-0.5">
+            {HEADING_ITEMS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  onInsertSnippet(item.template);
+                  setOpenMenu(null);
+                }}
+                className="flex w-full flex-col rounded-md px-2 py-1.5 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  {item.label}
+                </span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Popover: Danh sách & Bố cục */}
+      {openMenu === 'list' && (
+        <div className="absolute top-full right-0 z-50 mt-1.5 w-[250px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+          <div className="px-2 py-1 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+            Danh sách &amp; Bố cục
+          </div>
+          <div className="space-y-0.5">
+            {LIST_ITEMS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  onInsertSnippet(item.template);
+                  setOpenMenu(null);
+                }}
+                className="flex w-full flex-col rounded-md px-2 py-1.5 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  {item.label}
+                </span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Popover: Hộp kiến thức */}
+      {openMenu === 'box' && (
+        <div className="absolute top-full right-0 z-50 mt-1.5 w-[265px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+          <div className="px-2 py-1 text-[10px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+            Hộp kiến thức
+          </div>
+          <div className="space-y-0.5">
+            {KNOWLEDGE_BOX_ITEMS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  onInsertSnippet(item.template);
+                  setOpenMenu(null);
+                }}
+                className="flex w-full flex-col rounded-md px-2 py-1.5 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  {item.label}
+                </span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Popover: Công thức Toán – Vật lí – Công nghệ */}
       {openMenu === 'math' && (
         <div className="absolute top-full right-0 z-50 mt-1.5 w-[330px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-2.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
-          {/* Hàng nút toán nhanh */}
           <div className="mb-2.5 grid grid-cols-5 gap-1 border-b border-zinc-100 pb-2.5 dark:border-zinc-800">
             <button
               type="button"
@@ -412,7 +516,7 @@ export function EditorToolbar({
                 onWrapSelection('$', '$', 'x');
                 setOpenMenu(null);
               }}
-              title="Công thức trong dòng $...$ (Ctrl+M)"
+              title="Công thức trong dòng (Ctrl + M)"
               className={`${quickMiniBtnClass} font-mono`}
             >
               $x$
@@ -423,10 +527,10 @@ export function EditorToolbar({
                 onWrapSelection('\\[\n  ', '\n\\]', 'E = mc^2');
                 setOpenMenu(null);
               }}
-              title="Công thức riêng dòng \\[...\\] (Ctrl+Shift+M)"
+              title="Công thức riêng dòng (Ctrl + Shift + M)"
               className={`${quickMiniBtnClass} font-mono`}
             >
-              \[ \]
+              [ ]
             </button>
             <button
               type="button"
@@ -434,7 +538,7 @@ export function EditorToolbar({
                 onInsertSnippet('\\frac{${1:tử}}{${2:mẫu}}${}');
                 setOpenMenu(null);
               }}
-              title="Phân số \\frac{tử}{mẫu}"
+              title="Phân số"
               className={`${quickMiniBtnClass} font-mono`}
             >
               a/b
@@ -445,7 +549,7 @@ export function EditorToolbar({
                 onInsertSnippet('\\sqrt{${1:x}}${}');
                 setOpenMenu(null);
               }}
-              title="Căn bậc hai \\sqrt{x}"
+              title="Căn bậc hai"
               className={`${quickMiniBtnClass} font-mono`}
             >
               √x
@@ -456,7 +560,7 @@ export function EditorToolbar({
                 onInsertSnippet('\\vec{${1:F}}${}');
                 setOpenMenu(null);
               }}
-              title="Vectơ \\vec{F}"
+              title="Vectơ"
               className={`${quickMiniBtnClass} font-mono`}
             >
               F⃗
@@ -493,9 +597,28 @@ export function EditorToolbar({
         </div>
       )}
 
-      {/* Popover Nhóm 3: Chèn Bảng, Hình ảnh, Câu hỏi ex_test */}
+      {/* Popover: Chèn */}
       {openMenu === 'insert' && (
-        <div className="absolute top-full right-0 z-50 mt-1.5 w-[276px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+        <div className="absolute top-full right-0 z-50 mt-1.5 w-[280px] max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenu(null);
+              onOpenExamMetadata();
+            }}
+            className="flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            <FileBadge2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4168e1] dark:text-blue-400" />
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                Tiêu ngữ &amp; thông tin đề
+              </div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Sở GD, trường, kỳ thi, môn, thời gian, mã đề
+              </div>
+            </div>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -510,7 +633,7 @@ export function EditorToolbar({
                 Tạo bảng trực quan
               </div>
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Lưới ô, căn lề, dán từ Excel / CSV
+                Lưới ô, chỉnh % bề ngang giấy, dán từ Excel
               </div>
             </div>
           </button>
@@ -545,7 +668,7 @@ export function EditorToolbar({
             <FileQuestion className="mt-0.5 h-4 w-4 shrink-0 text-[#4168e1] dark:text-blue-400" />
             <div className="min-w-0">
               <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
-                Tạo câu hỏi ex_test
+                Tạo câu hỏi trắc nghiệm
               </div>
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 4 lựa chọn, Đúng/Sai, Trả lời ngắn, Tự luận
@@ -564,10 +687,10 @@ export function EditorToolbar({
             <PenTool className="mt-0.5 h-4 w-4 shrink-0 text-[#4168e1] dark:text-blue-400" />
             <div className="min-w-0">
               <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
-                Vẽ hình kỹ thuật & mạch điện (TikZ)
+                Vẽ hình kỹ thuật &amp; mạch điện
               </div>
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Bảng vẽ mạch điện, vật lí, 12 mẫu sẵn & xuất SVG
+                Bảng vẽ mạch điện, vật lí, mẫu sẵn &amp; xuất SVG
               </div>
             </div>
           </button>

@@ -110,7 +110,7 @@ export const LATEX_SYMBOLS: LatexSymbolItem[] = [
   // 5. Gói ex_test
   {id: 'e-true', category: 'extest', glyph: '✓Đúng', insert: '\\True ', label: 'Đánh dấu đáp án đúng (\\True)', keywords: 'true dung dap an'},
   {id: 'e-choice', category: 'extest', glyph: 'ABCD', insert: '\\choice\n  {\\True }\n  {}\n  {}\n  {}', cursorBack: 20, label: 'Khối 4 phương án \\choice', keywords: 'choice trac nghiem'},
-  {id: 'e-tf', category: 'extest', glyph: 'Đ/S', insert: '\\choiceTF\n  {\\True }\n  {}\n  {}\n  {}', cursorBack: 20, label: 'Khối 4 ý Đúng/Sai \\choiceTF', keywords: 'choicetf dung sai'},
+  {id: 'e-tf', category: 'extest', glyph: 'Đ/S', insert: '\\choiceTF[t]\n  {\\True }\n  {}\n  {}\n  {}', cursorBack: 20, label: 'Khối 4 ý Đúng/Sai \\choiceTF[t]', keywords: 'choicetf dung sai'},
   {id: 'e-short', category: 'extest', glyph: 'Đáp số', insert: '\\shortans{}', cursorBack: 1, label: 'Đáp án trả lời ngắn \\shortans', keywords: 'shortans tra loi ngan'},
   {id: 'e-sol', category: 'extest', glyph: 'Lời giải', insert: '\\loigiai{\n  \n}', cursorBack: 2, label: 'Khối lời giải \\loigiai', keywords: 'loigiai loi giai'},
   {id: 'e-heva', category: 'extest', glyph: '{Hệ', insert: '\\heva{ & \\\\  & }', cursorBack: 8, label: 'Hệ phương trình \\heva', keywords: 'heva he phuong trinh'},

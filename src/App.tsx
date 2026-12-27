@@ -65,6 +65,7 @@ import {CodeMirrorEditor, type CodeMirrorEditorHandle} from './components/CodeMi
 import {DevStyleTestModal} from './components/DevStyleTestModal';
 import {EditorToolbar} from './components/EditorToolbar';
 import {ErrorPanel} from './components/ErrorPanel';
+import {ExamMetadataModal} from './components/ExamMetadataModal';
 import {ExportModal} from './components/ExportModal';
 import {ExTestInsertModal} from './components/ExTestInsertModal';
 import {ExternalConflictModal} from './components/ExternalConflictModal';
@@ -223,6 +224,7 @@ export default function App() {
   const [tableModalOpen, setTableModalOpen] = useState<boolean>(false);
   const [imageModalOpen, setImageModalOpen] = useState<boolean>(false);
   const [exTestModalOpen, setExTestModalOpen] = useState<boolean>(false);
+  const [examMetadataOpen, setExamMetadataOpen] = useState<boolean>(false);
   const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
   const [localBackupOpen, setLocalBackupOpen] = useState<boolean>(false);
   const [isDrawRoute, setIsDrawRoute] = useState<boolean>(() => {
@@ -423,15 +425,62 @@ export default function App() {
           projectCompilerFiles.push({path: file.path, content: file.binary});
         } else {
           let textContent = file.content ?? '';
-          if (
-            file.path.toLowerCase().endsWith('ndhtex.sty') &&
-            textContent.includes('\\newtcolorbox{ndhghinho}') &&
-            !textContent.includes('\\newtcolorbox{ndhcongthuc}')
-          ) {
-            textContent = textContent.replace(
-              '\\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}',
-              '\\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}\n\\newtcolorbox{ndhcongthuc}[1][Công thức]{ndhhop,colback=ndhnhat!75!white,colframe=ndhdam,title={#1}}'
-            );
+          if (file.path.toLowerCase().endsWith('ndhtex.sty')) {
+            if (
+              textContent.includes('\\newtcolorbox{ndhghinho}') &&
+              !textContent.includes('\\newtcolorbox{ndhcongthuc}')
+            ) {
+              textContent = textContent.replace(
+                '\\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}',
+                '\\newtcolorbox{ndhghinho}[1][Ghi nhớ]{ndhhop,title={#1}}\n\\newtcolorbox{ndhcongthuc}[1][Công thức]{ndhhop,colback=ndhnhat!75!white,colframe=ndhdam,title={#1}}'
+              );
+            }
+            // Vá tự động lỗi tràn dòng kỳ thi dài ở bản ndhtex.sty cũ đã lưu trong trình duyệt
+            if (textContent.includes('\\textbf{#3}\\\\ \\textbf{Môn: #4}')) {
+              textContent = textContent
+                .replace(
+                  '\\begin{minipage}[t]{0.42\\linewidth}\\centering',
+                  '\\begin{minipage}[t]{0.40\\linewidth}\\centering'
+                )
+                .replace(
+                  '\\begin{minipage}[t]{0.57\\linewidth}\\centering',
+                  '\\begin{minipage}[t]{0.59\\linewidth}\\centering'
+                )
+                .replace(
+                  '\\textbf{#3}\\\\ \\textbf{Môn: #4}\\\\ \\textit{Thời gian làm bài: #5, không kể thời gian phát đề}',
+                  '\\ndhvuadong{\\textbf{#3}}\\\\ \\ndhvuadong{\\textbf{Môn: #4}}\\\\ \\ndhvuadong{\\textit{Thời gian làm bài: #5, không kể thời gian phát đề}}'
+                );
+            }
+            if (
+              textContent.includes(
+                '& \\textbf{\\ndh@ky}\\newline\\textbf{Môn: \\ndh@mon}\\newline\\ndh@thoigian\\\\'
+              )
+            ) {
+              textContent = textContent.replace(
+                '& \\textbf{\\ndh@ky}\\newline\\textbf{Môn: \\ndh@mon}\\newline\\ndh@thoigian\\\\',
+                '& \\ndhvuadong{\\textbf{\\ndh@ky}}\\newline\\ndhvuadong{\\textbf{Môn: \\ndh@mon}}\\newline\\ndhvuadong{\\ndh@thoigian}\\\\'
+              );
+            }
+            if (
+              textContent.includes(
+                '\\textbf{\\ndh@ky}\\\\ \\textbf{Môn: \\ndh@mon}\\\\ \\ndh@thoigian'
+              )
+            ) {
+              textContent = textContent.replace(
+                '\\textbf{\\ndh@ky}\\\\ \\textbf{Môn: \\ndh@mon}\\\\ \\ndh@thoigian',
+                '\\ndhvuadong{\\textbf{\\ndh@ky}}\\\\ \\ndhvuadong{\\textbf{Môn: \\ndh@mon}}\\\\ \\ndhvuadong{\\ndh@thoigian}'
+              );
+            }
+            if (
+              textContent.includes(
+                '& \\textbf{\\ndh@ky}\\newline Môn: \\textbf{\\ndh@mon} --- \\textit{\\ndh@tg}'
+              )
+            ) {
+              textContent = textContent.replace(
+                '& \\textbf{\\ndh@ky}\\newline Môn: \\textbf{\\ndh@mon} --- \\textit{\\ndh@tg}',
+                '& \\ndhvuadong{\\textbf{\\ndh@ky}}\\newline Môn: \\textbf{\\ndh@mon} --- \\textit{\\ndh@tg}'
+              );
+            }
           }
           projectCompilerFiles.push({path: file.path, content: textContent});
         }
@@ -1146,6 +1195,31 @@ export default function App() {
     [applyDocumentTypeFrame, scheduleStyleRecompile]
   );
 
+  const examMetadataTargetFile = useMemo<ProjectFileRecord | null>(() => {
+    if (
+      activeFile &&
+      !activeFile.isBinary &&
+      activeFile.path.toLowerCase().endsWith('.tex') &&
+      /\\ndhkhaibao\b/.test(activeFile.content ?? '')
+    ) {
+      return activeFile;
+    }
+    return mainFileRecord;
+  }, [activeFile, mainFileRecord]);
+
+  const handleApplyExamMetadata = useCallback(
+    (nextTex: string) => {
+      const target = examMetadataTargetFile;
+      if (!target) return;
+      updateFileContent(target.path, nextTex);
+      setSourceRevision((r) => r + 1);
+      if (previewMode === 'pdf') {
+        scheduleStyleRecompile();
+      }
+    },
+    [examMetadataTargetFile, previewMode, scheduleStyleRecompile, updateFileContent]
+  );
+
   const handleOpenStartScreen = useCallback(() => {
     void refreshProjectsList();
     setStartScreenOpen(true);
@@ -1334,7 +1408,7 @@ export default function App() {
           </button>
 
           <span
-            className={`hidden text-[11px] whitespace-nowrap lg:inline ${
+            className={`hidden text-[11px] whitespace-nowrap 2xl:inline ${
               saveStatus === 'error'
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-zinc-400 dark:text-zinc-500'
@@ -1346,7 +1420,7 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Thanh công cụ soạn thảo nhanh đã gộp thành 3 nhóm biểu tượng trên thanh tiêu đề */}
+          {/* Thanh công cụ soạn thảo nhanh tách từng biểu tượng trực quan */}
           <EditorToolbar
             disabled={!activeFile || Boolean(activeFile.isBinary)}
             onUndo={() => editorRef.current?.undo()}
@@ -1358,6 +1432,7 @@ export default function App() {
             onOpenImageInsert={() => setImageModalOpen(true)}
             onOpenExTestBuilder={() => setExTestModalOpen(true)}
             onOpenTikzStudio={openDrawStudio}
+            onOpenExamMetadata={() => setExamMetadataOpen(true)}
           />
 
           <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
@@ -1372,9 +1447,7 @@ export default function App() {
               type="button"
               onClick={() => handleToggleAutoCompile(!session.autoCompile)}
               title={
-                session.autoCompile
-                  ? `Tự biên dịch: Đang bật (sau ${(session.autoCompileDelayMs / 1000).toFixed(1)}s ngừng gõ) — bấm để tắt`
-                  : 'Tự biên dịch: Đang tắt — bấm để bật tự biên dịch khi ngừng gõ'
+                session.autoCompile ? 'Tự biên dịch: Đang bật' : 'Tự biên dịch: Đang tắt'
               }
               aria-label="Bật hoặc tắt tự biên dịch"
               aria-pressed={session.autoCompile}
@@ -1393,10 +1466,8 @@ export default function App() {
               disabled={isCompiling}
               title={
                 isCompiling
-                  ? 'Đang biên dịch dự án sang PDF…'
-                  : autoCompileScheduled
-                  ? 'Đang chờ tự biên dịch… (bấm để biên dịch ngay · Ctrl+Enter)'
-                  : 'Biên dịch dự án thành PDF (Ctrl+Enter)'
+                  ? 'Đang biên dịch PDF…'
+                  : 'Biên dịch PDF (Ctrl + Enter)'
               }
               aria-label="Biên dịch dự án thành PDF"
               className="relative flex h-8 w-8 items-center justify-center bg-[#4168e1] text-white transition-colors hover:bg-[#3557c4] disabled:opacity-60"
@@ -1412,7 +1483,7 @@ export default function App() {
             </button>
           </div>
 
-          {/* Nhóm thao tác PDF: Ngắm đích + Tải PDF */}
+          {/* Nhóm thao tác PDF: Nhảy đến vị trí + Tải PDF + Xuất ảnh */}
           <div
             role="group"
             aria-label="Thao tác PDF"
@@ -1422,8 +1493,8 @@ export default function App() {
               type="button"
               onClick={handleForwardSync}
               disabled={!syncTexDoc}
-              title="Ngắm đích: nhảy từ dòng đang đặt con trỏ sang vị trí tương ứng trên PDF (Ctrl+Shift+J)"
-              aria-label="Ngắm đích tới PDF"
+              title="Nhảy đến vị trí tương ứng trên PDF (Ctrl+Shift+J)"
+              aria-label="Nhảy đến vị trí tương ứng trên PDF"
               className="flex h-8 w-8 items-center justify-center border-r border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <Crosshair className="h-3.5 w-3.5" />
@@ -1433,8 +1504,8 @@ export default function App() {
               type="button"
               onClick={handleDownloadPdf}
               disabled={!pdfBytes}
-              title="Tải nhanh tệp PDF vừa biên dịch xuống máy"
-              aria-label="Tải tệp PDF"
+              title="Tải PDF"
+              aria-label="Tải PDF"
               className="flex h-8 w-8 items-center justify-center border-r border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <Download className="h-3.5 w-3.5" />
@@ -1444,8 +1515,8 @@ export default function App() {
               type="button"
               onClick={() => setExportModalOpen(true)}
               disabled={!pdfBytes}
-              title="Xuất tệp & xuất ảnh chất lượng cao (PDF / SVG / PNG / JPG — chọn DPI, cắt lề trắng, lưu vào images/)"
-              aria-label="Xuất ảnh SVG, PNG, JPG hoặc PDF"
+              title="Xuất ảnh"
+              aria-label="Xuất ảnh"
               className="flex h-8 w-8 items-center justify-center text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <ImageDown className="h-3.5 w-3.5" />
@@ -1461,8 +1532,8 @@ export default function App() {
                 backupDirHandle && backupPermission === 'granted' && backupPrefs.autoBackupEnabled
                   ? `Sao lưu máy tính: Đang tự động sao lưu vào "${backupDirHandle.name}"`
                   : backupDirHandle
-                  ? `Sao lưu máy tính: Đã chọn thư mục "${backupDirHandle.name}" (bấm để mở)`
-                  : 'Sao lưu & khôi phục dự án trực tiếp về máy tính'
+                  ? `Sao lưu máy tính: Đã chọn thư mục "${backupDirHandle.name}"`
+                  : 'Sao lưu máy tính'
               }
               aria-label="Sao lưu dự án về máy tính"
               className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
@@ -1479,7 +1550,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
-              title={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              title={darkMode ? 'Giao diện sáng' : 'Giao diện tối'}
               aria-label={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
               className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
@@ -1489,8 +1560,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAboutOpen(true)}
-              title={`Giới thiệu NDH τex (v${appUpdate.currentVersion}), kiểm tra cập nhật và giấy phép mã nguồn mở`}
-              aria-label="Giới thiệu NDH τex"
+              title={`NDH Tex v${appUpdate.currentVersion}`}
+              aria-label={`NDH Tex v${appUpdate.currentVersion}`}
               className="relative flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <Info className="h-4 w-4" />
@@ -1501,34 +1572,6 @@ export default function App() {
           </div>
         </div>
       </header>
-
-      {/* Thông báo khi có phiên bản mới (từ changelog.json hoặc Service Worker PWA) */}
-      {appUpdate.hasUpdate && !appUpdate.bannerDismissed && (
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#4168e1]/25 bg-[#4168e1]/8 px-4 py-1.5 text-xs text-[#4168e1] dark:border-blue-500/30 dark:bg-[#4168e1]/15 dark:text-blue-300">
-          <span>
-            Đã có phiên bản mới của NDH τex
-            {appUpdate.remoteVersion ? ` (v${appUpdate.remoteVersion})` : ''}. Tải lại trang để sử
-            dụng bản mới nhất.
-          </span>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => void appUpdate.applyUpdate()}
-              className="rounded bg-[#4168e1] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#3557c4]"
-            >
-              Cập nhật ngay
-            </button>
-            <button
-              type="button"
-              onClick={appUpdate.dismissUpdateBanner}
-              title="Để sau"
-              className="rounded p-0.5 hover:bg-[#4168e1]/15"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Chỉ báo khi trình duyệt mất kết nối mạng (PWA ngoại tuyến) */}
       {!isOnline && (
@@ -1780,6 +1823,7 @@ export default function App() {
                 onUpdateDocumentConfig={handleUpdateDocumentConfig}
                 onResetDocumentDefaults={handleResetDocumentDefaults}
                 onSwitchDocumentTypeFrame={handleSwitchDocumentTypeFrame}
+                onOpenExamMetadata={() => setExamMetadataOpen(true)}
                 onOpenDevTestRunner={import.meta.env.DEV ? () => setDevTestOpen(true) : undefined}
               />
             )}
@@ -2152,6 +2196,13 @@ export default function App() {
         onProjectRestored={handleProjectRestoredFromBackup}
       />
 
+      <ExamMetadataModal
+        open={examMetadataOpen}
+        texContent={examMetadataTargetFile?.content ?? ''}
+        onClose={() => setExamMetadataOpen(false)}
+        onApply={handleApplyExamMetadata}
+      />
+
       <ExportModal
         open={exportModalOpen}
         onClose={() => setExportModalOpen(false)}
@@ -2160,20 +2211,59 @@ export default function App() {
         onSaveToProjectImages={(name, bytes) => addBinaryFile('images', name, bytes)}
       />
 
-      {renameSyncNotice && (
-        <div
-          role="status"
-          className="fixed right-4 bottom-4 z-40 flex max-w-md items-center gap-2.5 rounded-lg border border-[#4168e1]/30 bg-white px-3.5 py-2.5 text-xs text-zinc-800 shadow-lg dark:border-blue-500/40 dark:bg-zinc-900 dark:text-zinc-100"
-        >
-          <span className="flex-1 leading-relaxed">{renameSyncNotice}</span>
-          <button
-            type="button"
-            onClick={() => setRenameSyncNotice(null)}
-            aria-label="Đóng thông báo"
-            className="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+      {/* Ngăn xếp thông báo nổi (Toast) ở góc dưới bên phải */}
+      {(renameSyncNotice || (appUpdate.hasUpdate && !appUpdate.bannerDismissed)) && (
+        <div className="pointer-events-none fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2">
+          {renameSyncNotice && (
+            <div
+              role="status"
+              className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-lg border border-[#4168e1]/30 bg-white px-3.5 py-2.5 text-xs text-zinc-800 shadow-lg dark:border-blue-500/40 dark:bg-zinc-900 dark:text-zinc-100"
+            >
+              <span className="flex-1 leading-relaxed">{renameSyncNotice}</span>
+              <button
+                type="button"
+                onClick={() => setRenameSyncNotice(null)}
+                aria-label="Đóng thông báo"
+                className="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {appUpdate.hasUpdate && !appUpdate.bannerDismissed && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-auto flex items-center gap-3 rounded-lg border border-[#4168e1]/35 bg-white px-3.5 py-2.5 text-xs text-zinc-800 shadow-lg dark:border-blue-500/40 dark:bg-zinc-900 dark:text-zinc-100"
+            >
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#4168e1] dark:bg-blue-400" />
+              <span className="font-medium whitespace-nowrap">
+                Có phiên bản mới
+                {appUpdate.remoteVersion ? (
+                  <span className="ml-1 font-mono text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
+                    (v{appUpdate.remoteVersion})
+                  </span>
+                ) : null}
+              </span>
+              <button
+                type="button"
+                onClick={() => void appUpdate.applyUpdate()}
+                className="h-7 rounded-md bg-[#4168e1] px-2.5 text-[11px] font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#3557c4]"
+              >
+                Cập nhật
+              </button>
+              <button
+                type="button"
+                onClick={appUpdate.dismissUpdateBanner}
+                title="Để sau"
+                aria-label="Đóng thông báo cập nhật"
+                className="rounded p-0.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 

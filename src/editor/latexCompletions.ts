@@ -162,34 +162,52 @@ const STATIC_COMMANDS: Completion[] = [
     '\\begin{ex}\n  ${1:Nội dung câu hỏi...}\n  \\choice\n  {\\True ${2:Đáp án A}}\n  {${3:Đáp án B}}\n  {${4:Đáp án C}}\n  {${5:Đáp án D}}\n  \\loigiai{\n    ${6:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
     {
       label: '\\begin{ex}',
-      detail: 'Câu trắc nghiệm 4 lựa chọn (ex_test)',
+      detail: 'Câu trắc nghiệm 4 lựa chọn',
       type: 'class',
-      boost: 15,
+      boost: 19,
     }
   ),
   snippetCompletion(
-    '\\begin{ex}\n  ${1:Nội dung câu hỏi đúng/sai...}\n  \\choiceTF\n  {\\True ${2:Ý a)}}\n  {${3:Ý b)}}\n  {\\True ${4:Ý c)}}\n  {${5:Ý d)}}\n  \\loigiai{\n    ${6:Lời giải...}\n  }\n\\end{ex}\n${}',
+    '\\begin{ex}\n\\immini[thm]{${1:Nội dung câu hỏi...}\n\\haicot\n  {\\True ${2:Đáp án A}}\n  {${3:Đáp án B}}\n  {${4:Đáp án C}}\n  {${5:Đáp án D}}\n}{\n  ${6:% Chèn hình TikZ hoặc \\includegraphics tại đây}\n}\n  \\loigiai{\n    ${7:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
     {
-      label: '\\begin{ex} (Đúng/Sai)',
-      detail: 'Câu trắc nghiệm Đúng/Sai 4 ý (ex_test)',
+      label: '\\begin{ex}',
+      detail: 'Câu trắc nghiệm kèm hình nhỏ',
       type: 'class',
-      boost: 14,
+      boost: 18,
+    }
+  ),
+  snippetCompletion(
+    '\\begin{ex}\n  ${1:Nội dung câu hỏi...}\n  \\begin{center}\n    ${2:% Chèn hình TikZ hoặc \\includegraphics tại đây}\n  \\end{center}\n  \\choice\n  {\\True ${3:Đáp án A}}\n  {${4:Đáp án B}}\n  {${5:Đáp án C}}\n  {${6:Đáp án D}}\n  \\loigiai{\n    ${7:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
+    {
+      label: '\\begin{ex}',
+      detail: 'Câu trắc nghiệm kèm hình lớn',
+      type: 'class',
+      boost: 17,
+    }
+  ),
+  snippetCompletion(
+    '\\begin{ex}\n  ${1:Nội dung câu hỏi đúng/sai...}\n  \\choiceTF[t]\n  {\\True ${2:Ý a)}}\n  {${3:Ý b)}}\n  {\\True ${4:Ý c)}}\n  {${5:Ý d)}}\n  \\loigiai{\n    ${6:Lời giải...}\n  }\n\\end{ex}\n${}',
+    {
+      label: '\\begin{ex}',
+      detail: 'Câu trắc nghiệm Đúng/Sai',
+      type: 'class',
+      boost: 16,
     }
   ),
   snippetCompletion(
     '\\begin{ex}\n  ${1:Nội dung câu trả lời ngắn...}\n  \\shortans{${2:12,5}}\n  \\loigiai{\n    ${3:Lời giải...}\n  }\n\\end{ex}\n${}',
     {
-      label: '\\begin{ex} (Trả lời ngắn)',
-      detail: 'Câu trả lời ngắn (ex_test)',
+      label: '\\begin{ex}',
+      detail: 'Câu trả lời ngắn',
       type: 'class',
-      boost: 13,
+      boost: 15,
     }
   ),
   snippetCompletion(
     '\\begin{bt}\n  ${1:Nội dung bài tập tự luận...}\n  \\loigiai{\n    ${2:Lời giải...}\n  }\n\\end{bt}\n${}',
     {
       label: '\\begin{bt}',
-      detail: 'Bài tập tự luận (ex_test)',
+      detail: 'Bài tập tự luận',
       type: 'class',
       boost: 12,
     }
@@ -198,73 +216,73 @@ const STATIC_COMMANDS: Completion[] = [
     '\\begin{vd}\n  ${1:Nội dung ví dụ minh hoạ...}\n  \\loigiai{\n    ${2:Hướng dẫn giải...}\n  }\n\\end{vd}\n${}',
     {
       label: '\\begin{vd}',
-      detail: 'Ví dụ minh hoạ (ex_test)',
+      detail: 'Ví dụ minh hoạ',
       type: 'class',
       boost: 11,
     }
   ),
   snippetCompletion('\\choice\n{\\True ${1:Đáp án A}}\n{${2:Đáp án B}}\n{${3:Đáp án C}}\n{${4:Đáp án D}}${}', {
     label: '\\choice',
-    detail: '4 phương án trắc nghiệm (ex_test)',
+    detail: '4 phương án trắc nghiệm',
     type: 'function',
     boost: 14,
   }),
-  snippetCompletion('\\choiceTF\n{\\True ${1:Mệnh đề a}}\n{${2:Mệnh đề b}}\n{\\True ${3:Mệnh đề c}}\n{${4:Mệnh đề d}}${}', {
-    label: '\\choiceTF',
-    detail: '4 mệnh đề Đúng/Sai (ex_test)',
+  snippetCompletion('\\choiceTF[t]\n{\\True ${1:Ý a)}}\n{${2:Ý b)}}\n{\\True ${3:Ý c)}}\n{${4:Ý d)}}${}', {
+    label: '\\choiceTF[t]',
+    detail: '4 mệnh đề Đúng/Sai chuẩn',
     type: 'function',
-    boost: 13,
+    boost: 14,
   }),
   snippetCompletion('\\shortans{${1:đáp số}}${}', {
     label: '\\shortans',
-    detail: 'Đáp án trả lời ngắn (ex_test)',
+    detail: 'Đáp án trả lời ngắn',
     type: 'function',
     boost: 13,
   }),
   snippetCompletion('\\loigiai{\n  ${1:Lời giải chi tiết}\n}${}', {
     label: '\\loigiai',
-    detail: 'Khối lời giải (ex_test)',
+    detail: 'Khối lời giải',
     type: 'function',
     boost: 13,
   }),
-  {label: '\\True ', detail: 'Đánh dấu đáp án đúng (ex_test)', type: 'constant', boost: 14},
-  {label: '\\haicot', detail: 'Xếp đáp án 2 cột (ex_test)', type: 'function'},
-  {label: '\\motcot', detail: 'Xếp đáp án 1 cột (ex_test)', type: 'function'},
-  {label: '\\boncot', detail: 'Xếp đáp án 4 cột (ex_test)', type: 'function'},
-  snippetCompletion('\\immini{\n  ${1:Nội dung câu hỏi}\n}{\n  ${2:Hình vẽ TikZ/ảnh}\n}${}', {
-    label: '\\immini',
-    detail: 'Đặt chữ bên trái, hình bên phải (ex_test)',
+  {label: '\\True ', detail: 'Đánh dấu đáp án đúng', type: 'constant', boost: 14},
+  {label: '\\haicot', detail: 'Xếp đáp án 2 cột', type: 'function'},
+  {label: '\\motcot', detail: 'Xếp đáp án 1 cột', type: 'function'},
+  {label: '\\boncot', detail: 'Xếp đáp án 4 cột', type: 'function'},
+  snippetCompletion('\\immini[thm]{${1:Nội dung câu hỏi}\n}{\n  ${2:% Chèn hình TikZ hoặc \\includegraphics}\n}${}', {
+    label: '\\immini[thm]',
+    detail: 'Đặt chữ bên trái, hình bên phải căn đỉnh',
     type: 'function',
-    boost: 11,
+    boost: 14,
   }),
   snippetCompletion('\\heva{${1:pt 1} \\\\ ${2:pt 2}}${}', {
     label: '\\heva',
-    detail: 'Hệ phương trình dấu ngoặc nhọn (ex_test)',
+    detail: 'Hệ phương trình dấu ngoặc nhọn',
     type: 'function',
   }),
   snippetCompletion('\\hoac{${1:th 1} \\\\ ${2:th 2}}${}', {
     label: '\\hoac',
-    detail: 'Tuyển phương trình dấu ngoặc vuông (ex_test)',
+    detail: 'Tuyển phương trình dấu ngoặc vuông',
     type: 'function',
   }),
   snippetCompletion('\\Opensolutionfile{ans}[${1:ans/ans-main}]${}', {
     label: '\\Opensolutionfile',
-    detail: 'Mở tệp ghi đáp án tự động (ex_test)',
+    detail: 'Mở tệp ghi đáp án tự động',
     type: 'keyword',
   }),
   snippetCompletion('\\Closesolutionfile{ans}${}', {
     label: '\\Closesolutionfile',
-    detail: 'Đóng tệp ghi đáp án (ex_test)',
+    detail: 'Đóng tệp ghi đáp án',
     type: 'keyword',
   }),
   snippetCompletion('\\inputansbox{${1:10}}{${2:ans/ans-main}}${}', {
     label: '\\inputansbox',
-    detail: 'In bảng đáp án tự động (ex_test)',
+    detail: 'In bảng đáp án tự động',
     type: 'function',
   }),
   snippetCompletion('\\dotlineEX{${1:4}}${}', {
     label: '\\dotlineEX',
-    detail: 'Chèn dòng chấm cho học sinh viết (ex_test)',
+    detail: 'Chèn dòng chấm cho học sinh viết',
     type: 'function',
   }),
 
@@ -666,31 +684,47 @@ const ENVIRONMENT_SNIPPETS: EnvironmentSnippetSpec[] = [
   {
     label: 'ex',
     envName: 'ex',
-    detail: 'Câu trắc nghiệm 4 phương án (ex_test)',
+    detail: 'Câu trắc nghiệm 4 phương án',
     beginTemplate:
       'ex}\n  ${1:Nội dung câu hỏi...}\n  \\choice\n  {\\True ${2:Đáp án A}}\n  {${3:Đáp án B}}\n  {${4:Đáp án C}}\n  {${5:Đáp án D}}\n  \\loigiai{\n    ${6:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
-    boost: 15,
+    boost: 19,
+  },
+  {
+    label: 'ex (Câu hỏi có hình)',
+    envName: 'ex',
+    detail: 'Câu trắc nghiệm kèm hình bên phải (\\immini[thm] + \\haicot)',
+    beginTemplate:
+      'ex}\n\\immini[thm]{${1:Nội dung câu hỏi...}\n\\haicot\n  {\\True ${2:Đáp án A}}\n  {${3:Đáp án B}}\n  {${4:Đáp án C}}\n  {${5:Đáp án D}}\n}{\n  ${6:% Chèn hình TikZ hoặc \\includegraphics tại đây}\n}\n  \\loigiai{\n    ${7:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
+    boost: 18,
+  },
+  {
+    label: 'ex (Câu hỏi có hình lớn)',
+    envName: 'ex',
+    detail: 'Câu hỏi → hình căn giữa (center) → 4 đáp án \\choice',
+    beginTemplate:
+      'ex}\n  ${1:Nội dung câu hỏi...}\n  \\begin{center}\n    ${2:% Chèn hình TikZ hoặc \\includegraphics tại đây}\n  \\end{center}\n  \\choice\n  {\\True ${3:Đáp án A}}\n  {${4:Đáp án B}}\n  {${5:Đáp án C}}\n  {${6:Đáp án D}}\n  \\loigiai{\n    ${7:Lời giải chi tiết...}\n  }\n\\end{ex}\n${}',
+    boost: 17,
   },
   {
     label: 'ex (Đúng/Sai)',
     envName: 'ex',
-    detail: 'Câu Đúng/Sai 4 ý (ex_test)',
+    detail: 'Câu Đúng/Sai 4 ý \\choiceTF[t]',
     beginTemplate:
-      'ex}\n  ${1:Nội dung câu hỏi đúng/sai...}\n  \\choiceTF\n  {\\True ${2:Ý a)}}\n  {${3:Ý b)}}\n  {\\True ${4:Ý c)}}\n  {${5:Ý d)}}\n  \\loigiai{\n    ${6:Lời giải...}\n  }\n\\end{ex}\n${}',
-    boost: 14,
+      'ex}\n  ${1:Nội dung câu hỏi đúng/sai...}\n  \\choiceTF[t]\n  {\\True ${2:Ý a)}}\n  {${3:Ý b)}}\n  {\\True ${4:Ý c)}}\n  {${5:Ý d)}}\n  \\loigiai{\n    ${6:Lời giải...}\n  }\n\\end{ex}\n${}',
+    boost: 16,
   },
   {
     label: 'ex (Trả lời ngắn)',
     envName: 'ex',
-    detail: 'Câu trả lời ngắn (ex_test)',
+    detail: 'Câu trả lời ngắn',
     beginTemplate:
       'ex}\n  ${1:Nội dung câu trả lời ngắn...}\n  \\shortans{${2:12,5}}\n  \\loigiai{\n    ${3:Lời giải...}\n  }\n\\end{ex}\n${}',
-    boost: 13,
+    boost: 15,
   },
   {
     label: 'bt',
     envName: 'bt',
-    detail: 'Bài tập tự luận (ex_test)',
+    detail: 'Bài tập tự luận',
     beginTemplate:
       'bt}\n  ${1:Nội dung bài tập tự luận...}\n  \\loigiai{\n    ${2:Lời giải...}\n  }\n\\end{bt}\n${}',
     boost: 12,
@@ -698,7 +732,7 @@ const ENVIRONMENT_SNIPPETS: EnvironmentSnippetSpec[] = [
   {
     label: 'vd',
     envName: 'vd',
-    detail: 'Ví dụ minh hoạ (ex_test)',
+    detail: 'Ví dụ minh hoạ',
     beginTemplate:
       'vd}\n  ${1:Nội dung ví dụ minh hoạ...}\n  \\loigiai{\n    ${2:Hướng dẫn giải...}\n  }\n\\end{vd}\n${}',
     boost: 11,
