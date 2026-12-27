@@ -442,13 +442,19 @@ function renderLatexWithMediaMarkers(
     (_, body: string) => store.add(renderListEnv(body, true))
   );
 
-  // 10. Khối căn giữa / multicols
+  // 10. Khối căn giữa / căn lề / multicols (và gỡ mọi thẻ đóng/mở mồ côi còn sót lại)
   text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, (_, body: string) =>
-    store.add(`<div class="my-1.5 text-center">${renderLatexWithMediaMarkers(body, mediaList)}</div>`)
+    body.trim()
+      ? store.add(`<div class="my-1.5 text-center">${renderLatexWithMediaMarkers(body, mediaList)}</div>`)
+      : ''
   );
   text = text.replace(
     /\\begin\{multicols\}\{\d+\}([\s\S]*?)\\end\{multicols\}/g,
-    (_, body: string) => store.add(renderLatexWithMediaMarkers(body, mediaList))
+    (_, body: string) => (body.trim() ? store.add(renderLatexWithMediaMarkers(body, mediaList)) : '')
+  );
+  text = text.replace(
+    /\\(?:begin|end)\{(?:center|flushleft|flushright|multicols|minipage)\}(?:\[[^\]]*\])*(?:\{[^{}]*\})*/g,
+    ''
   );
 
   // 11. Dòng chấm tự luận \ndhdong{n} và ô trống \ndhtrong

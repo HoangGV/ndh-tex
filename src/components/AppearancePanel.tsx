@@ -354,7 +354,7 @@ export function AppearancePanel({
                   type="url"
                   value={cdnUrlInput}
                   onChange={(e) => onCdnUrlChange(e.target.value)}
-                  placeholder="https://hoanggv.github.io/ndh-tex-assets/busytex"
+                  placeholder="https://cdn-tex.ndh.io.vn/v1/busytex"
                   className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-mono text-[11px] text-zinc-900 focus:border-[#4168e1] focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
                 />
               </div>

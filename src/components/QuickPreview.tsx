@@ -3,8 +3,11 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   BookOpen,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Cpu,
   FileText,
   Image as ImageIcon,
@@ -305,12 +308,15 @@ export const QuickPreview: React.FC<QuickPreviewProps> = ({
     });
   };
 
-  const handleCollapseAll = () => {
-    setCollapsedIds(new Set(collapsibleIds));
-  };
+  const allCollapsed =
+    collapsibleIds.length > 0 && collapsibleIds.every((id) => collapsedIds.has(id));
 
-  const handleExpandAll = () => {
-    setCollapsedIds(new Set());
+  const handleToggleCollapseAll = () => {
+    if (allCollapsed) {
+      setCollapsedIds(new Set());
+    } else {
+      setCollapsedIds(new Set(collapsibleIds));
+    }
   };
 
   const outlineItems = useMemo(
@@ -355,34 +361,49 @@ export const QuickPreview: React.FC<QuickPreviewProps> = ({
     <div className="relative flex h-full flex-col bg-zinc-50/75 dark:bg-zinc-950/65">
       {/* Thanh điều khiển Xem nhanh gọn gàng */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/90">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-700 select-none whitespace-nowrap dark:text-zinc-200">
-            <input
-              type="checkbox"
-              checked={showAnswers}
-              onChange={(e) => setShowAnswers(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-zinc-300 accent-[#4168e1]"
-            />
+        <div className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowAnswers((prev) => !prev)}
+            aria-pressed={showAnswers}
+            title={
+              showAnswers
+                ? 'Đáp án & lời giải đang hiện — bấm để ẩn'
+                : 'Đáp án & lời giải đang ẩn — bấm để hiện'
+            }
+            className={`inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
+              showAnswers
+                ? 'border-[#4168e1]/35 bg-[#4168e1]/12 text-[#4168e1] hover:bg-[#4168e1]/20 dark:border-blue-500/40 dark:bg-[#4168e1]/25 dark:text-blue-300'
+                : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+            }`}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Đáp án</span>
-          </label>
+          </button>
 
           {collapsibleIds.length > 0 && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handleCollapseAll}
-                className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 whitespace-nowrap transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-              >
-                Thu gọn
-              </button>
-              <button
-                type="button"
-                onClick={handleExpandAll}
-                className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 whitespace-nowrap transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-              >
-                Mở hết
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleToggleCollapseAll}
+              aria-pressed={allCollapsed}
+              title={
+                allCollapsed
+                  ? 'Đang thu gọn tất cả — bấm để mở hết'
+                  : 'Bấm để thu gọn toàn bộ thẻ câu hỏi và hộp kiến thức'
+              }
+              className={`inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                allCollapsed
+                  ? 'border-[#4168e1]/35 bg-[#4168e1]/12 text-[#4168e1] hover:bg-[#4168e1]/20 dark:border-blue-500/40 dark:bg-[#4168e1]/25 dark:text-blue-300'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+              }`}
+            >
+              {allCollapsed ? (
+                <ChevronsUpDown className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronsDownUp className="h-3.5 w-3.5" />
+              )}
+              <span>{allCollapsed ? 'Mở hết' : 'Thu gọn'}</span>
+            </button>
           )}
 
           {outlineItems.length > 0 && (
@@ -390,10 +411,10 @@ export const QuickPreview: React.FC<QuickPreviewProps> = ({
               type="button"
               onClick={() => setOutlineOpen((o) => !o)}
               aria-expanded={outlineOpen}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+              className={`inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
                 outlineOpen
-                  ? 'bg-[#4168e1]/12 text-[#4168e1] dark:bg-[#4168e1]/25 dark:text-blue-300'
-                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                  ? 'border-[#4168e1]/35 bg-[#4168e1]/12 text-[#4168e1] dark:border-blue-500/40 dark:bg-[#4168e1]/25 dark:text-blue-300'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
               }`}
               title="Mở nhanh mục lục các phần và câu hỏi"
             >

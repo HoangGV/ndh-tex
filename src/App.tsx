@@ -192,7 +192,12 @@ export default function App() {
   const [cdnUrlInput, setCdnUrlInput] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(CDN_OVERRIDE_KEY);
-      if (saved) return saved;
+      if (saved && saved !== 'https://texlyre.github.io/texlyre-busytex/core/busytex') {
+        return saved;
+      }
+      if (saved) {
+        localStorage.removeItem(CDN_OVERRIDE_KEY);
+      }
     } catch {
       // Bỏ qua
     }
@@ -1824,7 +1829,7 @@ export default function App() {
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                {previewMode === 'pdf' ? (
+                {previewMode === 'pdf' && (
                   <button
                     type="button"
                     onClick={() => handleToggleSyncScroll(!session.syncScrollEnabled)}
@@ -1846,10 +1851,6 @@ export default function App() {
                     )}
                     <span className="hidden sm:inline">Đồng bộ cuộn</span>
                   </button>
-                ) : (
-                  <span className="hidden text-[11px] text-zinc-400 sm:inline dark:text-zinc-500">
-                    KaTeX trực tiếp · giao diện in theo tab Giao diện khi Dịch PDF
-                  </span>
                 )}
               </div>
             </div>

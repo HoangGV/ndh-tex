@@ -436,7 +436,18 @@ function cleanStandaloneProse(rawChunk: string): string {
     })
     .join('\n');
 
-  const stripped = withoutComments
+  // Gỡ các thẻ bọc căn lề/chia cột rỗng hoặc bị tách rời xung quanh hình vẽ/khối lệnh
+  const withoutBareWrappers = withoutComments
+    .replace(
+      /\\begin\{(?:center|flushleft|flushright)\}|\\end\{(?:center|flushleft|flushright)\}/g,
+      ''
+    )
+    .replace(
+      /\\begin\{multicols\}\{[^{}]*\}|\\end\{multicols\}|\\begin\{minipage\}(?:\[[^\]]*\])*\{[^{}]*\}|\\end\{minipage\}/g,
+      ''
+    );
+
+  const stripped = withoutBareWrappers
     .replace(
       /\\(?:ndhdauthi|ndhdautrang|ndhchantrang|ndhkhungdiem|ndhhet|ndhphan|ndhkhungcau|ndhkhungnoi|ndhnhancau|ndhnhanpa|ndhkieuds|ndhkieutln|ndhkieuphan|ndhkieuloigiai|ndhmaurieng|ndhchuong|ndhviettat|Opensolutionfile|Closesolutionfile|inputansbox|tableofcontents|maketitle|thispagestyle|pagestyle|newpage|clearpage|pagebreak|setcounter|addtocounter|renewcommand|newcommand|def|setlength|vspace|hspace|noindent|bigskip|medskip|smallskip|par|centering)(?:\[[^\]]*\])?(?:\{[^{}]*\})*(?:\{[^{}]*\})?/g,
       ''
@@ -446,7 +457,7 @@ function cleanStandaloneProse(rawChunk: string): string {
   if (!stripped || stripped.replace(/[\s{}[\]]/g, '').length === 0) {
     return '';
   }
-  return withoutComments.trim();
+  return withoutBareWrappers.trim();
 }
 
 function resolveProjectTexFile(

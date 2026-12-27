@@ -43,10 +43,10 @@ function clearPreferredTierIndex(): void {
 }
 
 /**
- * URL CDN dự phòng chính thức của TeXlyre BusyTeX (GitHub Pages)
+ * URL CDN Cloudflare R2 mặc định cho NDH τex (BusyTeX)
  * chỉ dùng khi biến môi trường VITE_TEX_ASSETS_URL chưa được cấu hình lúc build.
  */
-export const DEFAULT_FALLBACK_CDN_URL = 'https://texlyre.github.io/texlyre-busytex/core/busytex';
+export const DEFAULT_FALLBACK_CDN_URL = 'https://cdn-tex.ndh.io.vn/v1/busytex';
 
 export function resolveCdnBaseUrl(overrideUrl?: string): string {
   const raw = (overrideUrl ?? import.meta.env.VITE_TEX_ASSETS_URL ?? '').trim();
