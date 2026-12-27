@@ -4,6 +4,7 @@ export type TikzToolId =
   | 'dashed'
   | 'node-dot'
   | 'resistor'
+  | 'potentiometer'
   | 'capacitor'
   | 'inductor'
   | 'battery'
@@ -13,6 +14,14 @@ export type TikzToolId =
   | 'voltmeter'
   | 'lamp'
   | 'diode'
+  | 'ground'
+  | 'gate-and'
+  | 'gate-or'
+  | 'gate-not'
+  | 'gate-nand'
+  | 'gate-nor'
+  | 'gate-xor'
+  | 'gate-xnor'
   | 'vector'
   | 'spring'
   | 'block'
@@ -31,7 +40,9 @@ export type TikzStrokeColor =
   | 'red!75!black'
   | 'blue!75!black'
   | 'teal!75!black'
-  | 'orange!85!black';
+  | 'orange!85!black'
+  | 'violet!75!black'
+  | 'green!55!black';
 
 export type TikzLineWidth = 'thin' | 'semithick' | 'thick' | 'very thick';
 export type TikzLabelPos = 'above' | 'below' | 'left' | 'right';
@@ -45,6 +56,11 @@ export interface TikzElement {
   y2: number; // cm
   label: string;
   labelPos: TikzLabelPos;
+  /** Độ lệch vị trí nhãn do người dùng kéo thả trực tiếp (cm, tính từ tâm linh kiện) */
+  labelOffsetX?: number;
+  labelOffsetY?: number;
+  /** Lật đối xứng theo trục vuông góc với linh kiện (hữu ích cho khoá K, biến trở, điốt, cổng logic) */
+  flipY?: boolean;
   color: TikzStrokeColor;
   lineWidth: TikzLineWidth;
 }
@@ -53,7 +69,7 @@ export interface TikzToolDefinition {
   id: TikzToolId;
   name: string;
   shortName: string;
-  group: 'control' | 'circuit' | 'physics';
+  group: 'control' | 'circuit' | 'logic' | 'physics';
   singlePoint?: boolean;
   defaultLabel: string;
   hint: string;
@@ -70,17 +86,19 @@ export const TIKZ_COLORS: Array<{
   {id: 'red!75!black', label: 'Đỏ lực/dòng', hex: '#b91c1c'},
   {id: 'blue!75!black', label: 'Xanh dương', hex: '#1d4ed8'},
   {id: 'teal!75!black', label: 'Xanh ngọc', hex: '#0f766e'},
+  {id: 'green!55!black', label: 'Xanh lá', hex: '#15803d'},
   {id: 'orange!85!black', label: 'Cam nhấn', hex: '#c2410c'},
+  {id: 'violet!75!black', label: 'Tím logic', hex: '#6d28d9'},
 ];
 
 export const TIKZ_TOOLS: TikzToolDefinition[] = [
   {
     id: 'select',
-    name: 'Chọn & chỉnh sửa',
-    shortName: 'Chọn',
+    name: 'Chọn, di chuyển & sửa',
+    shortName: 'Chọn / Kéo',
     group: 'control',
     defaultLabel: '',
-    hint: 'Nhấp vào phần tử trên lưới để sửa nhãn, màu, nét hoặc xoá',
+    hint: 'Kéo linh kiện để di chuyển, kéo đầu mút để xoay/kéo dài, kéo nhãn tên để đổi vị trí, hoặc chuột phải để mở menu nhanh',
   },
   {
     id: 'wire',
@@ -123,6 +141,14 @@ export const TIKZ_TOOLS: TikzToolDefinition[] = [
     group: 'circuit',
     defaultLabel: '$R$',
     hint: 'Kéo giữa hai đầu để vẽ điện trở chuẩn hình chữ nhật IEC/TCVN',
+  },
+  {
+    id: 'potentiometer',
+    name: 'Biến trở (con chạy)',
+    shortName: 'Biến trở',
+    group: 'circuit',
+    defaultLabel: '$R_b$',
+    hint: 'Kéo giữa hai đầu để vẽ biến trở có mũi tên con chạy',
   },
   {
     id: 'capacitor',
@@ -197,6 +223,71 @@ export const TIKZ_TOOLS: TikzToolDefinition[] = [
     hint: 'Kéo từ Anôt sang Catôt để vẽ điốt bán dẫn',
   },
   {
+    id: 'ground',
+    name: 'Nối đất (GND)',
+    shortName: 'Nối đất',
+    group: 'circuit',
+    defaultLabel: '',
+    hint: 'Kéo từ điểm nối dây hướng xuống phía nối đất',
+  },
+  // Cổng logic số (Công nghệ Công nghiệp / Điện tử số)
+  {
+    id: 'gate-and',
+    name: 'Cổng logic AND',
+    shortName: 'Cổng AND',
+    group: 'logic',
+    defaultLabel: 'AND',
+    hint: 'Kéo theo chiều từ 2 ngõ vào sang ngõ ra để đặt cổng AND',
+  },
+  {
+    id: 'gate-or',
+    name: 'Cổng logic OR',
+    shortName: 'Cổng OR',
+    group: 'logic',
+    defaultLabel: 'OR',
+    hint: 'Kéo theo chiều từ 2 ngõ vào sang ngõ ra để đặt cổng OR',
+  },
+  {
+    id: 'gate-not',
+    name: 'Cổng logic NOT (đảo)',
+    shortName: 'Cổng NOT',
+    group: 'logic',
+    defaultLabel: 'NOT',
+    hint: 'Kéo theo chiều từ ngõ vào sang ngõ ra để đặt cổng NOT có chấm đảo',
+  },
+  {
+    id: 'gate-nand',
+    name: 'Cổng logic NAND',
+    shortName: 'Cổng NAND',
+    group: 'logic',
+    defaultLabel: 'NAND',
+    hint: 'Kéo từ ngõ vào sang ngõ ra để đặt cổng NAND',
+  },
+  {
+    id: 'gate-nor',
+    name: 'Cổng logic NOR',
+    shortName: 'Cổng NOR',
+    group: 'logic',
+    defaultLabel: 'NOR',
+    hint: 'Kéo từ ngõ vào sang ngõ ra để đặt cổng NOR',
+  },
+  {
+    id: 'gate-xor',
+    name: 'Cổng logic XOR',
+    shortName: 'Cổng XOR',
+    group: 'logic',
+    defaultLabel: 'XOR',
+    hint: 'Kéo từ ngõ vào sang ngõ ra để đặt cổng XOR',
+  },
+  {
+    id: 'gate-xnor',
+    name: 'Cổng logic XNOR',
+    shortName: 'Cổng XNOR',
+    group: 'logic',
+    defaultLabel: 'XNOR',
+    hint: 'Kéo từ ngõ vào sang ngõ ra để đặt cổng XNOR',
+  },
+  {
     id: 'vector',
     name: 'Vectơ lực / Vận tốc',
     shortName: 'Vectơ',
@@ -254,6 +345,18 @@ export const TIKZ_TOOLS: TikzToolDefinition[] = [
   },
 ];
 
+export function isLogicGateKind(kind: TikzElementKind): boolean {
+  return (
+    kind === 'gate-and' ||
+    kind === 'gate-or' ||
+    kind === 'gate-not' ||
+    kind === 'gate-nand' ||
+    kind === 'gate-nor' ||
+    kind === 'gate-xor' ||
+    kind === 'gate-xnor'
+  );
+}
+
 export function colorIdToHex(color: TikzStrokeColor): string {
   return TIKZ_COLORS.find((c) => c.id === color)?.hex ?? '#18181b';
 }
@@ -288,13 +391,29 @@ function styleOpts(el: TikzElement, extra: string[] = []): string {
   return parts.join(', ');
 }
 
-function labelNodeSuffix(el: TikzElement, atMid = true): string {
+function hasCustomLabelOffset(el: TikzElement): boolean {
+  return (
+    typeof el.labelOffsetX === 'number' &&
+    typeof el.labelOffsetY === 'number' &&
+    (Math.abs(el.labelOffsetX) > 0.01 || Math.abs(el.labelOffsetY) > 0.01)
+  );
+}
+
+function emitLabelLine(el: TikzElement, anchorX: number, anchorY: number, distPt = 5): string[] {
   const trimmed = el.label.trim();
-  if (!trimmed) return '';
-  if (atMid) {
-    return ` node[midway, ${el.labelPos}=2.5pt, font=\\small] {${trimmed}}`;
+  if (!trimmed) return [];
+  const colorOpt = el.color !== 'black' ? `${el.color}, ` : '';
+  if (hasCustomLabelOffset(el)) {
+    const lx = anchorX + (el.labelOffsetX ?? 0);
+    const ly = anchorY + (el.labelOffsetY ?? 0);
+    return [`  \\node[${colorOpt}font=\\small] at ${pt(lx, ly)} {${trimmed}};`];
   }
-  return ` node[${el.labelPos}=2.5pt, font=\\small] {${trimmed}}`;
+  return [`  \\node[${colorOpt}${el.labelPos}=${distPt}pt, font=\\small] at ${pt(anchorX, anchorY)} {${trimmed}};`];
+}
+
+function scopeTransform(el: TikzElement, angleDeg: number): string {
+  const flip = el.flipY ? ', yscale=-1' : '';
+  return `shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}${flip}`;
 }
 
 /**
@@ -312,28 +431,34 @@ function elementToTikzLines(el: TikzElement): string[] {
 
   switch (el.kind) {
     case 'wire':
-      return [`  \\draw[${opts}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)}${labelNodeSuffix(el)};`];
+      return [
+        `  \\draw[${opts}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)};`,
+        ...emitLabelLine(el, mx, my, 3),
+      ];
 
     case 'dashed':
       return [
-        `  \\draw[${styleOpts(el, ['dashed'])}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)}${labelNodeSuffix(el)};`,
+        `  \\draw[${styleOpts(el, ['dashed'])}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)};`,
+        ...emitLabelLine(el, mx, my, 3),
       ];
 
-    case 'node-dot': {
-      const lbl = el.label.trim()
-        ? ` node[${el.labelPos}=2pt, font=\\small] {${el.label.trim()}}`
-        : '';
-      return [`  \\fill[${el.color}] ${pt(el.x1, el.y1)} circle (1.8pt)${lbl};`];
-    }
-
-    case 'label':
+    case 'node-dot':
       return [
-        `  \\node[${el.color}, font=\\small] at ${pt(el.x1, el.y1)} {${el.label.trim() || '$O$'}};`,
+        `  \\fill[${el.color}] ${pt(el.x1, el.y1)} circle (1.8pt);`,
+        ...emitLabelLine(el, el.x1, el.y1, 2.5),
       ];
+
+    case 'label': {
+      const lx = el.x1 + (el.labelOffsetX ?? 0);
+      const ly = el.y1 + (el.labelOffsetY ?? 0);
+      const colorOpt = el.color !== 'black' ? `${el.color}, ` : '';
+      return [`  \\node[${colorOpt}font=\\small] at ${pt(lx, ly)} {${el.label.trim() || '$O$'}};`];
+    }
 
     case 'vector':
       return [
-        `  \\draw[${styleOpts(el, ['-latex'])}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)}${labelNodeSuffix(el)};`,
+        `  \\draw[${styleOpts(el, ['-latex'])}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)};`,
+        ...emitLabelLine(el, mx, my, 4),
       ];
 
     case 'block': {
@@ -347,20 +472,20 @@ function elementToTikzLines(el: TikzElement): string[] {
         `  \\draw[${styleOpts(el, ['fill=ndhnhat!60', 'rounded corners=1.5pt'])}] ${pt(minX, minY)} rectangle ${pt(maxX, maxY)};`,
       ];
       if (el.label.trim()) {
-        lines.push(`  \\node[font=\\small] at ${pt(cx, cy)} {${el.label.trim()}};`);
+        const lx = cx + (el.labelOffsetX ?? 0);
+        const ly = cy + (el.labelOffsetY ?? 0);
+        const colorOpt = el.color !== 'black' ? `${el.color}, ` : '';
+        lines.push(`  \\node[${colorOpt}font=\\small] at ${pt(lx, ly)} {${el.label.trim()}};`);
       }
       return lines;
     }
 
     case 'circle': {
       const r = Math.max(0.25, len);
-      const lines = [`  \\draw[${opts}] ${pt(el.x1, el.y1)} circle (${fmtNum(r)});`];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=2pt, font=\\small] at ${pt(el.x1, el.y1)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
+      return [
+        `  \\draw[${opts}] ${pt(el.x1, el.y1)} circle (${fmtNum(r)});`,
+        ...emitLabelLine(el, el.x1, el.y1, 3),
+      ];
     }
 
     case 'axes': {
@@ -368,43 +493,37 @@ function elementToTikzLines(el: TikzElement): string[] {
       const yEnd = Math.max(el.y1 + 1.5, el.y2);
       const xStart = el.x1 - 0.5;
       const yStart = el.y1 - 0.5;
+      const lx = el.x1 + (el.labelOffsetX ?? 0);
+      const ly = el.y1 + (el.labelOffsetY ?? 0);
       return [
         `  \\draw[${styleOpts(el, ['-latex'])}] ${pt(xStart, el.y1)} -- ${pt(xEnd, el.y1)} node[right, font=\\small] {$x$};`,
         `  \\draw[${styleOpts(el, ['-latex'])}] ${pt(el.x1, yStart)} -- ${pt(el.x1, yEnd)} node[above, font=\\small] {$y$};`,
-        `  \\node[below left, font=\\small] at ${pt(el.x1, el.y1)} {${el.label.trim() || '$O$'}};`,
+        hasCustomLabelOffset(el)
+          ? `  \\node[font=\\small] at ${pt(lx, ly)} {${el.label.trim() || '$O$'}};`
+          : `  \\node[below left, font=\\small] at ${pt(el.x1, el.y1)} {${el.label.trim() || '$O$'}};`,
       ];
     }
 
     case 'lens-convex':
     case 'lens-concave': {
       const arrowSpec = el.kind === 'lens-convex' ? 'latex-latex' : '>-<';
-      const lines = [
+      return [
         `  \\draw[${styleOpts(el, [arrowSpec])}] ${pt(el.x1, el.y1)} -- ${pt(el.x2, el.y2)};`,
+        ...emitLabelLine(el, mx, my, 4),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=3pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'spring': {
       if (len < 0.2) return [];
       const lead = Math.min(0.35, len * 0.2);
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(lead)},0);`,
         `    \\draw[${opts}, decorate, decoration={coil, aspect=0.45, segment length=2.4mm, amplitude=1.8mm}] (${fmtNum(lead)},0) -- (${fmtNum(len - lead)},0);`,
         `    \\draw[${opts}] (${fmtNum(len - lead)},0) -- (${fmtNum(len)},0);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 6),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=5pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'resistor': {
@@ -413,37 +532,44 @@ function elementToTikzLines(el: TikzElement): string[] {
       const a = (len - bodyLen) / 2;
       const b = a + bodyLen;
       const h = 0.2;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(a)},0) (${fmtNum(b)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}, fill=white] (${fmtNum(a)},-${h}) rectangle (${fmtNum(b)},${h});`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 6),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=5pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
+    }
+
+    case 'potentiometer': {
+      if (len < 0.2) return [];
+      const bodyLen = Math.min(1.0, Math.max(0.5, len * 0.45));
+      const a = (len - bodyLen) / 2;
+      const b = a + bodyLen;
+      const h = 0.2;
+      const mid = len / 2;
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
+        `    \\draw[${opts}] (0,0) -- (${fmtNum(a)},0) (${fmtNum(b)},0) -- (${fmtNum(len)},0);`,
+        `    \\draw[${opts}, fill=white] (${fmtNum(a)},-${h}) rectangle (${fmtNum(b)},${h});`,
+        `    \\draw[${styleOpts(el, ['-latex'])}] (${fmtNum(mid - 0.35)},-0.42) -- (${fmtNum(mid + 0.38)},0.44);`,
+        `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 9),
+      ];
     }
 
     case 'capacitor': {
       if (len < 0.2) return [];
       const gap = 0.16;
       const mid = len / 2;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - gap / 2)},0) (${fmtNum(mid + gap / 2)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}] (${fmtNum(mid - gap / 2)},-0.32) -- (${fmtNum(mid - gap / 2)},0.32);`,
         `    \\draw[${opts}] (${fmtNum(mid + gap / 2)},-0.32) -- (${fmtNum(mid + gap / 2)},0.32);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 9),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=8pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'inductor': {
@@ -451,56 +577,41 @@ function elementToTikzLines(el: TikzElement): string[] {
       const bodyLen = Math.min(1.1, Math.max(0.55, len * 0.5));
       const a = (len - bodyLen) / 2;
       const b = a + bodyLen;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(a)},0) (${fmtNum(b)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}, decorate, decoration={coil, aspect=0.55, segment length=2.2mm, amplitude=1.6mm}] (${fmtNum(a)},0) -- (${fmtNum(b)},0);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 7),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=6pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'battery': {
       if (len < 0.2) return [];
       const gap = 0.18;
       const mid = len / 2;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - gap / 2)},0) (${fmtNum(mid + gap / 2)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${styleOpts(el, ['very thick'])}] (${fmtNum(mid - gap / 2)},-0.2) -- (${fmtNum(mid - gap / 2)},0.2);`,
         `    \\draw[${opts}] (${fmtNum(mid + gap / 2)},-0.38) -- (${fmtNum(mid + gap / 2)},0.38);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 10),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=9pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'ac-source': {
       if (len < 0.2) return [];
       const r = 0.34;
       const mid = len / 2;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - r)},0) (${fmtNum(mid + r)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}, fill=white] (${fmtNum(mid)},0) circle (${r});`,
         `    \\draw[${opts}] (${fmtNum(mid - 0.18)},0) .. controls (${fmtNum(mid - 0.08)},0.18) and (${fmtNum(mid + 0.08)},-0.18) .. (${fmtNum(mid + 0.18)},0);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 11),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=10pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'switch': {
@@ -508,19 +619,14 @@ function elementToTikzLines(el: TikzElement): string[] {
       const bodyLen = Math.min(0.8, len * 0.45);
       const a = (len - bodyLen) / 2;
       const b = a + bodyLen;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(a)},0) (${fmtNum(b)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}] (${fmtNum(a)},0) -- (${fmtNum(b - 0.05)},0.32);`,
         `    \\fill[${el.color}] (${fmtNum(a)},0) circle (1.5pt) (${fmtNum(b)},0) circle (1.5pt);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 9),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=8pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'ammeter':
@@ -530,16 +636,14 @@ function elementToTikzLines(el: TikzElement): string[] {
       const mid = len / 2;
       const glyph = el.kind === 'ammeter' ? 'A' : 'V';
       const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - r)},0) (${fmtNum(mid + r)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}, fill=white] (${fmtNum(mid)},0) circle (${r});`,
         `  \\end{scope}`,
         `  \\node[font=\\small\\bfseries] at ${pt(mx, my)} {${glyph}};`,
       ];
       if (el.label.trim() && el.label.trim() !== `$${glyph}$` && el.label.trim() !== glyph) {
-        lines.push(
-          `  \\node[${el.labelPos}=10pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
+        lines.push(...emitLabelLine(el, mx, my, 11));
       }
       return lines;
     }
@@ -549,38 +653,116 @@ function elementToTikzLines(el: TikzElement): string[] {
       const r = 0.32;
       const mid = len / 2;
       const d = 0.22;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - r)},0) (${fmtNum(mid + r)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}, fill=white] (${fmtNum(mid)},0) circle (${r});`,
         `    \\draw[${opts}] (${fmtNum(mid - d)},-${d}) -- (${fmtNum(mid + d)},${d}) (${fmtNum(mid - d)},${d}) -- (${fmtNum(mid + d)},-${d});`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 11),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=10pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
-      return lines;
     }
 
     case 'diode': {
       if (len < 0.2) return [];
       const mid = len / 2;
       const half = 0.24;
-      const lines = [
-        `  \\begin{scope}[shift={${pt(el.x1, el.y1)}}, rotate=${fmtNum(angleDeg)}]`,
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
         `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - half)},0) (${fmtNum(mid + half)},0) -- (${fmtNum(len)},0);`,
         `    \\draw[${opts}, fill=white] (${fmtNum(mid - half)},-0.22) -- (${fmtNum(mid - half)},0.22) -- (${fmtNum(mid + half)},0) -- cycle;`,
         `    \\draw[${opts}] (${fmtNum(mid + half)},-0.24) -- (${fmtNum(mid + half)},0.24);`,
         `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 8),
       ];
-      if (el.label.trim()) {
-        lines.push(
-          `  \\node[${el.labelPos}=7pt, font=\\small] at ${pt(mx, my)} {${el.label.trim()}};`
-        );
-      }
+    }
+
+    case 'ground': {
+      if (len < 0.2) return [];
+      const stemEnd = Math.max(0.2, len - 0.28);
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
+        `    \\draw[${opts}] (0,0) -- (${fmtNum(stemEnd)},0);`,
+        `    \\draw[${opts}] (${fmtNum(stemEnd)},-0.32) -- (${fmtNum(stemEnd)},0.32);`,
+        `    \\draw[${opts}] (${fmtNum(stemEnd + 0.14)},-0.21) -- (${fmtNum(stemEnd + 0.14)},0.21);`,
+        `    \\draw[${opts}] (${fmtNum(stemEnd + 0.28)},-0.1) -- (${fmtNum(stemEnd + 0.28)},0.1);`,
+        `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 9),
+      ];
+    }
+
+    case 'gate-and':
+    case 'gate-nand': {
+      if (len < 0.4) return [];
+      const mid = len / 2;
+      const bw = Math.min(1.1, Math.max(0.75, len * 0.48));
+      const h = 0.42;
+      const leftX = mid - bw / 2;
+      const arcStartX = mid + bw / 2 - h;
+      const rightX = mid + bw / 2;
+      const isInverted = el.kind === 'gate-nand';
+      const outStart = isInverted ? rightX + 0.18 : rightX;
+      const lines = [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
+        `    \\draw[${opts}] (0,0.22) -- (${fmtNum(leftX)},0.22) (0,-0.22) -- (${fmtNum(leftX)},-0.22);`,
+        `    \\draw[${opts}, fill=white] (${fmtNum(leftX)},-${h}) -- (${fmtNum(arcStartX)},-${h}) arc (-90:90:${h}) -- (${fmtNum(leftX)},${h}) -- cycle;`,
+        ...(isInverted
+          ? [`    \\draw[${opts}, fill=white] (${fmtNum(rightX + 0.09)},0) circle (0.09);`]
+          : []),
+        `    \\draw[${opts}] (${fmtNum(outStart)},0) -- (${fmtNum(len)},0);`,
+        `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 13),
+      ];
       return lines;
+    }
+
+    case 'gate-or':
+    case 'gate-nor':
+    case 'gate-xor':
+    case 'gate-xnor': {
+      if (len < 0.4) return [];
+      const mid = len / 2;
+      const bw = Math.min(1.15, Math.max(0.8, len * 0.5));
+      const h = 0.42;
+      const leftX = mid - bw / 2;
+      const rightX = mid + bw / 2;
+      const isXor = el.kind === 'gate-xor' || el.kind === 'gate-xnor';
+      const isInverted = el.kind === 'gate-nor' || el.kind === 'gate-xnor';
+      const outStart = isInverted ? rightX + 0.18 : rightX;
+      const inEnd = isXor ? leftX - 0.04 : leftX + 0.1;
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
+        `    \\draw[${opts}] (0,0.22) -- (${fmtNum(inEnd)},0.22) (0,-0.22) -- (${fmtNum(inEnd)},-0.22);`,
+        ...(isXor
+          ? [
+              `    \\draw[${opts}] (${fmtNum(leftX - 0.14)},-${h}) .. controls (${fmtNum(leftX + 0.04)},-0.16) and (${fmtNum(leftX + 0.04)},0.16) .. (${fmtNum(leftX - 0.14)},${h});`,
+            ]
+          : []),
+        `    \\draw[${opts}, fill=white] (${fmtNum(leftX)},-${h}) .. controls (${fmtNum(leftX + 0.18)},-0.16) and (${fmtNum(leftX + 0.18)},0.16) .. (${fmtNum(leftX)},${h}) .. controls (${fmtNum(mid + bw * 0.18)},${h}) and (${fmtNum(rightX - 0.12)},0.2) .. (${fmtNum(rightX)},0) .. controls (${fmtNum(rightX - 0.12)},-0.2) and (${fmtNum(mid + bw * 0.18)},-${h}) .. (${fmtNum(leftX)},-${h}) -- cycle;`,
+        ...(isInverted
+          ? [`    \\draw[${opts}, fill=white] (${fmtNum(rightX + 0.09)},0) circle (0.09);`]
+          : []),
+        `    \\draw[${opts}] (${fmtNum(outStart)},0) -- (${fmtNum(len)},0);`,
+        `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 13),
+      ];
+    }
+
+    case 'gate-not': {
+      if (len < 0.4) return [];
+      const mid = len / 2;
+      const half = 0.36;
+      const h = 0.34;
+      const rightX = mid + half;
+      return [
+        `  \\begin{scope}[${scopeTransform(el, angleDeg)}]`,
+        `    \\draw[${opts}] (0,0) -- (${fmtNum(mid - half)},0);`,
+        `    \\draw[${opts}, fill=white] (${fmtNum(mid - half)},-${h}) -- (${fmtNum(mid - half)},${h}) -- (${fmtNum(rightX)},0) -- cycle;`,
+        `    \\draw[${opts}, fill=white] (${fmtNum(rightX + 0.09)},0) circle (0.09);`,
+        `    \\draw[${opts}] (${fmtNum(rightX + 0.18)},0) -- (${fmtNum(len)},0);`,
+        `  \\end{scope}`,
+        ...emitLabelLine(el, mx, my, 12),
+      ];
     }
   }
 }
@@ -702,6 +884,17 @@ export function exportElementsToPureSvg(
 
     const pushLabel = (cx: number, cy: number, dist = 14) => {
       if (!lbl) return;
+      if (
+        typeof el.labelOffsetX === 'number' &&
+        typeof el.labelOffsetY === 'number'
+      ) {
+        const lx = cx + el.labelOffsetX * pxPerCm;
+        const ly = cy - el.labelOffsetY * pxPerCm;
+        parts.push(
+          `  <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" fill="${stroke}" font-size="13" font-family="serif" font-style="italic" text-anchor="middle">${lbl}</text>`
+        );
+        return;
+      }
       const [ox, oy, anchor] = labelOffset(el.labelPos, dist);
       parts.push(
         `  <text x="${(cx + ox).toFixed(1)}" y="${(cy + oy).toFixed(1)}" fill="${stroke}" font-size="13" font-family="serif" font-style="italic" text-anchor="${anchor}">${lbl}</text>`
@@ -717,6 +910,17 @@ export function exportElementsToPureSvg(
     } else if (el.kind === 'node-dot') {
       parts.push(`  <circle cx="${x1}" cy="${y1}" r="3.2" fill="${stroke}" />`);
       pushLabel(x1, y1, 10);
+    } else if (el.kind === 'ground') {
+      const flipStr = el.flipY ? ' scale(1 -1)' : '';
+      parts.push(
+        `  <g transform="translate(${x1} ${y1})${flipStr}">` +
+          `<line x1="0" y1="0" x2="0" y2="16" stroke="${stroke}" stroke-width="${sw}" />` +
+          `<line x1="-13" y1="16" x2="13" y2="16" stroke="${stroke}" stroke-width="${sw}" />` +
+          `<line x1="-8" y1="22" x2="8" y2="22" stroke="${stroke}" stroke-width="${sw}" />` +
+          `<line x1="-3.5" y1="28" x2="3.5" y2="28" stroke="${stroke}" stroke-width="${sw}" />` +
+          `</g>`
+      );
+      pushLabel(x1, y1 + (el.flipY ? -26 : 30), 10);
     } else if (el.kind === 'label') {
       parts.push(
         `  <text x="${x1}" y="${y1}" fill="${stroke}" font-size="14" font-family="serif" text-anchor="middle">${lbl || 'O'}</text>`
@@ -735,9 +939,16 @@ export function exportElementsToPureSvg(
         `  <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="#EAF4FD" stroke="${stroke}" stroke-width="${sw}" />`
       );
       if (lbl) {
-        parts.push(
-          `  <text x="${(rx + rw / 2).toFixed(1)}" y="${(ry + rh / 2 + 5).toFixed(1)}" fill="${stroke}" font-size="14" font-family="serif" text-anchor="middle">${lbl}</text>`
-        );
+        if (
+          typeof el.labelOffsetX === 'number' &&
+          typeof el.labelOffsetY === 'number'
+        ) {
+          pushLabel(rx + rw / 2, ry + rh / 2, 0);
+        } else {
+          parts.push(
+            `  <text x="${(rx + rw / 2).toFixed(1)}" y="${(ry + rh / 2 + 5).toFixed(1)}" fill="${stroke}" font-size="14" font-family="serif" text-anchor="middle">${lbl}</text>`
+          );
+        }
       }
     } else if (el.kind === 'circle') {
       const r = Math.max(10, len);
@@ -764,7 +975,7 @@ export function exportElementsToPureSvg(
       // Các linh kiện 2 đầu xoay theo đoạn (x1,y1)->(x2,y2)
       const mid = len / 2;
       const inner: string[] = [];
-      if (el.kind === 'resistor') {
+      if (el.kind === 'resistor' || el.kind === 'potentiometer') {
         const bw = Math.min(52, Math.max(24, len * 0.45));
         const a = mid - bw / 2;
         const b = mid + bw / 2;
@@ -773,6 +984,11 @@ export function exportElementsToPureSvg(
           `<line x1="${b}" y1="0" x2="${len}" y2="0" stroke="${stroke}" stroke-width="${sw}" />`,
           `<rect x="${a}" y="-10" width="${bw}" height="20" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`
         );
+        if (el.kind === 'potentiometer') {
+          inner.push(
+            `<line x1="${(a - 6).toFixed(1)}" y1="16" x2="${(b + 6).toFixed(1)}" y2="-17" stroke="${stroke}" stroke-width="${sw}" marker-end="url(#ndh-arrow)" />`
+          );
+        }
       } else if (el.kind === 'capacitor') {
         const gap = 8;
         inner.push(
@@ -841,9 +1057,64 @@ export function exportElementsToPureSvg(
           `<polygon points="${mid - h},-11 ${mid - h},11 ${mid + h},0" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`,
           `<line x1="${mid + h}" y1="-12" x2="${mid + h}" y2="12" stroke="${stroke}" stroke-width="${sw}" />`
         );
+      } else if (el.kind === 'gate-and' || el.kind === 'gate-nand') {
+        const h = 22;
+        const bw = Math.min(54, Math.max(36, len * 0.42));
+        const leftX = mid - bw * 0.5;
+        const arcX = leftX + bw * 0.52;
+        const rightX = arcX + h;
+        const outStart = el.kind === 'gate-nand' ? rightX + 9 : rightX;
+        inner.push(
+          `<line x1="0" y1="-11" x2="${leftX}" y2="-11" stroke="${stroke}" stroke-width="${sw}" />`,
+          `<line x1="0" y1="11" x2="${leftX}" y2="11" stroke="${stroke}" stroke-width="${sw}" />`,
+          `<path d="M ${leftX} -${h} L ${arcX} -${h} A ${h} ${h} 0 0 1 ${arcX} ${h} L ${leftX} ${h} Z" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`,
+          ...(el.kind === 'gate-nand'
+            ? [`<circle cx="${rightX + 4.5}" cy="0" r="4.5" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`]
+            : []),
+          `<line x1="${outStart}" y1="0" x2="${len}" y2="0" stroke="${stroke}" stroke-width="${sw}" />`
+        );
+      } else if (
+        el.kind === 'gate-or' ||
+        el.kind === 'gate-nor' ||
+        el.kind === 'gate-xor' ||
+        el.kind === 'gate-xnor'
+      ) {
+        const h = 22;
+        const bw = Math.min(62, Math.max(40, len * 0.45));
+        const leftX = mid - bw * 0.52;
+        const rightX = leftX + bw;
+        const isXor = el.kind === 'gate-xor' || el.kind === 'gate-xnor';
+        const isInv = el.kind === 'gate-nor' || el.kind === 'gate-xnor';
+        const inEnd = isXor ? leftX - 2 : leftX + 6;
+        const outStart = isInv ? rightX + 9 : rightX;
+        inner.push(
+          `<line x1="0" y1="-11" x2="${inEnd}" y2="-11" stroke="${stroke}" stroke-width="${sw}" />`,
+          `<line x1="0" y1="11" x2="${inEnd}" y2="11" stroke="${stroke}" stroke-width="${sw}" />`,
+          ...(isXor
+            ? [
+                `<path d="M ${leftX - 7} -${h} Q ${leftX + 3} 0 ${leftX - 7} ${h}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`,
+              ]
+            : []),
+          `<path d="M ${leftX} -${h} Q ${leftX + 10} 0 ${leftX} ${h} C ${mid + bw * 0.16} ${h} ${rightX - 6} 10 ${rightX} 0 C ${rightX - 6} -10 ${mid + bw * 0.16} -${h} ${leftX} -${h} Z" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`,
+          ...(isInv
+            ? [`<circle cx="${rightX + 4.5}" cy="0" r="4.5" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`]
+            : []),
+          `<line x1="${outStart}" y1="0" x2="${len}" y2="0" stroke="${stroke}" stroke-width="${sw}" />`
+        );
+      } else if (el.kind === 'gate-not') {
+        const half = 18;
+        const h = 18;
+        const rightX = mid + half;
+        inner.push(
+          `<line x1="0" y1="0" x2="${mid - half}" y2="0" stroke="${stroke}" stroke-width="${sw}" />`,
+          `<polygon points="${mid - half},-${h} ${mid - half},${h} ${rightX},0" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`,
+          `<circle cx="${rightX + 4.5}" cy="0" r="4.5" fill="#ffffff" stroke="${stroke}" stroke-width="${sw}" />`,
+          `<line x1="${rightX + 9}" y1="0" x2="${len}" y2="0" stroke="${stroke}" stroke-width="${sw}" />`
+        );
       }
+      const flipStr = el.flipY ? ' scale(1 -1)' : '';
       parts.push(
-        `  <g transform="translate(${x1} ${y1}) rotate(${deg.toFixed(2)})">${inner.join('')}</g>`
+        `  <g transform="translate(${x1} ${y1}) rotate(${deg.toFixed(2)})${flipStr}">${inner.join('')}</g>`
       );
       if (el.kind === 'ammeter' || el.kind === 'voltmeter') {
         parts.push(
@@ -851,7 +1122,7 @@ export function exportElementsToPureSvg(
         );
       }
       if (el.kind !== 'ammeter' && el.kind !== 'voltmeter') {
-        pushLabel(mx, my, 20);
+        pushLabel(mx, my, 24);
       }
     }
   }
@@ -884,42 +1155,56 @@ export interface TikzTemplateItem {
 }
 
 const SERIES_CIRCUIT_ELEMENTS: TikzElement[] = [
-  {id: 'sc-1', kind: 'battery', x1: 1.5, y1: 1.5, x2: 4.5, y2: 1.5, label: '$\\mathscr{E}, r$', labelPos: 'below', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-2', kind: 'switch', x1: 4.5, y1: 1.5, x2: 7.5, y2: 1.5, label: '$K$', labelPos: 'below', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-3', kind: 'wire', x1: 7.5, y1: 1.5, x2: 8.5, y2: 1.5, label: '', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-4', kind: 'wire', x1: 8.5, y1: 1.5, x2: 8.5, y2: 4.5, label: '', labelPos: 'right', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-5', kind: 'resistor', x1: 8.5, y1: 4.5, x2: 5.5, y2: 4.5, label: '$R_2$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'sc-6', kind: 'resistor', x1: 5.5, y1: 4.5, x2: 2.5, y2: 4.5, label: '$R_1$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'sc-7', kind: 'ammeter', x1: 1.5, y1: 4.5, x2: 1.5, y2: 1.5, label: '$A$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-8', kind: 'wire', x1: 2.5, y1: 4.5, x2: 1.5, y2: 4.5, label: '', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-9', kind: 'node-dot', x1: 2.5, y1: 4.5, x2: 2.5, y2: 4.5, label: '$M$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-10', kind: 'node-dot', x1: 5.5, y1: 4.5, x2: 5.5, y2: 4.5, label: '$N$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'sc-11', kind: 'wire', x1: 2.5, y1: 4.5, x2: 2.5, y2: 3.0, label: '', labelPos: 'left', color: 'blue!75!black', lineWidth: 'semithick'},
-  {id: 'sc-12', kind: 'voltmeter', x1: 2.5, y1: 3.0, x2: 5.5, y2: 3.0, label: '$V$', labelPos: 'below', color: 'blue!75!black', lineWidth: 'semithick'},
-  {id: 'sc-13', kind: 'wire', x1: 5.5, y1: 3.0, x2: 5.5, y2: 4.5, label: '', labelPos: 'right', color: 'blue!75!black', lineWidth: 'semithick'},
+  {id: 'sc-1', kind: 'battery', x1: 2.0, y1: 2.5, x2: 5.5, y2: 2.5, label: '$\\mathscr{E}, r$', labelPos: 'below', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-2', kind: 'switch', x1: 5.5, y1: 2.5, x2: 9.0, y2: 2.5, label: '$K$', labelPos: 'below', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-3', kind: 'wire', x1: 9.0, y1: 2.5, x2: 10.5, y2: 2.5, label: '', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-4', kind: 'wire', x1: 10.5, y1: 2.5, x2: 10.5, y2: 6.5, label: '', labelPos: 'right', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-5', kind: 'resistor', x1: 10.5, y1: 6.5, x2: 7.0, y2: 6.5, label: '$R_2$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'sc-6', kind: 'resistor', x1: 7.0, y1: 6.5, x2: 3.5, y2: 6.5, label: '$R_1$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'sc-7', kind: 'ammeter', x1: 2.0, y1: 6.5, x2: 2.0, y2: 2.5, label: '$A$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-8', kind: 'wire', x1: 3.5, y1: 6.5, x2: 2.0, y2: 6.5, label: '', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-9', kind: 'node-dot', x1: 3.5, y1: 6.5, x2: 3.5, y2: 6.5, label: '$M$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-10', kind: 'node-dot', x1: 7.0, y1: 6.5, x2: 7.0, y2: 6.5, label: '$N$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'sc-11', kind: 'wire', x1: 3.5, y1: 6.5, x2: 3.5, y2: 4.5, label: '', labelPos: 'left', color: 'blue!75!black', lineWidth: 'semithick'},
+  {id: 'sc-12', kind: 'voltmeter', x1: 3.5, y1: 4.5, x2: 7.0, y2: 4.5, label: '$V$', labelPos: 'below', color: 'blue!75!black', lineWidth: 'semithick'},
+  {id: 'sc-13', kind: 'wire', x1: 7.0, y1: 4.5, x2: 7.0, y2: 6.5, label: '', labelPos: 'right', color: 'blue!75!black', lineWidth: 'semithick'},
 ];
 
 const PARALLEL_RLC_ELEMENTS: TikzElement[] = [
-  {id: 'rlc-1', kind: 'ac-source', x1: 1.5, y1: 1.5, x2: 1.5, y2: 4.5, label: '$u$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
-  {id: 'rlc-2', kind: 'resistor', x1: 1.5, y1: 4.5, x2: 4.5, y2: 4.5, label: '$R$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'rlc-3', kind: 'inductor', x1: 4.5, y1: 4.5, x2: 7.0, y2: 4.5, label: '$L$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'rlc-4', kind: 'capacitor', x1: 7.0, y1: 4.5, x2: 9.0, y2: 4.5, label: '$C$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'rlc-5', kind: 'wire', x1: 9.0, y1: 4.5, x2: 9.0, y2: 1.5, label: '', labelPos: 'right', color: 'black', lineWidth: 'thick'},
-  {id: 'rlc-6', kind: 'wire', x1: 9.0, y1: 1.5, x2: 1.5, y2: 1.5, label: '', labelPos: 'below', color: 'black', lineWidth: 'thick'},
-  {id: 'rlc-7', kind: 'node-dot', x1: 1.5, y1: 4.5, x2: 1.5, y2: 4.5, label: '$A$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'rlc-8', kind: 'node-dot', x1: 4.5, y1: 4.5, x2: 4.5, y2: 4.5, label: '$M$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'rlc-9', kind: 'node-dot', x1: 7.0, y1: 4.5, x2: 7.0, y2: 4.5, label: '$N$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
-  {id: 'rlc-10', kind: 'node-dot', x1: 9.0, y1: 4.5, x2: 9.0, y2: 4.5, label: '$B$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-1', kind: 'ac-source', x1: 2.0, y1: 2.5, x2: 2.0, y2: 6.5, label: '$u$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-2', kind: 'resistor', x1: 2.0, y1: 6.5, x2: 5.5, y2: 6.5, label: '$R$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'rlc-3', kind: 'inductor', x1: 5.5, y1: 6.5, x2: 8.5, y2: 6.5, label: '$L$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'rlc-4', kind: 'capacitor', x1: 8.5, y1: 6.5, x2: 11.5, y2: 6.5, label: '$C$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'rlc-5', kind: 'wire', x1: 11.5, y1: 6.5, x2: 11.5, y2: 2.5, label: '', labelPos: 'right', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-6', kind: 'wire', x1: 11.5, y1: 2.5, x2: 2.0, y2: 2.5, label: '', labelPos: 'below', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-7', kind: 'node-dot', x1: 2.0, y1: 6.5, x2: 2.0, y2: 6.5, label: '$A$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-8', kind: 'node-dot', x1: 5.5, y1: 6.5, x2: 5.5, y2: 6.5, label: '$M$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-9', kind: 'node-dot', x1: 8.5, y1: 6.5, x2: 8.5, y2: 6.5, label: '$N$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'rlc-10', kind: 'node-dot', x1: 11.5, y1: 6.5, x2: 11.5, y2: 6.5, label: '$B$', labelPos: 'above', color: 'black', lineWidth: 'thick'},
 ];
 
 const SPRING_OSCILLATOR_ELEMENTS: TikzElement[] = [
-  {id: 'sp-1', kind: 'wire', x1: 1.0, y1: 1.5, x2: 9.0, y2: 1.5, label: '', labelPos: 'below', color: 'black', lineWidth: 'thick'},
-  {id: 'sp-2', kind: 'wire', x1: 1.5, y1: 1.5, x2: 1.5, y2: 4.0, label: '', labelPos: 'left', color: 'black', lineWidth: 'very thick'},
-  {id: 'sp-3', kind: 'spring', x1: 1.5, y1: 2.3, x2: 4.5, y2: 2.3, label: '$k$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'sp-4', kind: 'block', x1: 4.5, y1: 1.5, x2: 6.0, y2: 3.0, label: '$m$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
-  {id: 'sp-5', kind: 'vector', x1: 5.25, y1: 2.25, x2: 7.5, y2: 2.25, label: '$\\vec{F}_{\\text{kéo}}$', labelPos: 'above', color: 'red!75!black', lineWidth: 'thick'},
-  {id: 'sp-6', kind: 'vector', x1: 5.25, y1: 2.25, x2: 5.25, y2: 4.2, label: '$\\vec{N}$', labelPos: 'right', color: 'blue!75!black', lineWidth: 'thick'},
-  {id: 'sp-7', kind: 'vector', x1: 5.25, y1: 2.25, x2: 5.25, y2: 0.4, label: '$\\vec{P}$', labelPos: 'right', color: 'teal!75!black', lineWidth: 'thick'},
+  {id: 'sp-1', kind: 'wire', x1: 1.5, y1: 2.5, x2: 11.5, y2: 2.5, label: '', labelPos: 'below', color: 'black', lineWidth: 'thick'},
+  {id: 'sp-2', kind: 'wire', x1: 2.0, y1: 2.5, x2: 2.0, y2: 5.5, label: '', labelPos: 'left', color: 'black', lineWidth: 'very thick'},
+  {id: 'sp-3', kind: 'spring', x1: 2.0, y1: 3.5, x2: 5.5, y2: 3.5, label: '$k$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'sp-4', kind: 'block', x1: 5.5, y1: 2.5, x2: 7.5, y2: 4.5, label: '$m$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'sp-5', kind: 'vector', x1: 6.5, y1: 3.5, x2: 9.5, y2: 3.5, label: '$\\vec{F}_{\\text{kéo}}$', labelPos: 'above', color: 'red!75!black', lineWidth: 'thick'},
+  {id: 'sp-6', kind: 'vector', x1: 6.5, y1: 3.5, x2: 6.5, y2: 6.0, label: '$\\vec{N}$', labelPos: 'right', color: 'blue!75!black', lineWidth: 'thick'},
+  {id: 'sp-7', kind: 'vector', x1: 6.5, y1: 3.5, x2: 6.5, y2: 1.0, label: '$\\vec{P}$', labelPos: 'right', color: 'teal!75!black', lineWidth: 'thick'},
+];
+
+const LOGIC_CIRCUIT_ELEMENTS: TikzElement[] = [
+  {id: 'lg-1', kind: 'gate-and', x1: 2.5, y1: 6.5, x2: 5.5, y2: 6.5, label: '$G_1$', labelPos: 'above', color: 'ndhdam', lineWidth: 'thick'},
+  {id: 'lg-2', kind: 'gate-not', x1: 2.5, y1: 3.5, x2: 5.5, y2: 3.5, label: '$G_2$', labelPos: 'below', color: 'teal!75!black', lineWidth: 'thick'},
+  {id: 'lg-3', kind: 'wire', x1: 5.5, y1: 6.5, x2: 7.0, y2: 6.5, label: '', labelPos: 'above', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-4', kind: 'wire', x1: 7.0, y1: 6.5, x2: 7.0, y2: 5.2, label: '', labelPos: 'right', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-5', kind: 'wire', x1: 5.5, y1: 3.5, x2: 7.0, y2: 3.5, label: '', labelPos: 'below', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-6', kind: 'wire', x1: 7.0, y1: 3.5, x2: 7.0, y2: 4.8, label: '', labelPos: 'right', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-7', kind: 'gate-xor', x1: 7.0, y1: 5.0, x2: 10.5, y2: 5.0, label: '$G_3$', labelPos: 'above', color: 'violet!75!black', lineWidth: 'thick'},
+  {id: 'lg-8', kind: 'label', x1: 2.0, y1: 6.75, x2: 2.0, y2: 6.75, label: '$A$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-9', kind: 'label', x1: 2.0, y1: 6.25, x2: 2.0, y2: 6.25, label: '$B$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-10', kind: 'label', x1: 2.0, y1: 3.5, x2: 2.0, y2: 3.5, label: '$C$', labelPos: 'left', color: 'black', lineWidth: 'thick'},
+  {id: 'lg-11', kind: 'label', x1: 11.4, y1: 5.0, x2: 11.4, y2: 5.0, label: '$Y$', labelPos: 'right', color: 'red!75!black', lineWidth: 'thick'},
 ];
 
 export const TIKZ_TEMPLATES: TikzTemplateItem[] = [
@@ -930,7 +1215,7 @@ export const TIKZ_TEMPLATES: TikzTemplateItem[] = [
     subjectLabel: 'Vật lí',
     description: 'Nguồn điện, khoá K, hai điện trở R1, R2 nối tiếp, Ampe kế và Vôn kế đo hai đầu R1.',
     canvasElements: SERIES_CIRCUIT_ELEMENTS,
-    tikzCode: generateTikzFromElements(SERIES_CIRCUIT_ELEMENTS, {scale: 0.9, wrapMode: 'raw'}).trim(),
+    tikzCode: generateTikzFromElements(SERIES_CIRCUIT_ELEMENTS, {scale: 0.85, wrapMode: 'raw'}).trim(),
   },
   {
     id: 'vl-mach-rlc',
@@ -939,7 +1224,16 @@ export const TIKZ_TEMPLATES: TikzTemplateItem[] = [
     subjectLabel: 'Vật lí',
     description: 'Nguồn xoay chiều u mắc nối tiếp điện trở R, cuộn cảm thuần L và tụ điện C kèm các nút A, M, N, B.',
     canvasElements: PARALLEL_RLC_ELEMENTS,
-    tikzCode: generateTikzFromElements(PARALLEL_RLC_ELEMENTS, {scale: 0.9, wrapMode: 'raw'}).trim(),
+    tikzCode: generateTikzFromElements(PARALLEL_RLC_ELEMENTS, {scale: 0.85, wrapMode: 'raw'}).trim(),
+  },
+  {
+    id: 'cn-mach-logic-to-hop',
+    title: 'Mạch logic tổ hợp (AND + NOT + XOR — sửa trực tiếp)',
+    subject: 'congnghiep',
+    subjectLabel: 'Công nghệ CN',
+    description: 'Sơ đồ mạch logic kết hợp cổng AND, NOT và XOR có thể nạp thẳng lên bảng vẽ để kéo nhãn, xoay và đổi màu.',
+    canvasElements: LOGIC_CIRCUIT_ELEMENTS,
+    tikzCode: generateTikzFromElements(LOGIC_CIRCUIT_ELEMENTS, {scale: 0.9, wrapMode: 'raw'}).trim(),
   },
   {
     id: 'vl-con-lac-lo-xo',
@@ -948,7 +1242,7 @@ export const TIKZ_TEMPLATES: TikzTemplateItem[] = [
     subjectLabel: 'Vật lí',
     description: 'Vật khối lượng m gắn lò xo độ cứng k trên mặt ngang cùng các vectơ lực P, N, F kéo.',
     canvasElements: SPRING_OSCILLATOR_ELEMENTS,
-    tikzCode: generateTikzFromElements(SPRING_OSCILLATOR_ELEMENTS, {scale: 0.9, wrapMode: 'raw'}).trim(),
+    tikzCode: generateTikzFromElements(SPRING_OSCILLATOR_ELEMENTS, {scale: 0.85, wrapMode: 'raw'}).trim(),
   },
   {
     id: 'vl-mat-phang-nghieng',

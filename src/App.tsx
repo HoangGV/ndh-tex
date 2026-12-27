@@ -7,6 +7,7 @@ import {
   FileCode2,
   FolderKanban,
   FolderTree,
+  HardDrive,
   ImageDown,
   Info,
   Link2,
@@ -77,13 +78,25 @@ import {SearchPanel} from './components/SearchPanel';
 import {StartScreen} from './components/StartScreen';
 import {SymbolsPanel} from './components/SymbolsPanel';
 import {TableBuilderModal} from './components/TableBuilderModal';
-import {TikzStudioModal} from './components/TikzStudioModal';
+import {DrawStudioPage} from './components/DrawStudioPage';
+import {LocalBackupModal} from './components/LocalBackupModal';
 import type {EditorLineDiagnostic} from './editor/diagnosticsExtension';
 import {useAppUpdate} from './hooks/useAppUpdate';
 import {useOnlineStatus} from './hooks/usePWAInstall';
 import {useWorkspace} from './hooks/useWorkspace';
 import {getBaseName, normalizePath} from './storage/fileTreeUtils';
-import type {EditorCursorState, EditorSurfaceTint, ProjectFileRecord} from './storage/types';
+import type {FsDirectoryHandle} from './storage/fsAccess';
+import {
+  backupProjectToDirectory,
+  checkBackupPermissionSilently,
+  isLocalFolderBackupSupported,
+  loadBackupDirHandle,
+  loadLocalBackupPrefs,
+  saveLocalBackupPrefs,
+  type BackupPermissionState,
+  type LocalBackupPrefs,
+} from './storage/localBackup';
+import type {EditorCursorState, EditorSurfaceTint, ProjectFileRecord, ProjectRecord} from './storage/types';
 import {
   applyAppearanceToTex,
   detectQuickAnswerQuestionCount,
@@ -210,8 +223,17 @@ export default function App() {
   const [tableModalOpen, setTableModalOpen] = useState<boolean>(false);
   const [imageModalOpen, setImageModalOpen] = useState<boolean>(false);
   const [exTestModalOpen, setExTestModalOpen] = useState<boolean>(false);
-  const [tikzModalOpen, setTikzModalOpen] = useState<boolean>(false);
   const [exportModalOpen, setExportModalOpen] = useState<boolean>(false);
+  const [localBackupOpen, setLocalBackupOpen] = useState<boolean>(false);
+  const [isDrawRoute, setIsDrawRoute] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname === '/ve' || window.location.pathname === '/ve/';
+  });
+  const [backupDirHandle, setBackupDirHandle] = useState<FsDirectoryHandle | null>(null);
+  const [backupPermission, setBackupPermission] = useState<BackupPermissionState>(() =>
+    isLocalFolderBackupSupported() ? 'unconfigured' : 'unsupported'
+  );
+  const [backupPrefs, setBackupPrefs] = useState<LocalBackupPrefs>(() => loadLocalBackupPrefs());
   const [renameSyncNotice, setRenameSyncNotice] = useState<string | null>(null);
   const [cdnCheck, setCdnCheck] = useState<CdnCheckResult | null>(null);
   const [checkingCdn, setCheckingCdn] = useState<boolean>(false);
@@ -597,7 +619,7 @@ export default function App() {
         setSearchFocusSignal((n) => n + 1);
       } else if (e.key === 'Escape') {
         if (exportModalOpen) setExportModalOpen(false);
-        else if (tikzModalOpen) setTikzModalOpen(false);
+        else if (localBackupOpen) setLocalBackupOpen(false);
         else if (tableModalOpen) setTableModalOpen(false);
         else if (imageModalOpen) setImageModalOpen(false);
         else if (exTestModalOpen) setExTestModalOpen(false);
@@ -619,9 +641,122 @@ export default function App() {
     tableModalOpen,
     imageModalOpen,
     exTestModalOpen,
-    tikzModalOpen,
+    localBackupOpen,
     exportModalOpen,
   ]);
+
+  // Đồng bộ định tuyến trang vẽ độc lập /ve với nút Back/Forward của trình duyệt
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname;
+      setIsDrawRoute(p === '/ve' || p === '/ve/');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const openDrawStudio = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/ve') {
+      window.history.pushState({route: 've'}, '', '/ve');
+    }
+    setIsDrawRoute(true);
+  }, []);
+
+  const closeDrawStudio = useCallback(() => {
+    if (
+      typeof window !== 'undefined' &&
+      (window.location.pathname === '/ve' || window.location.pathname === '/ve/')
+    ) {
+      window.history.pushState({route: 'editor'}, '', '/');
+    }
+    setIsDrawRoute(false);
+  }, []);
+
+  // Khôi phục handle thư mục sao lưu máy tính & kiểm tra quyền hoàn toàn im lặng khi mở trang
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const handle = await loadBackupDirHandle();
+      if (cancelled) return;
+      setBackupDirHandle(handle);
+      const perm = await checkBackupPermissionSilently(handle);
+      if (cancelled) return;
+      setBackupPermission(perm);
+      if (handle) {
+        setBackupPrefs((prev) => ({...prev, folderName: handle.name}));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Tự động sao lưu lặng lẽ dự án hiện tại sau 5 giây ngừng gõ (nếu người dùng đã bật & cấp quyền)
+  useEffect(() => {
+    if (
+      sourceRevision <= 0 ||
+      !ready ||
+      !project ||
+      files.length === 0 ||
+      !backupDirHandle ||
+      backupPermission !== 'granted' ||
+      !backupPrefs.autoBackupEnabled
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await backupProjectToDirectory(backupDirHandle, project, files);
+          setBackupPrefs((prev) => ({
+            ...prev,
+            folderName: backupDirHandle.name,
+            lastBackupAt: res.backedUpAt,
+            lastProjectName: project.name,
+          }));
+        } catch {
+          // Nếu trình duyệt vừa thu hồi quyền hoặc thư mục không còn tồn tại, cập nhật trạng thái nhẹ nhàng
+          const perm = await checkBackupPermissionSilently(backupDirHandle);
+          setBackupPermission(perm);
+        }
+      })();
+    }, 5000);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    sourceRevision,
+    ready,
+    project,
+    files,
+    backupDirHandle,
+    backupPermission,
+    backupPrefs.autoBackupEnabled,
+  ]);
+
+  const handleUpdateBackupState = useCallback(
+    (next: {
+      dirHandle?: FsDirectoryHandle | null;
+      permission?: BackupPermissionState;
+      prefsPatch?: Partial<LocalBackupPrefs>;
+    }) => {
+      if (next.dirHandle !== undefined) setBackupDirHandle(next.dirHandle);
+      if (next.permission !== undefined) setBackupPermission(next.permission);
+      if (next.prefsPatch) {
+        const saved = saveLocalBackupPrefs(next.prefsPatch);
+        setBackupPrefs(saved);
+      }
+    },
+    []
+  );
+
+  const handleProjectRestoredFromBackup = useCallback(
+    async (restored: ProjectRecord) => {
+      await refreshProjectsList();
+      await switchProject(restored.id);
+    },
+    [refreshProjectsList, switchProject]
+  );
 
   const handleReplaceInFiles = useCallback(
     (replacements: Array<{filePath: string; nextContent: string}>) => {
@@ -646,6 +781,26 @@ export default function App() {
       editorRef.current?.insertText(insertText, cursorBack ?? 0);
     },
     [activeFile, project, files, openFileTab]
+  );
+
+  const handleInsertFromDrawStudio = useCallback(
+    (code: string) => {
+      closeDrawStudio();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          handleInsertSymbol(code);
+        });
+      });
+    },
+    [closeDrawStudio, handleInsertSymbol]
+  );
+
+  const handleSaveSvgFromDrawStudio = useCallback(
+    async (fileName: string, svgContent: string) => {
+      const bytes = new TextEncoder().encode(svgContent);
+      await addBinaryFile('images', fileName, bytes);
+    },
+    [addBinaryFile]
   );
 
   const handleToolbarInsertSnippet = useCallback(
@@ -1096,6 +1251,14 @@ export default function App() {
       : 'Đã lưu';
 
   if (!ready || !project || !session) {
+    if (isDrawRoute) {
+      return (
+        <DrawStudioPage
+          onBackToEditor={closeDrawStudio}
+          onInsertAndReturn={handleInsertFromDrawStudio}
+        />
+      );
+    }
     return (
       <div className="flex h-screen items-center justify-center bg-white text-sm text-zinc-600 dark:bg-zinc-950 dark:text-zinc-400">
         <div className="flex items-center gap-2.5">
@@ -1109,8 +1272,23 @@ export default function App() {
   const effectiveSplitRatio = draggingSplitRatio ?? session.editorSplitRatio ?? 0.5;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      {/* Header gọn gàng: trái (sidebar + logo + trạng thái lưu), phải (biên dịch + ngắm đích + tải PDF + sáng/tối + giới thiệu) */}
+    <>
+      {isDrawRoute && (
+        <DrawStudioPage
+          onBackToEditor={closeDrawStudio}
+          onInsertAndReturn={handleInsertFromDrawStudio}
+          onSaveSvgToProject={handleSaveSvgFromDrawStudio}
+          activeProjectName={project.name}
+        />
+      )}
+      <div
+        className={
+          isDrawRoute
+            ? 'hidden'
+            : 'flex h-screen flex-col overflow-hidden bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100'
+        }
+      >
+      {/* Header gọn gàng: trái (sidebar + logo + trạng thái lưu), phải (biên dịch + ngắm đích + tải PDF + sao lưu + sáng/tối + giới thiệu) */}
       <header className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950">
         <div className="flex min-w-0 items-center gap-2">
           <button
@@ -1179,7 +1357,7 @@ export default function App() {
             onOpenTableBuilder={() => setTableModalOpen(true)}
             onOpenImageInsert={() => setImageModalOpen(true)}
             onOpenExTestBuilder={() => setExTestModalOpen(true)}
-            onOpenTikzStudio={() => setTikzModalOpen(true)}
+            onOpenTikzStudio={openDrawStudio}
           />
 
           <div className="mx-0.5 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
@@ -1274,8 +1452,28 @@ export default function App() {
             </button>
           </div>
 
-          {/* Nhóm giao diện, cài đặt PWA & thông tin */}
+          {/* Nhóm sao lưu, giao diện, cài đặt PWA & thông tin */}
           <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => setLocalBackupOpen(true)}
+              title={
+                backupDirHandle && backupPermission === 'granted' && backupPrefs.autoBackupEnabled
+                  ? `Sao lưu máy tính: Đang tự động sao lưu vào "${backupDirHandle.name}"`
+                  : backupDirHandle
+                  ? `Sao lưu máy tính: Đã chọn thư mục "${backupDirHandle.name}" (bấm để mở)`
+                  : 'Sao lưu & khôi phục dự án trực tiếp về máy tính'
+              }
+              aria-label="Sao lưu dự án về máy tính"
+              className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+                backupDirHandle && backupPermission === 'granted' && backupPrefs.autoBackupEnabled
+                  ? 'text-[#4168e1] hover:bg-[#4168e1]/10 dark:text-blue-400 dark:hover:bg-blue-950/40'
+                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+              }`}
+            >
+              <HardDrive className="h-4 w-4" />
+            </button>
+
             <PWAInstallButton variant="icon" />
 
             <button
@@ -1942,11 +2140,16 @@ export default function App() {
         onInsertSnippet={handleToolbarInsertSnippet}
       />
 
-      <TikzStudioModal
-        open={tikzModalOpen}
-        onClose={() => setTikzModalOpen(false)}
-        onInsertTikz={(code) => handleInsertSymbol(code)}
-        onSaveSvgToProject={(name, bytes) => addBinaryFile('images', name, bytes)}
+      <LocalBackupModal
+        isOpen={localBackupOpen}
+        onClose={() => setLocalBackupOpen(false)}
+        activeProject={project}
+        activeFiles={files}
+        dirHandle={backupDirHandle}
+        permission={backupPermission}
+        prefs={backupPrefs}
+        onUpdateBackupState={handleUpdateBackupState}
+        onProjectRestored={handleProjectRestoredFromBackup}
       />
 
       <ExportModal
@@ -1980,6 +2183,7 @@ export default function App() {
         appUpdate={appUpdate}
         isOnline={isOnline}
       />
-    </div>
+      </div>
+    </>
   );
 }

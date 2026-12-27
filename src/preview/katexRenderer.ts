@@ -508,7 +508,6 @@ function unwrapBoxCommands(
           break;
         }
         cursor = skipped.endIndex;
-        // Cho phép đối số tuỳ chọn ngay sau chiều rộng/độ nâng (như \raisebox{2pt}[0pt][0pt]{...})
         while (optLeft > 0) {
           const ws = skipWhitespace(out, cursor);
           if (out[ws] === '[') {
@@ -534,7 +533,7 @@ function unwrapBoxCommands(
         continue;
       }
 
-      const rendered = renderLatexWithMediaMarkers(contentArg.content, mediaList);
+      const rendered = renderLatexWithMediaMarkers(contentArg.content, mediaList, store);
       const wrapped =
         spec.cmd === '\\framebox'
           ? `<span class="inline-block rounded border border-zinc-300 px-1.5 py-0.5 dark:border-zinc-600">${rendered}</span>`
@@ -548,38 +547,15 @@ function unwrapBoxCommands(
 
 function renderLatexWithMediaMarkers(
   rawLatex: string,
-  mediaList: LatexMediaRef[]
+  mediaList: LatexMediaRef[],
+  sharedStore?: PlaceholderStore
 ): string {
-  const store = createPlaceholderStore();
+  const isRootCall = !sharedStore;
+  const store = sharedStore ?? createPlaceholderStore();
   let text = stripBalancedConfigCommands(stripLatexComments(rawLatex)).trim();
   if (!text) return '';
 
-  // 1. Khối hình vẽ TikZ / CircuiTikZ -> thẻ giữ chỗ gọn sạch
-  text = text.replace(
-    /\\begin\{(tikzpicture|circuitikz)\}(?:\[[^\]]*\])?[\s\S]*?\\end\{\1\}/g,
-    (_, envName: string) => {
-      const idx = mediaList.length;
-      mediaList.push({
-        kind: envName === 'circuitikz' ? 'circuitikz' : 'tikz',
-      });
-      return store.add(`<!--NDH_MEDIA:${idx}-->`);
-    }
-  );
-
-  // 2. \includegraphics[...]{path} -> ảnh thật trong dự án
-  text = text.replace(
-    /\\includegraphics(?:\[[^\]]*\])?\{([^{}]+)\}/g,
-    (_, imgPath: string) => {
-      const idx = mediaList.length;
-      mediaList.push({
-        kind: 'image',
-        path: imgPath.trim(),
-      });
-      return store.add(`<!--NDH_MEDIA:${idx}-->`);
-    }
-  );
-
-  // 3. \immini[...]{text}{media} -> dàn 2 cột nội dung + hình bên phải
+  // 1. \immini[...]{text}{media} -> xử lí trước khi thay TikZ/ảnh để không làm mất token media
   let imminiIdx = text.indexOf('\\immini');
   let imminiGuard = 0;
   while (imminiIdx !== -1 && imminiGuard < 20) {
@@ -595,14 +571,46 @@ function renderLatexWithMediaMarkers(
     cursor = skipWhitespace(text, arg1.endIndex);
     const arg2 = readBalancedBraces(text, cursor);
     if (!arg2) break;
-    const leftHtml = renderLatexWithMediaMarkers(arg1.content, mediaList);
-    const rightHtml = renderLatexWithMediaMarkers(arg2.content, mediaList);
-    const replacement = store.add(
-      `<div class="my-1.5 flex flex-col gap-3 sm:flex-row sm:items-start"><div class="min-w-0 flex-1">${leftHtml}</div><div class="shrink-0 sm:max-w-[42%]">${rightHtml}</div></div>`
-    );
+
+    const mediaBefore = mediaList.length;
+    const leftHtml = renderLatexWithMediaMarkers(arg1.content, mediaList, store);
+    const rightHtml = renderLatexWithMediaMarkers(arg2.content, mediaList, store);
+    const hasMediaInImmini = mediaList.length > mediaBefore;
+
+    // Nếu đối số chứa TikZ/CircuiTikZ/ảnh thì xuất liền mạch để tách segment media an toàn, không cắt đôi thẻ <div>
+    const replacement = hasMediaInImmini
+      ? store.add(`${leftHtml}${rightHtml}`)
+      : store.add(
+          `<div class="my-1.5 flex flex-col gap-3 sm:flex-row sm:items-start"><div class="min-w-0 flex-1">${leftHtml}</div><div class="shrink-0 sm:max-w-[42%]">${rightHtml}</div></div>`
+        );
     text = text.slice(0, imminiIdx) + replacement + text.slice(arg2.endIndex);
     imminiIdx = text.indexOf('\\immini');
   }
+
+  // 2. Khối hình vẽ TikZ / CircuiTikZ -> thẻ giữ chỗ gọn sạch
+  text = text.replace(
+    /\\begin\{(tikzpicture|circuitikz)\}(?:\[[^\]]*\])?[\s\S]*?\\end\{\1\}/g,
+    (_, envName: string) => {
+      const idx = mediaList.length;
+      mediaList.push({
+        kind: envName === 'circuitikz' ? 'circuitikz' : 'tikz',
+      });
+      return store.add(`<!--NDH_MEDIA:${idx}-->`);
+    }
+  );
+
+  // 3. \includegraphics[...]{path} -> ảnh thật trong dự án
+  text = text.replace(
+    /\\includegraphics(?:\[[^\]]*\])?\{([^{}]+)\}/g,
+    (_, imgPath: string) => {
+      const idx = mediaList.length;
+      mediaList.push({
+        kind: 'image',
+        path: imgPath.trim(),
+      });
+      return store.add(`<!--NDH_MEDIA:${idx}-->`);
+    }
+  );
 
   // 4. Môi trường toán hiển thị dạng \begin{align*}...\end{align*} / equation / gather
   text = text.replace(
@@ -664,14 +672,19 @@ function renderLatexWithMediaMarkers(
   );
 
   // 10. Khối căn giữa / căn lề / multicols / table (và gỡ mọi thẻ đóng/mở mồ côi còn sót lại)
-  text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, (_, body: string) =>
-    body.trim()
-      ? store.add(`<div class="my-1.5 text-center">${renderLatexWithMediaMarkers(body, mediaList)}</div>`)
-      : ''
-  );
+  text = text.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, (_, body: string) => {
+    if (!body.trim()) return '';
+    const beforeCount = mediaList.length;
+    const inner = renderLatexWithMediaMarkers(body, mediaList, store);
+    if (mediaList.length > beforeCount) {
+      return store.add(inner);
+    }
+    return store.add(`<div class="my-1.5 text-center">${inner}</div>`);
+  });
   text = text.replace(
     /\\begin\{multicols\}\{\d+\}([\s\S]*?)\\end\{multicols\}/g,
-    (_, body: string) => (body.trim() ? store.add(renderLatexWithMediaMarkers(body, mediaList)) : '')
+    (_, body: string) =>
+      body.trim() ? store.add(renderLatexWithMediaMarkers(body, mediaList, store)) : ''
   );
   text = text.replace(
     /\\(?:begin|end)\{(?:center|flushleft|flushright|multicols|minipage|table)\}(?:\[[^\]]*\])*(?:\{[^{}]*\})*/g,
@@ -735,7 +748,7 @@ function renderLatexWithMediaMarkers(
         pos = text.indexOf(def.cmd, pos + def.cmd.length);
         continue;
       }
-      const inner = renderLatexWithMediaMarkers(arg.content, mediaList);
+      const inner = renderLatexWithMediaMarkers(arg.content, mediaList, store);
       const token = store.add(def.wrap(inner));
       text = text.slice(0, pos) + token + text.slice(arg.endIndex);
       pos = text.indexOf(def.cmd);
@@ -798,7 +811,7 @@ function renderLatexWithMediaMarkers(
       ? paragraphs[0] ?? ''
       : paragraphs.map((p) => `<p class="mb-1.5 last:mb-0">${p}</p>`).join('');
 
-  return store.restore(html);
+  return isRootCall ? store.restore(html) : html;
 }
 
 export function renderLatexFragmentToHtml(rawLatex: string): string {
