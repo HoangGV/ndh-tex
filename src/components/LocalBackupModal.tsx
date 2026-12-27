@@ -302,7 +302,7 @@ export const LocalBackupModal: React.FC<LocalBackupModalProps> = ({
                 Sao lưu dự án về máy tính
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Lưu từng dự án thành thư mục thật (không cần giải nén) · Hỗ trợ tự động sao lưu khi ngừng gõ
+                Hỗ trợ tự động sao lưu trực tiếp lên thiết bị
               </p>
             </div>
           </div>
@@ -339,11 +339,11 @@ export const LocalBackupModal: React.FC<LocalBackupModalProps> = ({
                 </div>
                 {supported ? (
                   <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    Mỗi dự án được ghi thành 1 thư mục con chứa nguyên vẹn <code className="font-mono">.tex</code>, <code className="font-mono">.sty</code>, ảnh trong <code className="font-mono">images/</code>. Nếu bạn chọn thư mục nằm trong Google Drive Desktop, OneDrive hoặc Proton Drive, máy tính sẽ tự đồng bộ lên mây.
+                    Mỗi dự án được lưu trong 01 folder riêng. Nếu chọn folder nằm trong Google Drive, OneDrive hoặc Proton Drive, máy tính sẽ tự đồng bộ lên đám mây.
                   </p>
                 ) : (
                   <p className="mt-1 text-xs leading-relaxed text-amber-700 dark:text-amber-400">
-                    Trình duyệt hiện tại chưa hỗ trợ ghi trực tiếp thư mục (chỉ có trên Chrome / Edge / Brave máy tính). Bạn hãy dùng mục <strong>Xuất / Nhập tệp sao lưu (.json)</strong> ở bên dưới.
+                    Trình duyệt hiện tại chưa hỗ trợ ghi trực tiếp thư mục (Riêng Brave, bật trong brave://flags/#file-system-access-api). Bạn hãy dùng mục <strong>Xuất / Nhập tệp sao lưu (.json)</strong> ở bên dưới.
                   </p>
                 )}
               </div>
